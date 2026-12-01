@@ -13,13 +13,13 @@ export type SfxKind =
   | 'fail';
 
 const CHORDS: Array<{ root: number; notes: number[] }> = [
-  { root: 130.81, notes: [196.0, 246.94, 293.66, 329.63] }, // Cmaj9
-  { root: 110.0, notes: [164.81, 196.0, 246.94, 293.66] }, // Am9
-  { root: 87.31, notes: [174.61, 220.0, 261.63, 329.63] }, // Fmaj7
-  { root: 98.0, notes: [146.83, 196.0, 246.94, 293.66] }, // G6
+  { root: 130.81, notes: [196.0, 246.94, 293.66, 329.63] },
+  { root: 110.0, notes: [164.81, 196.0, 246.94, 293.66] },
+  { root: 87.31, notes: [174.61, 220.0, 261.63, 329.63] },
+  { root: 98.0, notes: [146.83, 196.0, 246.94, 293.66] },
 ];
 
-const BEAT_SEC = 0.75; // 80 BPM gentle laboratory groove
+const BEAT_SEC = 0.75;
 const BAR_SEC = BEAT_SEC * 4;
 
 export class AudioManager {
@@ -32,19 +32,46 @@ export class AudioManager {
   private barIdx = 0;
   private bgmRunning = false;
 
+  private bgmAudio: HTMLAudioElement | null = null;
+  private useOpusFile = true;
+  private bgmStarted = false;
+
   constructor(private settings: SettingsStore) {
     settings.onChange((s) => {
       this.applyVolumes(s.masterVolume, s.bgmVolume, s.sfxVolume);
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (!this.ctx) return;
       if (document.hidden) {
-        this.ctx.suspend().catch(() => {});
+        this.bgmAudio?.pause();
+        this.ctx?.suspend().catch(() => {});
       } else {
-        this.ctx.resume().catch(() => {});
+        this.ctx?.resume().catch(() => {});
+        if (this.bgmStarted && this.useOpusFile && this.bgmAudio) {
+          this.bgmAudio.play().catch(() => {});
+        }
       }
     });
+  }
+
+  private ensureOpusAudio(): HTMLAudioElement | null {
+    if (!this.useOpusFile) return null;
+    if (!this.bgmAudio && typeof Audio !== 'undefined') {
+      const audio = new Audio('./audio/bgm.opus');
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.setAttribute('playsinline', '');
+      const v = this.settings.values;
+      audio.volume = clamp01(v.masterVolume * v.bgmVolume);
+      audio.addEventListener('error', () => {
+        this.useOpusFile = false;
+        if (this.bgmStarted) {
+          this.startSynthFallback();
+        }
+      });
+      this.bgmAudio = audio;
+    }
+    return this.bgmAudio;
   }
 
   private ensure(): AudioContext | null {
@@ -88,13 +115,34 @@ export class AudioManager {
   }
 
   private applyVolumes(master: number, bgm: number, sfx: number): void {
+    const bgmLevel = clamp01(master * bgm);
+    if (this.bgmAudio) {
+      this.bgmAudio.volume = bgmLevel;
+    }
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.bgmGain?.gain.setTargetAtTime(master * bgm * 0.65, t, 0.03);
-    this.sfxGain?.gain.setTargetAtTime(master * sfx, t, 0.02);
+    this.bgmGain?.gain.setTargetAtTime(bgmLevel * 0.65, t, 0.03);
+    this.sfxGain?.gain.setTargetAtTime(clamp01(master * sfx), t, 0.02);
   }
 
   public startBgm(): void {
+    this.bgmStarted = true;
+    const audio = this.ensureOpusAudio();
+    if (audio) {
+      const v = this.settings.values;
+      audio.volume = clamp01(v.masterVolume * v.bgmVolume);
+      audio.play().catch(() => {
+        // Fallback to procedural synth if autoplay/codec fails
+        if (!this.bgmRunning) {
+          this.startSynthFallback();
+        }
+      });
+      return;
+    }
+    this.startSynthFallback();
+  }
+
+  private startSynthFallback(): void {
     const ctx = this.ensure();
     if (!ctx || this.bgmRunning) return;
     this.bgmRunning = true;
@@ -105,7 +153,11 @@ export class AudioManager {
   }
 
   public stopBgm(): void {
+    this.bgmStarted = false;
     this.bgmRunning = false;
+    if (this.bgmAudio) {
+      this.bgmAudio.pause();
+    }
     if (this.timerId !== null) {
       window.clearInterval(this.timerId);
       this.timerId = null;
@@ -126,7 +178,6 @@ export class AudioManager {
     const bus = this.bgmBus!;
     const chord = CHORDS[idx % CHORDS.length];
 
-    // Warm translucent pad
     for (const freq of chord.notes) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -145,7 +196,6 @@ export class AudioManager {
       osc.stop(t0 + BAR_SEC + 0.45);
     }
 
-    // Soft pulse bass
     const bass = ctx.createOscillator();
     const bg = ctx.createGain();
     bass.type = 'sine';
@@ -158,7 +208,6 @@ export class AudioManager {
     bass.start(t0);
     bass.stop(t0 + BAR_SEC);
 
-    // Subtle glass marimba pluck pattern
     const pattern = [0, 2, 1, 3, 2, 0, 3, 1];
     for (let i = 0; i < 8; i++) {
       if ((idx + i) % 3 === 0) continue;
@@ -245,4 +294,8 @@ export class AudioManager {
         break;
     }
   }
+}
+
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 }
