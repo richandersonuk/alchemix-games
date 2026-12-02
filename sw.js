@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alchemix-arcade-v29';
+const CACHE_NAME = 'alchemix-arcade-v30';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -20,7 +20,8 @@ const PRECACHE_ASSETS = [
   '/spectra-sleuth/cartridge.svg',
   '/precipitation-plumber/cartridge.svg',
   '/chromato-dash/cartridge.svg',
-  '/hess-loop/cartridge.svg'
+  '/hess-loop/cartridge.svg',
+  '/stoichio-strike/cartridge.svg'
 ];
 
 self.addEventListener('install', (event) => {
