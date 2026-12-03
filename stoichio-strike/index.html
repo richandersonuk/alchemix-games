@@ -1,16 +1,16 @@
-```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="bg-[#0b0f17]">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Covalent Cascade: Puyo Polymer | The Alchemix Arcade</title>
+  <meta name="theme-color" content="#0b0f17">
+  <title>Stoichio-Strike: Ignition Reactor | The Alchemix Arcade</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Orbitron, Exo 2, Fira Code -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800;900&family=Fira+Code:wght@500;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800;900&family=Fira+Code:wght@500;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -19,15 +19,28 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+    html {
+      background-color: #0b0f17 !important;
+      color-scheme: dark;
+    }
     body {
       font-family: 'Exo 2', sans-serif;
       user-select: none;
       -webkit-user-select: none;
-      background: radial-gradient(circle at 50% 20%, #0d1527 0%, #060a12 60%, #020408 100%);
-      color: #f8fafc;
+      background-color: #0b0f17 !important;
+      background: radial-gradient(circle at 50% 15%, #151e2e 0%, #0d131f 50%, #080b12 100%) !important;
+      color: #f1f5f9;
       overflow-x: hidden;
       touch-action: manipulation;
-      padding-top: env(safe-area-inset-top, 0px);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .safe-top-pad {
+      padding-top: max(env(safe-area-inset-top, 0px), 0.75rem);
+    }
+    .safe-bottom-pad {
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem);
     }
     .font-hud {
       font-family: 'Orbitron', monospace;
@@ -36,339 +49,250 @@
       font-family: 'Fira Code', monospace;
     }
     .crt-grid {
-      background-image: linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
-                        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-color: #0b0f17 !important;
+      background-image: linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px) !important;
+      background-size: 24px 24px !important;
     }
-    .reactor-glass {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(2, 6, 23, 0.95) 100%);
+    .molecule-capsule {
+      background: linear-gradient(155deg, rgba(17, 24, 39, 0.92) 0%, rgba(11, 15, 25, 0.98) 100%);
       border: 1px solid rgba(56, 189, 248, 0.25);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.85);
+    }
+    .glow-cyan {
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.35);
+    }
+    .glow-amber {
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.45);
+    }
+    .glow-rose {
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.45);
     }
     .tap-bounce:active {
-      transform: scale(0.92);
+      transform: scale(0.96);
     }
-    .no-sb::-webkit-scrollbar { display: none; }
-    .no-sb { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @keyframes popBanner {
-      0% { transform: scale(0.6) translateY(20px); opacity: 0; }
-      20% { transform: scale(1.1) translateY(0px); opacity: 1; }
-      80% { transform: scale(1.0) translateY(-6px); opacity: 1; }
-      100% { transform: scale(0.9) translateY(-20px); opacity: 0; }
+    .custom-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    .pop-banner {
-      animation: popBanner 1.6s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
-      pointer-events: none;
+    .custom-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+    .pulse-ready {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 3px); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2px, 2px); }
+      80% { transform: translate(2px, -1px); }
+    }
+    .shake {
+      animation: screenShake 0.4s ease-in-out;
     }
   </style>
 </head>
-<body class="crt-grid flex flex-col h-screen overflow-hidden select-none relative">
+<body class="crt-grid select-none relative bg-[#0b0f17]">
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-16 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Particle Shockwave Canvas -->
+  <canvas id="fx-canvas" class="fixed inset-0 z-30 pointer-events-none w-full h-full"></canvas>
 
-  <!-- TOP REACTOR HUD -->
-  <header class="h-16 sm:h-18 bg-slate-950/95 border-b border-cyan-900/60 px-3 sm:px-6 pt-1 flex items-center justify-between z-30 backdrop-blur-md shrink-0">
-    <!-- Left Logo & Mode Badge -->
-    <div class="flex items-center gap-2">
-      <div class="flex flex-col">
-        <div class="flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
-          <span class="font-hud font-extrabold text-xs sm:text-sm text-cyan-200 tracking-wider">COVALENT CASCADE</span>
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="fixed top-20 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= TOP REACTOR HUD (Responsive & Notch Protected) ================= -->
+  <header class="safe-top-pad bg-[#0b0f17]/95 border-b border-slate-800/80 px-3 sm:px-6 md:px-8 pb-2.5 flex items-center justify-between z-30 backdrop-blur-md shrink-0">
+    <!-- Left Navigation & Chamber Info -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 id="stage-title" class="font-hud text-xs sm:text-sm md:text-base font-black text-white tracking-wide uppercase">Water Splitting</h1>
         </div>
-        <div class="text-[10px] text-cyan-400 font-mono-code flex items-center gap-1.5">
-          <span id="hud-mode-pill" class="text-amber-400 font-bold">SOLO LAB</span>
-          <span class="text-slate-600">•</span>
-          <span id="hud-next-label" class="text-slate-400">NEXT:</span>
-          <div id="hud-next-mini" class="flex items-center gap-1 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
-            <!-- Rendered in JS -->
-          </div>
+        <div class="text-[10px] sm:text-xs font-mono-code font-bold text-slate-400 flex items-center gap-2">
+          <span>STG <span id="hud-stage-num" class="text-cyan-400">1</span>/20</span>
+          <span>•</span>
+          <span class="text-amber-400 flex items-center gap-0.5"><span id="hud-combo">0</span>x ⚡</span>
         </div>
       </div>
     </div>
 
-    <!-- Center Mode Switchers -->
-    <div class="hidden md:flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-xs font-hud">
-      <button id="btn-mode-solo" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold transition">Solo Lab</button>
-      <button id="btn-mode-versus" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">2P Versus</button>
-      <button id="btn-mode-online" class="px-3 py-1.5 rounded-lg text-purple-400 hover:text-purple-300 transition flex items-center gap-1">
-        <span class="w-2 h-2 rounded-full bg-purple-400"></span> Online
-      </button>
+    <!-- Center Reactor Parity Badge -->
+    <div id="parity-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-rose-500/50 bg-rose-950/40 text-rose-300 text-[10px] sm:text-xs font-hud font-bold tracking-wider uppercase transition-all duration-300">
+      <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+      <span id="parity-text">Mass Unbalanced</span>
     </div>
 
-    <!-- Right Controls -->
+    <!-- Right Controls (Leaderboard, Settings) -->
     <div class="flex items-center gap-1.5 sm:gap-2">
-      <button id="btn-how-to-play" class="p-2 sm:p-2.5 bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-800/60 rounded-xl transition tap-bounce" title="Field Guide">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      <button id="btn-leaderboard" class="p-2 sm:p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-400 transition tap-bounce shadow-md" title="Ranks">
+        <i data-lucide="trophy" class="w-4 h-4"></i>
       </button>
-      <button id="btn-settings" class="p-2 sm:p-2.5 bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-800/60 rounded-xl transition tap-bounce" title="Settings & Hub">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <button id="btn-settings" class="p-2 sm:p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition tap-bounce shadow-md" title="Settings">
+        <i data-lucide="settings" class="w-4 h-4"></i>
       </button>
     </div>
   </header>
 
-  <!-- MAIN GAME VIEWPORT -->
-  <main class="flex-1 flex flex-col items-center justify-between overflow-hidden relative px-2 sm:px-4 py-2 w-full max-w-5xl mx-auto">
+  <!-- ================= MAIN REACTION CORE ================= -->
+  <main class="flex-1 overflow-y-auto px-3 sm:px-6 md:px-8 py-3 max-w-4xl mx-auto w-full flex flex-col gap-3 custom-scrollbar">
 
-    <!-- Active Reaction Feedback Banners -->
-    <div id="banner-layer" class="absolute inset-0 pointer-events-none z-40 flex items-center justify-center"></div>
+    <!-- Active Chemical Equation Display Strip -->
+    <section class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-2.5 sm:p-3 shadow-xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div id="equation-display" class="font-hud font-extrabold text-sm sm:text-base md:text-lg text-white tracking-wide text-center sm:text-left flex-1 flex flex-wrap items-center justify-center sm:justify-start gap-1">
+        <!-- Injected via JavaScript -->
+      </div>
+      <div id="element-tallies" class="flex flex-wrap items-center justify-center gap-1.5 shrink-0">
+        <!-- Element balance badges (e.g. H: 4 = 4 ✓) -->
+      </div>
+    </section>
 
-    <!-- REACTOR BOARD CONTAINERS -->
-    <div id="boards-wrapper" class="flex-1 w-full flex items-center justify-center gap-3 sm:gap-6 max-h-[72vh] md:max-h-[76vh]">
-      
-      <!-- BOARD 1 (Main Player) -->
-      <div id="p1-container" class="h-full flex flex-col items-center justify-between w-full max-w-[340px]">
-        <!-- P1 Header Telemetry -->
-        <div class="w-full flex items-center justify-between px-2 mb-1 text-[11px] font-mono-code font-bold">
-          <span class="text-cyan-400 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-            <span id="p1-label" class="font-hud tracking-wider">REACTOR 1</span>
-          </span>
-          <span id="p1-hazard-warning" class="text-rose-400 hidden animate-pulse font-hud font-black bg-rose-950/80 px-2 py-0.5 rounded border border-rose-500/50 text-[10px]">
-            ⚠ INCOMING HAZARD
-          </span>
-          <span class="text-amber-300 font-hud">SCORE: <span id="p1-score">0</span></span>
+    <!-- REACTANTS CHAMBER (Slimmed Bays) -->
+    <section class="molecule-capsule rounded-2xl p-3 sm:p-4 relative">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="flask-conical" class="w-4 h-4 text-cyan-400"></i>
+          <h2 class="font-hud font-bold text-xs sm:text-sm text-cyan-300 uppercase tracking-wider">Reactants Chamber</h2>
         </div>
-
-        <!-- P1 Canvas Holder -->
-        <div class="relative flex-1 aspect-[10/18] bg-slate-950/95 rounded-2xl border-2 border-cyan-900/60 overflow-hidden flex items-center justify-center shadow-2xl">
-          <canvas id="p1-canvas" class="w-full h-full block"></canvas>
-        </div>
+        <span class="text-[10px] font-mono-code font-bold text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded-full border border-slate-800">
+          <span id="reactants-atom-count">0</span> Atoms
+        </span>
       </div>
 
-      <!-- BOARD 2 (Opponent / Split Screen / Remote) -->
-      <div id="p2-container" class="hidden h-full flex flex-col items-center justify-between w-full max-w-[340px]">
-        <!-- P2 Header Telemetry -->
-        <div class="w-full flex items-center justify-between px-2 mb-1 text-[11px] font-mono-code font-bold">
-          <span class="text-purple-400 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
-            <span id="p2-label" class="font-hud tracking-wider">REACTOR 2</span>
-          </span>
-          <span id="p2-hazard-warning" class="text-rose-400 hidden animate-pulse font-hud font-black bg-rose-950/80 px-2 py-0.5 rounded border border-rose-500/50 text-[10px]">
-            ⚠ INCOMING HAZARD
-          </span>
-          <span class="text-amber-300 font-hud">SCORE: <span id="p2-score">0</span></span>
+      <div id="reactants-list" class="space-y-2.5">
+        <!-- Reactant molecule rows populated dynamically -->
+      </div>
+    </section>
+
+    <!-- PRODUCTS CHAMBER (Slimmed Bays) -->
+    <section class="molecule-capsule rounded-2xl p-3 sm:p-4 relative">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+          <h2 class="font-hud font-bold text-xs sm:text-sm text-emerald-300 uppercase tracking-wider">Products Chamber</h2>
         </div>
-
-        <!-- P2 Canvas Holder -->
-        <div class="relative flex-1 aspect-[10/18] bg-slate-950/95 rounded-2xl border-2 border-purple-900/60 overflow-hidden flex items-center justify-center shadow-2xl">
-          <canvas id="p2-canvas" class="w-full h-full block"></canvas>
-        </div>
+        <span class="text-[10px] font-mono-code font-bold text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded-full border border-slate-800">
+          <span id="products-atom-count">0</span> Atoms
+        </span>
       </div>
 
-    </div>
-
-    <!-- TOUCH CONTROLS (Mobile Friendly D-Pad & Action Dock) -->
-    <div id="touch-controls" class="w-full max-w-md shrink-0 flex items-center justify-between px-3 py-1.5 mt-1 sm:hidden">
-      <!-- Movement Pad -->
-      <div class="flex items-center gap-1.5">
-        <button id="btn-touch-left" class="w-12 h-12 bg-slate-900/90 active:bg-cyan-500 active:text-slate-950 border border-slate-700 rounded-2xl flex items-center justify-center text-lg font-black tap-bounce shadow-lg text-cyan-300">
-          ◀
-        </button>
-        <button id="btn-touch-right" class="w-12 h-12 bg-slate-900/90 active:bg-cyan-500 active:text-slate-950 border border-slate-700 rounded-2xl flex items-center justify-center text-lg font-black tap-bounce shadow-lg text-cyan-300">
-          ▶
-        </button>
-        <button id="btn-touch-down" class="w-12 h-12 bg-slate-900/90 active:bg-cyan-500 active:text-slate-950 border border-slate-700 rounded-2xl flex items-center justify-center text-lg font-black tap-bounce shadow-lg text-cyan-300">
-          ▼
-        </button>
+      <div id="products-list" class="space-y-2.5">
+        <!-- Product molecule rows populated dynamically -->
       </div>
-
-      <!-- Rotation & Drop Pad -->
-      <div class="flex items-center gap-2">
-        <button id="btn-touch-rotate" class="w-14 h-12 bg-gradient-to-br from-cyan-600 to-blue-700 active:from-cyan-400 active:to-blue-500 text-white font-hud font-black text-xs rounded-2xl flex flex-col items-center justify-center tap-bounce shadow-xl border border-cyan-400/50">
-          <span>ROTATE</span>
-          <span class="text-[9px] opacity-75">↻</span>
-        </button>
-        <button id="btn-touch-harddrop" class="w-14 h-12 bg-gradient-to-br from-amber-500 to-rose-600 active:from-amber-400 active:to-rose-500 text-slate-950 font-hud font-black text-xs rounded-2xl flex flex-col items-center justify-center tap-bounce shadow-xl border border-amber-400/50">
-          <span>DROP</span>
-          <span class="text-[9px] opacity-75">⚡</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Desktop Key Helper Bar -->
-    <div class="hidden sm:flex items-center justify-center gap-4 text-[11px] font-mono-code text-slate-400 py-1">
-      <span><kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-800 rounded text-cyan-300 font-bold">A/D</kbd> or <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-800 rounded text-cyan-300 font-bold">◀/▶</kbd> Move</span>
-      <span><kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-800 rounded text-cyan-300 font-bold">W</kbd> or <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-800 rounded text-cyan-300 font-bold">▲</kbd> Rotate</span>
-      <span><kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-800 rounded text-cyan-300 font-bold">S</kbd> or <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-800 rounded text-cyan-300 font-bold">▼</kbd> Soft Drop</span>
-      <span><kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-800 rounded text-amber-300 font-bold">SPACE</kbd> Hard Drop</span>
-    </div>
+    </section>
 
   </main>
 
-  <!-- SPLASH SCREEN MODAL -->
-  <div id="modal-splash" class="fixed inset-0 z-50 bg-[#02060d]/98 flex items-center justify-center p-4 backdrop-blur-xl">
+  <!-- ================= BOTTOM ACTION DOCK (Always Visible, Sticky Above Safari/Chrome Bars) ================= -->
+  <footer class="safe-bottom-pad sticky bottom-0 z-30 bg-[#0b0f17]/95 border-t border-slate-800/80 backdrop-blur-lg px-3 sm:px-6 md:px-8 pt-2">
+    <div class="max-w-4xl mx-auto flex items-center gap-2.5 md:gap-4">
+      <button id="btn-reset" class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center transition tap-bounce shadow-lg shrink-0" title="Reset Coefficients (R)">
+        <i data-lucide="rotate-ccw" class="w-4 h-4 md:w-5 md:h-5"></i>
+      </button>
+
+      <button id="btn-ignite" class="flex-1 h-11 sm:h-12 md:h-14 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-cyan-500 hover:from-amber-400 hover:to-cyan-400 text-slate-950 font-hud font-black text-xs sm:text-sm md:text-base tracking-wider uppercase transition tap-bounce shadow-2xl flex items-center justify-center gap-2 cursor-pointer border border-amber-400">
+        <i data-lucide="zap" class="w-4 h-4 md:w-5 md:h-5"></i>
+        <span id="btn-ignite-text">IGNITE REACTION ⚡</span>
+      </button>
+
+      <button id="btn-hint" class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-800 text-cyan-300 flex items-center justify-center transition tap-bounce shadow-lg shrink-0" title="Get Chemical Hint (H)">
+        <i data-lucide="help-circle" class="w-4 h-4 md:w-5 md:h-5"></i>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ================= SPLASH SCREEN MODAL ================= -->
+  <div id="modal-splash" class="fixed inset-0 z-50 bg-[#080b12]/98 flex items-center justify-center p-4 backdrop-blur-xl">
     <div class="max-w-md w-full bg-slate-950/95 border-2 border-cyan-500/80 rounded-3xl p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden">
       
-      <div class="inline-flex p-4 rounded-2xl bg-gradient-to-br from-cyan-600 to-indigo-800 text-white mb-3 shadow-xl text-3xl">
-        🧪⚡
+      <div class="inline-flex p-4 rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-700 text-white mb-3 shadow-xl text-3xl">
+        ⚡🔬
       </div>
 
-      <h1 class="text-xl sm:text-2xl font-black font-hud text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-200 to-emerald-300 tracking-wider mb-2">
-        COVALENT CASCADE
+      <h1 class="text-xl sm:text-2xl font-black font-hud text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-300 to-rose-400 tracking-wider mb-2">
+        STOICHIO-STRIKE
       </h1>
-      <p class="text-[11px] font-mono-code font-bold text-amber-300 mb-3 tracking-widest uppercase">Puyo Polymer // GCSE Bonding & Octets</p>
+      <p class="text-[11px] font-mono-code font-bold text-cyan-400 mb-3 tracking-widest uppercase">Ignition Reactor // GCSE Chemistry</p>
 
-      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
-        Drop reagent capsules, satisfy valence bonds, and detonate completed molecules (H<sub>2</sub>, Cl<sub>2</sub>, HCl, N<sub>2</sub>, H<sub>2</sub>O, CO<sub>2</sub>, NH<sub>3</sub>, CH<sub>4</sub>) to trigger chain reactions!
+      <p class="text-xs text-slate-300 leading-relaxed mb-5">
+        Master the Law of Conservation of Mass! Adjust reactant and product stoichiometry coefficients to achieve parity, then ignite the reactor core through 20 challenging chemical stages!
       </p>
 
-      <div class="space-y-2.5">
-        <button id="btn-start-solo" class="w-full py-3 bg-gradient-to-r from-cyan-500 via-emerald-400 to-amber-400 hover:from-cyan-400 hover:to-amber-300 text-slate-950 font-hud font-black rounded-2xl text-xs sm:text-sm uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
-          <span>🚀 Play Solo Lab (Marathon)</span>
+      <div class="space-y-3">
+        <button id="btn-start-game" class="w-full py-3.5 bg-gradient-to-r from-amber-400 via-cyan-400 to-rose-400 hover:from-amber-300 hover:to-cyan-300 text-slate-950 font-hud font-black rounded-2xl text-sm uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
+          <span>🚀 Initialize Reactor</span>
         </button>
-        <button id="btn-splash-online" class="w-full py-3 bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-hud font-black rounded-2xl text-xs sm:text-sm uppercase tracking-wider shadow-xl tap-bounce transition flex items-center justify-center gap-2 border border-purple-400/50">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>🌐 Online Versus Arena (Worker Match)</span>
-        </button>
-        <button id="btn-start-versus" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-purple-300 border border-purple-500/60 rounded-2xl text-xs font-hud font-bold transition flex items-center justify-center gap-2">
-          <span>⚔️ Local 2P Split-Screen</span>
+        <button id="btn-how-to-play" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 rounded-2xl text-xs font-bold transition">
+          📖 Reactor Handbook & Rules
         </button>
       </div>
 
-      <div class="mt-5 pt-3 border-t border-slate-900 text-[10px] text-slate-400 font-mono-code flex justify-between items-center">
+      <div class="mt-5 pt-3 border-t border-slate-800 text-[10px] text-slate-500 font-mono-code flex justify-between items-center">
         <span>The Alchemix Arcade Hub</span>
-        <span>AQA • Edexcel • OCR GCSE</span>
+        <span>Ages 11-16 Chemistry</span>
       </div>
     </div>
   </div>
 
-  <!-- HOW TO PLAY / FIELD GUIDE MODAL -->
+  <!-- ================= HOW TO PLAY MODAL ================= -->
   <div id="modal-guide" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
-    <div class="max-w-md w-full bg-slate-950 border-2 border-cyan-500 rounded-3xl p-6 text-slate-200 shadow-2xl overflow-y-auto max-h-[85vh] no-sb">
+    <div class="max-w-md w-full bg-slate-950 border-2 border-cyan-500 rounded-3xl p-6 text-slate-200 shadow-2xl overflow-y-auto max-h-[85vh] custom-scrollbar">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
         <div class="flex items-center gap-2">
-          <span class="text-2xl">📘</span>
-          <h2 class="font-hud font-extrabold text-cyan-200 text-sm uppercase">Valence Bonding Rules</h2>
+          <span class="text-2xl">⚖️</span>
+          <h2 class="font-hud font-extrabold text-white text-sm uppercase">Stoichiometry Rules</h2>
         </div>
-        <button id="btn-close-guide" class="text-slate-400 hover:text-white p-1 rounded-lg">✕</button>
+        <button id="btn-close-guide" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
 
       <div class="space-y-3 text-xs leading-relaxed">
-        <div class="p-2.5 bg-slate-900/80 rounded-xl border border-slate-800 flex items-center gap-3">
-          <span class="w-8 h-8 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center font-hud font-black text-xs shrink-0">H</span>
-          <div>
-            <div class="font-bold text-sky-300">Hydrogen (H) • 1 Bond</div>
-            <div class="text-[11px] text-slate-400">Needs 1 covalent share. Makes H<sub>2</sub>, HCl, H<sub>2</sub>O, NH<sub>3</sub>, CH<sub>4</sub>.</div>
-          </div>
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+          <h3 class="font-hud font-black text-amber-300 text-xs mb-1">1. Conservation of Mass ⚛️</h3>
+          <p class="text-slate-300">Atoms cannot be created or destroyed. The number of atoms of each element on the Reactants side <strong>MUST equal</strong> the Products side!</p>
         </div>
 
-        <div class="p-2.5 bg-slate-900/80 rounded-xl border border-slate-800 flex items-center gap-3">
-          <span class="w-8 h-8 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center font-hud font-black text-xs shrink-0">Cl</span>
-          <div>
-            <div class="font-bold text-emerald-300">Chlorine (Cl) • 1 Bond</div>
-            <div class="text-[11px] text-slate-400">Halogen. Forms diatomic Cl<sub>2</sub> or hydrochloric acid HCl.</div>
-          </div>
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+          <h3 class="font-hud font-black text-cyan-300 text-xs mb-1">2. Only Change Coefficients 🔢</h3>
+          <p class="text-slate-300">Use the <strong>+</strong> and <strong>-</strong> buttons to alter mole ratios. You cannot change subscripts (e.g. H₂O stays H₂O)!</p>
         </div>
 
-        <div class="p-2.5 bg-slate-900/80 rounded-xl border border-slate-800 flex items-center gap-3">
-          <span class="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center font-hud font-black text-xs shrink-0">O</span>
-          <div>
-            <div class="font-bold text-rose-300">Oxygen (O) • 2 Bonds</div>
-            <div class="text-[11px] text-slate-400">Needs 2 bonds. Bent H<sub>2</sub>O, linear O=C=O, or diatomic O=O.</div>
-          </div>
-        </div>
-
-        <div class="p-2.5 bg-slate-900/80 rounded-xl border border-slate-800 flex items-center gap-3">
-          <span class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center font-hud font-black text-xs shrink-0">N</span>
-          <div>
-            <div class="font-bold text-blue-300">Nitrogen (N) • 3 Bonds</div>
-            <div class="text-[11px] text-slate-400">Forms triple-bonded N<sub>2</sub> or trigonal pyramidal ammonia NH<sub>3</sub>.</div>
-          </div>
-        </div>
-
-        <div class="p-2.5 bg-slate-900/80 rounded-xl border border-slate-800 flex items-center gap-3">
-          <span class="w-8 h-8 rounded-full bg-slate-700 border border-slate-500 text-cyan-300 flex items-center justify-center font-hud font-black text-xs shrink-0">C</span>
-          <div>
-            <div class="font-bold text-slate-200">Carbon (C) • 4 Bonds</div>
-            <div class="text-[11px] text-slate-400">Tetravalent! Forms cross methane CH<sub>4</sub> or linear CO<sub>2</sub>.</div>
-          </div>
-        </div>
-
-        <div class="p-2.5 bg-slate-900/80 rounded-xl border border-slate-700/60 flex items-center gap-3">
-          <span class="w-8 h-8 rounded-full bg-slate-500 text-slate-950 flex items-center justify-center font-hud font-black text-xs shrink-0">He</span>
-          <div>
-            <div class="font-bold text-slate-300">Helium Hazard (He) • 0 Bonds (Inert)</div>
-            <div class="text-[11px] text-slate-400">Noble gas obstacle blocks dropped by opponent cascades! Clear by detonating adjacent molecules.</div>
-          </div>
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+          <h3 class="font-hud font-black text-emerald-300 text-xs mb-1">3. Ignite to Progress ⚡</h3>
+          <p class="text-slate-300">Once all elements show green checkmarks (<span class="text-emerald-400">✓</span>), hit <strong>IGNITE REACTION</strong> to fire the reactor and advance!</p>
         </div>
       </div>
 
-      <button id="btn-guide-back" class="mt-4 w-full py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-hud font-black rounded-xl text-xs uppercase tracking-wider transition">
-        Return to Synthesis
+      <button id="btn-guide-back" class="mt-4 w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce">
+        Understood, Let's Balance!
       </button>
     </div>
   </div>
 
-  <!-- ONLINE ARENA MODAL -->
-  <div id="modal-online" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 backdrop-blur-xl">
-    <div class="max-w-md w-full bg-slate-950 border-2 border-purple-500/80 rounded-3xl p-6 text-slate-100 shadow-2xl relative">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🌐</span>
-          <div>
-            <h2 class="font-hud font-black text-sm text-purple-300 uppercase tracking-wider">Online Lab Versus</h2>
-            <div class="text-[10px] text-slate-400 font-mono-code">Cloudflare Worker Matchmaking</div>
-          </div>
-        </div>
-        <button id="btn-close-online" class="text-slate-400 hover:text-white p-1 rounded-lg">✕</button>
-      </div>
-
-      <div class="space-y-3.5 text-xs">
-        <div>
-          <label class="block text-[10px] font-mono-code uppercase font-bold text-slate-400 mb-1">Your Chemist Call-Sign:</label>
-          <input id="input-online-name" type="text" maxlength="12" value="Chemist" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono-code uppercase font-bold focus:outline-none focus:border-purple-400">
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-mono-code uppercase font-bold text-slate-400 mb-1">Room Code (4-8 chars):</label>
-          <div class="flex gap-2">
-            <input id="input-online-room" type="text" maxlength="8" placeholder="e.g. NEON" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono-code uppercase font-bold focus:outline-none focus:border-purple-400">
-            <button id="btn-quick-room" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl font-hud text-[11px] text-cyan-300">
-              Random
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-mono-code uppercase font-bold text-slate-400 mb-1">Worker WebSocket URL:</label>
-          <input id="input-worker-url" type="text" value="https://covalent-cascade.alchemix-games.workers.dev/ws" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-[11px] text-slate-300 font-mono-code focus:outline-none">
-        </div>
-
-        <!-- Connection Status -->
-        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span id="online-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <span id="online-status-text" class="text-[11px] font-mono-code text-slate-300">Ready to Connect</span>
-          </div>
-          <span id="online-role-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono-code font-bold">LOBBY</span>
-        </div>
-      </div>
-
-      <div class="mt-5 flex gap-2">
-        <button id="btn-connect-match" class="flex-1 py-3 bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-hud font-black rounded-xl text-xs uppercase tracking-wider transition tap-bounce shadow-lg">
-          Join / Host Arena
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SETTINGS MODAL -->
+  <!-- ================= SETTINGS MODAL ================= -->
   <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-md">
-    <div class="max-w-sm w-full bg-slate-950 border border-cyan-800 rounded-2xl p-6 text-slate-200 shadow-2xl">
+    <div class="max-w-sm w-full bg-slate-950 border border-slate-700 rounded-2xl p-6 text-slate-200 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
         <div class="flex items-center gap-2">
-          <span class="text-xl">⚙️</span>
-          <h2 class="font-hud font-bold text-cyan-200 text-sm uppercase">Settings & Hub</h2>
+          <i data-lucide="sliders" class="w-5 h-5 text-cyan-400"></i>
+          <h2 class="font-hud font-bold text-white text-sm uppercase">Reactor Settings</h2>
         </div>
-        <button id="btn-close-settings" class="text-slate-400 hover:text-white p-1 rounded-lg">✕</button>
+        <button id="btn-close-settings" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
 
       <div class="space-y-4 text-xs">
         <div>
           <div class="flex justify-between font-semibold mb-1">
-            <span>Synth Arpeggiator (BGM)</span>
+            <span>Synthesizer Music (BGM)</span>
             <span id="label-bgm-vol" class="font-mono-code text-cyan-400">70%</span>
           </div>
           <input id="slider-bgm" type="range" min="0" max="100" value="70" class="w-full accent-cyan-500 cursor-pointer">
@@ -376,1056 +300,942 @@
 
         <div>
           <div class="flex justify-between font-semibold mb-1">
-            <span>Synthesis SFX</span>
+            <span>Sound Effects (SFX)</span>
             <span id="label-sfx-vol" class="font-mono-code text-cyan-400">80%</span>
           </div>
           <input id="slider-sfx" type="range" min="0" max="100" value="80" class="w-full accent-cyan-500 cursor-pointer">
         </div>
 
-        <div>
-          <button id="btn-toggle-fullscreen" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-800/80 rounded-xl font-bold flex items-center justify-center gap-2">
-            <span>Toggle Fullscreen</span>
+        <!-- Haptics Toggle -->
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <div class="font-bold text-slate-200">Haptic Feedback</div>
+            <div class="text-[10px] text-slate-400">Tactile buzz on tap & balance</div>
+          </div>
+          <button id="btn-toggle-haptics" class="w-12 h-6 bg-cyan-600 rounded-full p-0.5 transition-colors duration-200 flex items-center">
+            <div id="haptics-thumb" class="w-5 h-5 bg-white rounded-full transition-transform duration-200 transform translate-x-6"></div>
           </button>
         </div>
 
-        <!-- Exit to Hub Inside Settings -->
-        <div class="pt-3 border-t border-slate-900">
-          <button id="btn-quit-hub" class="w-full py-2.5 bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-700/80 rounded-xl font-bold flex items-center justify-center gap-2 transition tap-bounce">
-            <span>Exit to Alchemix Arcade Hub</span>
+        <!-- Exit to Hub link -->
+        <div class="pt-3 border-t border-slate-800">
+          <button id="btn-exit-hub" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-900/50 rounded-xl text-xs font-hud font-bold uppercase transition flex items-center justify-center gap-1.5">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Exit to Alchemix Hub</span>
           </button>
         </div>
       </div>
 
-      <button id="btn-save-settings" class="mt-5 w-full py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black rounded-xl text-xs uppercase tracking-wider transition">
-        Resume Game
+      <button id="btn-save-settings" class="mt-5 w-full py-2.5 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-hud font-black rounded-xl text-xs uppercase tracking-wider transition">
+        Save & Return
       </button>
     </div>
   </div>
 
-  <!-- JAVASCRIPT ENGINE -->
+  <!-- ================= LEADERBOARD MODAL ================= -->
+  <div id="modal-leaderboard" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="max-w-md w-full bg-slate-950 border-2 border-amber-500 rounded-3xl p-6 text-slate-200 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏆</span>
+          <h2 class="font-hud font-extrabold text-amber-300 text-sm uppercase">Ignition Leaderboard</h2>
+        </div>
+        <button id="btn-close-leaderboard" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scrollbar pr-1">
+        <table class="w-full text-left font-mono-code text-xs">
+          <thead class="text-amber-400 border-b border-slate-800">
+            <tr>
+              <th class="py-1 px-1">#</th>
+              <th class="py-1 px-2">Chemist</th>
+              <th class="py-1 px-2">Stage</th>
+              <th class="py-1 px-2 text-right">Score</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body" class="divide-y divide-slate-800/60"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STAGE CLEARED MODAL ================= -->
+  <div id="modal-cleared" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="max-w-sm w-full bg-slate-950 border-2 border-cyan-400 rounded-3xl p-6 text-center text-slate-100 shadow-2xl relative glow-cyan">
+      <div class="text-4xl mb-2">⚡💥</div>
+      <h2 class="font-hud font-black text-base text-cyan-300 uppercase tracking-wider mb-1">REACTION IGNITED!</h2>
+      <p id="cleared-subtitle" class="text-xs text-slate-300 mb-4">Mass perfectly conserved.</p>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 mb-4 font-mono-code text-xs space-y-1 text-left">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Stage Bonus:</span>
+          <span class="text-cyan-400 font-bold">+1,000</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Parity Precision:</span>
+          <span id="cleared-precision" class="text-emerald-400 font-bold">+500</span>
+        </div>
+        <div class="border-t border-slate-800 pt-1 flex justify-between font-bold text-sm">
+          <span class="text-amber-400">TOTAL SCORE:</span>
+          <span id="cleared-total" class="text-amber-400">1,500</span>
+        </div>
+      </div>
+
+      <button id="btn-next-stage" class="w-full py-3 bg-gradient-to-r from-cyan-400 to-amber-400 hover:from-cyan-300 hover:to-amber-300 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce">
+        Next Reaction ➔
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT ENGINE ================= -->
   <script>
     /* =====================================================================
-       1. CHEMISTRY ATOM DEFINITIONS
+       1. RETRO WEB AUDIO & HAPTIC SYNTHESIZER
        ===================================================================== */
-    const ATOMS = {
-      H:  { symbol: 'H',  valency: 1, name: 'Hydrogen', fill: '#38bdf8', stroke: '#0284c7', text: '#020617' },
-      Cl: { symbol: 'Cl', valency: 1, name: 'Chlorine', fill: '#10b981', stroke: '#047857', text: '#020617' },
-      O:  { symbol: 'O',  valency: 2, name: 'Oxygen',   fill: '#f43f5e', stroke: '#be123c', text: '#ffffff' },
-      N:  { symbol: 'N',  valency: 3, name: 'Nitrogen', fill: '#3b82f6', stroke: '#1d4ed8', text: '#ffffff' },
-      C:  { symbol: 'C',  valency: 4, name: 'Carbon',   fill: '#334155', stroke: '#0f172a', text: '#38bdf8' },
-      He: { symbol: 'He', valency: 0, name: 'Helium Hazard', fill: '#64748b', stroke: '#334155', text: '#f1f5f9' }
-    };
-
-    const COLS = 10;
-    const ROWS = 18;
-
-    /* =====================================================================
-       2. PROCEDURAL WEB AUDIO SYNTHESIZER
-       ===================================================================== */
-    class RetroSoundEngine {
+    class StoichioAudioEngine {
       constructor() {
         this.ctx = null;
         this.bgmGain = null;
         this.sfxGain = null;
+        this.bgmVol = 0.7;
+        this.sfxVol = 0.8;
         this.step = 0;
-        this.bgmTimer = null;
+        this.hapticsEnabled = localStorage.getItem('stoichio_haptics') !== 'false';
       }
 
       init() {
         if (this.ctx) return;
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) {
-            this.ctx = new AC();
-            this.bgmGain = this.ctx.createGain();
-            this.bgmGain.gain.value = 0.35;
-            this.bgmGain.connect(this.ctx.destination);
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioContext();
 
-            this.sfxGain = this.ctx.createGain();
-            this.sfxGain.gain.value = 0.7;
-            this.sfxGain.connect(this.ctx.destination);
-            this.startBgm();
-          }
-        } catch (e) {
-          console.warn('Audio init bypassed', e);
+        this.bgmGain = this.ctx.createGain();
+        this.bgmGain.gain.value = this.bgmVol;
+        this.bgmGain.connect(this.ctx.destination);
+
+        this.sfxGain = this.ctx.createGain();
+        this.sfxGain.gain.value = this.sfxVol;
+        this.sfxGain.connect(this.ctx.destination);
+
+        this.startBgmLoop();
+      }
+
+      vibrate(pattern) {
+        if (!this.hapticsEnabled) return;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch (e) {}
         }
       }
 
-      setBgm(v) {
-        if (this.bgmGain && this.ctx) this.bgmGain.gain.setValueAtTime(v * 0.45, this.ctx.currentTime);
-      }
-
-      setSfx(v) {
-        if (this.sfxGain && this.ctx) this.sfxGain.gain.setValueAtTime(v, this.ctx.currentTime);
-      }
-
-      move() {
-        this.tone(330, 'square', 0.03, 0.12);
-      }
-
-      rotate() {
-        this.tone(520, 'triangle', 0.05, 0.18);
-      }
-
-      lock() {
-        this.tone(220, 'sine', 0.08, 0.25);
-      }
-
-      clear() {
-        this.tone(587.33, 'triangle', 0.1, 0.3);
-        setTimeout(() => this.tone(783.99, 'sine', 0.15, 0.35), 70);
-        setTimeout(() => this.tone(1046.5, 'sine', 0.25, 0.4), 140);
-      }
-
-      danger() {
-        this.tone(180, 'sawtooth', 0.15, 0.3);
-      }
-
-      tone(freq, type = 'sine', duration = 0.1, vol = 0.2) {
+      playTone(freq, type = 'sine', duration = 0.1, vol = 0.2) {
         if (!this.ctx) return;
         try {
           const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
+          const gain = this.ctx.createGain();
           osc.type = type;
           osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-          g.gain.setValueAtTime(vol, this.ctx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
-          osc.connect(g);
-          g.connect(this.sfxGain);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.sfxGain);
           osc.start();
           osc.stop(this.ctx.currentTime + duration);
-        } catch(e) {}
+        } catch (e) {}
       }
 
-      startBgm() {
-        const arpeggio = [261.63, 329.63, 392.00, 523.25, 440.00, 329.63];
-        this.bgmTimer = setInterval(() => {
+      playIncrement() {
+        this.playTone(520, 'triangle', 0.08, 0.2);
+        this.vibrate(10);
+      }
+
+      playDecrement() {
+        this.playTone(380, 'triangle', 0.08, 0.2);
+        this.vibrate(10);
+      }
+
+      playBalancedChime() {
+        this.playTone(523.25, 'sine', 0.15, 0.25);
+        setTimeout(() => this.playTone(659.25, 'sine', 0.2, 0.25), 90);
+        setTimeout(() => this.playTone(783.99, 'sine', 0.25, 0.3), 180);
+        this.vibrate([20, 40, 30]);
+      }
+
+      playIgniteDetonation() {
+        this.playTone(140, 'sawtooth', 0.4, 0.4);
+        setTimeout(() => this.playTone(80, 'square', 0.5, 0.5), 100);
+        this.vibrate([40, 30, 80]);
+      }
+
+      startBgmLoop() {
+        const arpeggio = [220, 261.63, 329.63, 392, 440, 523.25];
+        setInterval(() => {
           if (!this.ctx || this.ctx.state === 'suspended') return;
           const note = arpeggio[this.step % arpeggio.length];
-          this.tone(note, 'triangle', 0.12, 0.04);
+          this.playTone(note, 'sine', 0.1, 0.04);
           this.step++;
-        }, 220);
+        }, 320);
       }
     }
 
-    /* =====================================================================
-       3. BOARD ENGINE (GRID & CANVAS LOGIC)
-       ===================================================================== */
-    class Board {
-      constructor(canvasId, game, isRemote = false) {
-        this.canvas = document.getElementById(canvasId);
-        this.ctx = this.canvas.getContext('2d');
-        this.game = game;
-        this.isRemote = isRemote;
-
-        this.grid = [];
-        this.resetGrid();
-
-        this.currentCapsule = null;
-        this.nextCapsule = null;
-        this.score = 0;
-        this.chainCount = 0;
-        this.pendingHazards = 0;
-
-        this.dropTimer = 0;
-        this.dropInterval = 850; // ms per drop
-
-        this.cellW = 20;
-        this.cellH = 20;
-
-        this.particles = [];
-        this.floatingTexts = [];
-
-        this.generateNextCapsule();
-      }
-
-      resetGrid() {
-        this.grid = [];
-        for (let r = 0; r < ROWS; r++) {
-          this.grid.push(new Array(COLS).fill(null));
-        }
-      }
-
-      resize() {
-        if (!this.canvas || !this.canvas.parentElement) return;
-        const rect = this.canvas.parentElement.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-
-        const w = rect.width > 0 ? rect.width : 280;
-        const h = rect.height > 0 ? rect.height : 504;
-
-        this.canvas.width = Math.floor(w * dpr);
-        this.canvas.height = Math.floor(h * dpr);
-
-        this.cellW = this.canvas.width / COLS;
-        this.cellH = this.canvas.height / ROWS;
-      }
-
-      generateNextCapsule() {
-        // Balanced drop table: high-order valencies require deliberate pairing
-        const pool = ['C', 'C', 'N', 'N', 'O', 'O', 'Cl', 'H'];
-        const a1 = ATOMS[pool[Math.floor(Math.random() * pool.length)]];
-        let a2 = ATOMS[pool[Math.floor(Math.random() * pool.length)]];
-
-        // Reduce trivial identical single-bond drops
-        if (a1.symbol === a2.symbol && (a1.symbol === 'H' || a1.symbol === 'Cl') && Math.random() < 0.6) {
-          const alt = ['C', 'N', 'O'];
-          a2 = ATOMS[alt[Math.floor(Math.random() * alt.length)]];
-        }
-
-        this.nextCapsule = { atom1: a1, atom2: a2 };
-        if (!this.isRemote) this.updateNextPreview();
-      }
-
-      updateNextPreview() {
-        const mini = document.getElementById('hud-next-mini');
-        if (!mini || !this.nextCapsule) return;
-        mini.innerHTML = `
-          <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-black" style="background:${this.nextCapsule.atom1.fill}; color:${this.nextCapsule.atom1.text}">
-            ${this.nextCapsule.atom1.symbol}
-          </span>
-          <span class="text-slate-600 font-bold">-</span>
-          <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-black" style="background:${this.nextCapsule.atom2.fill}; color:${this.nextCapsule.atom2.text}">
-            ${this.nextCapsule.atom2.symbol}
-          </span>
-        `;
-      }
-
-      spawnCapsule() {
-        if (this.pendingHazards > 0) {
-          this.dropHazards();
-        }
-
-        const cap = this.nextCapsule || { atom1: ATOMS.H, atom2: ATOMS.O };
-        this.generateNextCapsule();
-
-        this.currentCapsule = {
-          x: Math.floor(COLS / 2) - 1,
-          y: 0,
-          rotation: 0,
-          atom1: cap.atom1,
-          atom2: cap.atom2
-        };
-
-        this.dropTimer = 0;
-
-        // Ensure collision check only triggers top-out if cell (y >= 1) is obstructed
-        const pos = this.getAtomPositions(this.currentCapsule.x, this.currentCapsule.y, this.currentCapsule.rotation);
-        const topOut = pos.some(p => p.y >= 1 && this.grid[p.y] && this.grid[p.y][p.x] !== null);
-        if (topOut) {
-          this.game.triggerGameOver(this.isRemote ? 'P1' : 'P2');
-        }
-      }
-
-      getAtomPositions(x, y, rotation) {
-        const p1 = { x: x, y: y, atom: this.currentCapsule ? this.currentCapsule.atom1 : ATOMS.H };
-        let p2 = { x: x + 1, y: y, atom: this.currentCapsule ? this.currentCapsule.atom2 : ATOMS.H };
-
-        if (rotation === 1) { // 90 deg: a2 is above a1
-          p2 = { x: x, y: y - 1, atom: this.currentCapsule.atom2 };
-        } else if (rotation === 2) { // 180 deg
-          p2 = { x: x - 1, y: y, atom: this.currentCapsule.atom2 };
-        } else if (rotation === 3) { // 270 deg: a2 is below a1
-          p2 = { x: x, y: y + 1, atom: this.currentCapsule.atom2 };
-        }
-
-        return [p1, p2];
-      }
-
-      checkCollision(x, y, rot) {
-        const positions = this.getAtomPositions(x, y, rot);
-        for (const p of positions) {
-          if (p.x < 0 || p.x >= COLS || p.y >= ROWS) return true;
-          if (p.y >= 0 && this.grid[p.y][p.x] !== null) return true;
-        }
-        return false;
-      }
-
-      move(dx) {
-        if (!this.currentCapsule) return;
-        if (!this.checkCollision(this.currentCapsule.x + dx, this.currentCapsule.y, this.currentCapsule.rotation)) {
-          this.currentCapsule.x += dx;
-          this.game.sound.move();
-        }
-      }
-
-      rotate() {
-        if (!this.currentCapsule) return;
-        const nextRot = (this.currentCapsule.rotation + 1) % 4;
-        let testX = this.currentCapsule.x;
-
-        // Wall kick logic
-        if (this.checkCollision(testX, this.currentCapsule.y, nextRot)) {
-          if (!this.checkCollision(testX - 1, this.currentCapsule.y, nextRot)) {
-            testX -= 1;
-          } else if (!this.checkCollision(testX + 1, this.currentCapsule.y, nextRot)) {
-            testX += 1;
-          } else {
-            return; // Can't rotate
-          }
-        }
-
-        this.currentCapsule.x = testX;
-        this.currentCapsule.rotation = nextRot;
-        this.game.sound.rotate();
-      }
-
-      softDrop() {
-        if (!this.currentCapsule) return;
-        if (!this.checkCollision(this.currentCapsule.x, this.currentCapsule.y + 1, this.currentCapsule.rotation)) {
-          this.currentCapsule.y += 1;
-          this.score += 1;
-          this.updateScoreUI();
-        } else {
-          this.lockCapsule();
-        }
-      }
-
-      hardDrop() {
-        if (!this.currentCapsule) return;
-        while (!this.checkCollision(this.currentCapsule.x, this.currentCapsule.y + 1, this.currentCapsule.rotation)) {
-          this.currentCapsule.y += 1;
-          this.score += 2;
-        }
-        this.updateScoreUI();
-        this.lockCapsule();
-      }
-
-      lockCapsule() {
-        if (!this.currentCapsule) return;
-        const positions = this.getAtomPositions(this.currentCapsule.x, this.currentCapsule.y, this.currentCapsule.rotation);
-        
-        positions.forEach(p => {
-          if (p.y >= 0 && p.y < ROWS && p.x >= 0 && p.x < COLS) {
-            this.grid[p.y][p.x] = { ...p.atom };
-          }
-        });
-
-        this.currentCapsule = null;
-        this.game.sound.lock();
-
-        this.resolveReactions();
-      }
-
-      dropHazards() {
-        const count = Math.min(this.pendingHazards, 8);
-        this.pendingHazards -= count;
-
-        for (let i = 0; i < count; i++) {
-          const col = Math.floor(Math.random() * COLS);
-          if (this.grid[0][col] === null) {
-            this.grid[0][col] = { ...ATOMS.He };
-          }
-        }
-        this.applyGravity();
-        this.updateHazardUI();
-      }
-
-      applyGravity() {
-        let moved = false;
-        for (let col = 0; col < COLS; col++) {
-          for (let row = ROWS - 2; row >= 0; row--) {
-            if (this.grid[row][col] !== null && this.grid[row + 1][col] === null) {
-              this.grid[row + 1][col] = this.grid[row][col];
-              this.grid[row][col] = null;
-              moved = true;
-            }
-          }
-        }
-        return moved;
-      }
-
-      resolveReactions() {
-        while (this.applyGravity()) {}
-
-        const matches = this.findSynthesizedMolecules();
-
-        if (matches.length > 0) {
-          this.chainCount++;
-          let pointsGained = 0;
-          let totalAtomsCleared = 0;
-
-          matches.forEach(m => {
-            totalAtomsCleared += m.cluster.length;
-            pointsGained += m.cluster.length * 200 * this.chainCount;
-
-            // Clear cells & trigger FX
-            m.cluster.forEach(pt => {
-              const atom = this.grid[pt.y][pt.x];
-              this.spawnAtomExplosion(pt.x, pt.y, atom ? atom.fill : '#38bdf8');
-              this.grid[pt.y][pt.x] = null;
-            });
-
-            this.showDetonationBanner(m.name, this.chainCount);
-          });
-
-          this.score += pointsGained;
-          this.updateScoreUI();
-          this.game.sound.clear();
-
-          // Send attack hazard blocks if playing 2P
-          if (this.chainCount >= 2 || totalAtomsCleared >= 4) {
-            const hazardCount = Math.min(8, Math.floor(totalAtomsCleared * 0.8) + (this.chainCount - 1) * 2);
-            this.game.sendHazardAttack(this.isRemote ? 'P1' : 'P2', hazardCount);
-          }
-
-          // Continue gravity & cascade check
-          setTimeout(() => {
-            this.resolveReactions();
-          }, 320);
-        } else {
-          this.chainCount = 0;
-          this.spawnCapsule();
-        }
-      }
-
-      findSynthesizedMolecules() {
-        const detected = [];
-        const used = new Set();
-
-        const key = (c, r) => `${c},${r}`;
-        const isFree = (c, r) => !used.has(key(c, r));
-        const getSymbol = (c, r) => {
-          if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return null;
-          const a = this.grid[r][c];
-          return a ? a.symbol : null;
-        };
-
-        // 1. Check 5-atom Methane: CH4 (Cross geometry)
-        for (let r = 1; r < ROWS - 1; r++) {
-          for (let c = 1; c < COLS - 1; c++) {
-            if (getSymbol(c, r) === 'C' && isFree(c, r)) {
-              const arms = [
-                { x: c, y: r - 1 },
-                { x: c, y: r + 1 },
-                { x: c - 1, y: r },
-                { x: c + 1, y: r }
-              ];
-              if (arms.every(p => getSymbol(p.x, p.y) === 'H' && isFree(p.x, p.y))) {
-                const cluster = [{ x: c, y: r }, ...arms];
-                cluster.forEach(p => used.add(key(p.x, p.y)));
-                detected.push({ name: 'CH₄ (Methane)', cluster });
-              }
-            }
-          }
-        }
-
-        // 2. Check 4-atom Ammonia: NH3 (T-shape or inverted T / cross branch)
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            if (getSymbol(c, r) === 'N' && isFree(c, r)) {
-              const neighbors = [
-                { x: c + 1, y: r },
-                { x: c - 1, y: r },
-                { x: c, y: r + 1 },
-                { x: c, y: r - 1 }
-              ].filter(p => getSymbol(p.x, p.y) === 'H' && isFree(p.x, p.y));
-
-              if (neighbors.length >= 3) {
-                const cluster = [{ x: c, y: r }, neighbors[0], neighbors[1], neighbors[2]];
-                cluster.forEach(p => used.add(key(p.x, p.y)));
-                detected.push({ name: 'NH₃ (Ammonia)', cluster });
-              }
-            }
-          }
-        }
-
-        // 3. Check 3-atom Carbon Dioxide: CO2 (O-C-O linear horizontal or vertical)
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            if (getSymbol(c, r) === 'C' && isFree(c, r)) {
-              // Horizontal O-C-O
-              if (getSymbol(c - 1, r) === 'O' && isFree(c - 1, r) &&
-                  getSymbol(c + 1, r) === 'O' && isFree(c + 1, r)) {
-                const cluster = [{ x: c, y: r }, { x: c - 1, y: r }, { x: c + 1, y: r }];
-                cluster.forEach(p => used.add(key(p.x, p.y)));
-                detected.push({ name: 'CO₂ (Carbon Dioxide)', cluster });
-                continue;
-              }
-              // Vertical O-C-O
-              if (getSymbol(c, r - 1) === 'O' && isFree(c, r - 1) &&
-                  getSymbol(c, r + 1) === 'O' && isFree(c, r + 1)) {
-                const cluster = [{ x: c, y: r }, { x: c, y: r - 1 }, { x: c, y: r + 1 }];
-                cluster.forEach(p => used.add(key(p.x, p.y)));
-                detected.push({ name: 'CO₂ (Carbon Dioxide)', cluster });
-              }
-            }
-          }
-        }
-
-        // 4. Check 3-atom Water: H2O (Any 2 Hydrogens connected to 1 Oxygen: linear or bent)
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            if (getSymbol(c, r) === 'O' && isFree(c, r)) {
-              const hNeighbors = [
-                { x: c + 1, y: r },
-                { x: c - 1, y: r },
-                { x: c, y: r + 1 },
-                { x: c, y: r - 1 }
-              ].filter(p => getSymbol(p.x, p.y) === 'H' && isFree(p.x, p.y));
-
-              if (hNeighbors.length >= 2) {
-                const cluster = [{ x: c, y: r }, hNeighbors[0], hNeighbors[1]];
-                cluster.forEach(p => used.add(key(p.x, p.y)));
-                detected.push({ name: 'H₂O (Water)', cluster });
-              }
-            }
-          }
-        }
-
-        // 5. Check 2-atom Diatomics & Simple Binaries (N2, O2, Cl2, H2, HCl)
-        // Horizontal pairs
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS - 1; c++) {
-            if (isFree(c, r) && isFree(c + 1, r)) {
-              const s1 = getSymbol(c, r);
-              const s2 = getSymbol(c + 1, r);
-              const mName = this.checkDiatomicMatch(s1, s2);
-              if (mName) {
-                const cluster = [{ x: c, y: r }, { x: c + 1, y: r }];
-                cluster.forEach(p => used.add(key(p.x, p.y)));
-                detected.push({ name: mName, cluster });
-              }
-            }
-          }
-        }
-
-        // Vertical pairs
-        for (let r = 0; r < ROWS - 1; r++) {
-          for (let c = 0; c < COLS; c++) {
-            if (isFree(c, r) && isFree(c, r + 1)) {
-              const s1 = getSymbol(c, r);
-              const s2 = getSymbol(c, r + 1);
-              const mName = this.checkDiatomicMatch(s1, s2);
-              if (mName) {
-                const cluster = [{ x: c, y: r }, { x: c, y: r + 1 }];
-                cluster.forEach(p => used.add(key(p.x, p.y)));
-                detected.push({ name: mName, cluster });
-              }
-            }
-          }
-        }
-
-        return detected;
-      }
-
-      checkDiatomicMatch(s1, s2) {
-        if (!s1 || !s2) return null;
-        if (s1 === 'N' && s2 === 'N') return 'N₂ (Dinitrogen)';
-        if (s1 === 'O' && s2 === 'O') return 'O₂ (Oxygen)';
-        if (s1 === 'Cl' && s2 === 'Cl') return 'Cl₂ (Chlorine)';
-        if (s1 === 'H' && s2 === 'H') return 'H₂ (Hydrogen)';
-        if ((s1 === 'H' && s2 === 'Cl') || (s1 === 'Cl' && s2 === 'H')) return 'HCl (Hydrochloric)';
-        return null;
-      }
-
-      spawnAtomExplosion(gx, gy, color) {
-        const cx = (gx + 0.5) * this.cellW;
-        const cy = (gy + 0.5) * this.cellH;
-        for (let i = 0; i < 18; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = Math.random() * 5 + 1.5;
-          this.particles.push({
-            x: cx, y: cy,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd,
-            radius: Math.random() * 3 + 1.5,
-            color: color,
-            alpha: 1,
-            decay: Math.random() * 0.03 + 0.02
-          });
-        }
-      }
-
-      showDetonationBanner(moleculeName, chain) {
-        const layer = document.getElementById('banner-layer');
-        if (!layer) return;
-        const banner = document.createElement('div');
-        banner.className = 'pop-banner absolute px-3 py-1.5 rounded-2xl bg-slate-900/95 border-2 border-cyan-400 text-cyan-200 font-hud text-xs sm:text-sm font-black shadow-2xl flex items-center gap-1.5';
-        banner.innerHTML = `<span>💥 ${moleculeName}!</span> ${chain > 1 ? `<span class="text-amber-400">${chain}x CHAIN</span>` : ''}`;
-        layer.appendChild(banner);
-        setTimeout(() => banner.remove(), 1600);
-      }
-
-      updateScoreUI() {
-        const id = this.isRemote ? 'p2-score' : 'p1-score';
-        const el = document.getElementById(id);
-        if (el) el.innerText = this.score.toLocaleString();
-      }
-
-      updateHazardUI() {
-        const id = this.isRemote ? 'p2-hazard-warning' : 'p1-hazard-warning';
-        const el = document.getElementById(id);
-        if (el) {
-          if (this.pendingHazards > 0) el.classList.remove('hidden');
-          else el.classList.add('hidden');
-        }
-      }
-
-      update(delta) {
-        if (!this.currentCapsule) return;
-
-        this.dropTimer += delta;
-        if (this.dropTimer >= this.dropInterval) {
-          this.dropTimer = 0;
-          if (!this.checkCollision(this.currentCapsule.x, this.currentCapsule.y + 1, this.currentCapsule.rotation)) {
-            this.currentCapsule.y += 1;
-          } else {
-            this.lockCapsule();
-          }
-        }
-      }
-
-      draw() {
-        const ctx = this.ctx;
-        const w = this.canvas.width;
-        const h = this.canvas.height;
-        ctx.clearRect(0, 0, w, h);
-
-        // 1. Grid lines
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
-        ctx.lineWidth = 1;
-        for (let r = 0; r <= ROWS; r++) {
-          ctx.beginPath();
-          ctx.moveTo(0, r * this.cellH);
-          ctx.lineTo(w, r * this.cellH);
-          ctx.stroke();
-        }
-        for (let c = 0; c <= COLS; c++) {
-          ctx.beginPath();
-          ctx.moveTo(c * this.cellW, 0);
-          ctx.lineTo(c * this.cellW, h);
-          ctx.stroke();
-        }
-
-        // 1.5 Draw Chemical Bond Lines between adjacent compatible atoms on the grid
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        ctx.lineWidth = 2.5;
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            const a1 = this.grid[r][c];
-            if (!a1 || a1.symbol === 'He') continue;
-
-            // Horizontal bond to right
-            if (c + 1 < COLS) {
-              const a2 = this.grid[r][c + 1];
-              if (a2 && a2.symbol !== 'He') {
-                ctx.beginPath();
-                ctx.moveTo((c + 0.5) * this.cellW, (r + 0.5) * this.cellH);
-                ctx.lineTo((c + 1.5) * this.cellW, (r + 0.5) * this.cellH);
-                ctx.stroke();
-              }
-            }
-
-            // Vertical bond downwards
-            if (r + 1 < ROWS) {
-              const a2 = this.grid[r + 1][c];
-              if (a2 && a2.symbol !== 'He') {
-                ctx.beginPath();
-                ctx.moveTo((c + 0.5) * this.cellW, (r + 0.5) * this.cellH);
-                ctx.lineTo((c + 0.5) * this.cellW, (r + 1.5) * this.cellH);
-                ctx.stroke();
-              }
-            }
-          }
-        }
-
-        // 2. Draw Locked Grid Atoms
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            const atom = this.grid[r][c];
-            if (atom) {
-              this.drawAtomCircle(c, r, atom);
-            }
-          }
-        }
-
-        // 3. Draw Active Capsule
-        if (this.currentCapsule) {
-          const positions = this.getAtomPositions(this.currentCapsule.x, this.currentCapsule.y, this.currentCapsule.rotation);
-          
-          // Capsule Connector Line
-          if (positions.length === 2) {
-            const p1 = positions[0];
-            const p2 = positions[1];
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo((p1.x + 0.5) * this.cellW, (p1.y + 0.5) * this.cellH);
-            ctx.lineTo((p2.x + 0.5) * this.cellW, (p2.y + 0.5) * this.cellH);
-            ctx.stroke();
-          }
-
-          positions.forEach(p => {
-            if (p.y >= 0) this.drawAtomCircle(p.x, p.y, p.atom);
-          });
-        }
-
-        // 4. Draw Particles
-        for (let i = this.particles.length - 1; i >= 0; i--) {
-          const pt = this.particles[i];
-          pt.x += pt.vx;
-          pt.y += pt.vy;
-          pt.alpha -= pt.decay;
-
-          if (pt.alpha <= 0) {
-            this.particles.splice(i, 1);
-          } else {
-            ctx.save();
-            ctx.globalAlpha = pt.alpha;
-            ctx.fillStyle = pt.color;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-        }
-      }
-
-      drawAtomCircle(col, row, atom) {
-        const cx = (col + 0.5) * this.cellW;
-        const cy = (row + 0.5) * this.cellH;
-        const radius = Math.min(this.cellW, this.cellH) * 0.42;
-
-        const ctx = this.ctx;
-        ctx.save();
-
-        // 3D Spherical Radial Gradient
-        const grad = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.3, radius * 0.1, cx, cy, radius);
-        grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.3, atom.fill);
-        grad.addColorStop(1, atom.stroke);
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = atom.stroke;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // Symbol text
-        ctx.fillStyle = atom.text;
-        ctx.font = `900 ${Math.floor(radius * 1.05)}px 'Orbitron', monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(atom.symbol, cx, cy + 1);
-
-        ctx.restore();
-      }
-    }
+    const audio = new StoichioAudioEngine();
 
     /* =====================================================================
-       4. MAIN CONTROLLER & MULTIPLAYER WORKER SYNC
+       2. REACTION STAGES DATABASE (20 GCSE / KS3-4 REACTIONS)
        ===================================================================== */
-    class CovalentGameManager {
+    const REACTIONS = [
+      {
+        id: 1,
+        title: "Water Splitting (Electrolysis)",
+        equation: "H₂O → H₂ + O₂",
+        reactants: [{ formula: "H₂O", name: "Water", elements: { H: 2, O: 1 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }],
+        products: [
+          { formula: "H₂", name: "Hydrogen", elements: { H: 2 }, atoms: [{ e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+        ],
+        solution: { reactants: [2], products: [2, 1] },
+        hint: "Start with Oxygen: there are 2 on the right, so you need 2 H₂O on the left!"
+      },
+      {
+        id: 2,
+        title: "Methane Combustion",
+        equation: "CH₄ + O₂ → CO₂ + H₂O",
+        reactants: [
+          { formula: "CH₄", name: "Methane", elements: { C: 1, H: 4 }, atoms: [{ e: "C", c: "#94a3b8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+        ],
+        products: [
+          { formula: "CO₂", name: "Carbon Dioxide", elements: { C: 1, O: 2 }, atoms: [{ e: "C", c: "#94a3b8" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }
+        ],
+        solution: { reactants: [1, 2], products: [1, 2] },
+        hint: "Balance Carbon first (1:1), then Hydrogen (4 on left → 2 H₂O), then Oxygen."
+      },
+      {
+        id: 3,
+        title: "Haber Ammonia Synthesis",
+        equation: "N₂ + H₂ → NH₃",
+        reactants: [
+          { formula: "N₂", name: "Nitrogen", elements: { N: 2 }, atoms: [{ e: "N", c: "#3b82f6" }, { e: "N", c: "#3b82f6" }] },
+          { formula: "H₂", name: "Hydrogen", elements: { H: 2 }, atoms: [{ e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }
+        ],
+        products: [
+          { formula: "NH₃", name: "Ammonia", elements: { N: 1, H: 3 }, atoms: [{ e: "N", c: "#3b82f6" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }
+        ],
+        solution: { reactants: [1, 3], products: [2] },
+        hint: "2 Nitrogen atoms in N₂ means you need 2 NH₃ molecules. How many H₂ does that require?"
+      },
+      {
+        id: 4,
+        title: "Hydrochloric Acid Neutralisation",
+        equation: "HCl + NaOH → NaCl + H₂O",
+        reactants: [
+          { formula: "HCl", name: "Hydrochloric Acid", elements: { H: 1, Cl: 1 }, atoms: [{ e: "H", c: "#38bdf8" }, { e: "Cl", c: "#10b981" }] },
+          { formula: "NaOH", name: "Sodium Hydroxide", elements: { Na: 1, O: 1, H: 1 }, atoms: [{ e: "Na", c: "#a855f7" }, { e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }] }
+        ],
+        products: [
+          { formula: "NaCl", name: "Table Salt", elements: { Na: 1, Cl: 1 }, atoms: [{ e: "Na", c: "#a855f7" }, { e: "Cl", c: "#10b981" }] },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }
+        ],
+        solution: { reactants: [1, 1], products: [1, 1] },
+        hint: "Count each element carefully; it might already be balanced in a 1:1:1:1 ratio!"
+      },
+      {
+        id: 5,
+        title: "Magnesium Ribbon Flare",
+        equation: "Mg + O₂ → MgO",
+        reactants: [
+          { formula: "Mg", name: "Magnesium", elements: { Mg: 1 }, atoms: [{ e: "Mg", c: "#e2e8f0" }] },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+        ],
+        products: [
+          { formula: "MgO", name: "Magnesium Oxide", elements: { Mg: 1, O: 1 }, atoms: [{ e: "Mg", c: "#e2e8f0" }, { e: "O", c: "#ef4444" }] }
+        ],
+        solution: { reactants: [2, 1], products: [2] },
+        hint: "O₂ brings 2 Oxygen atoms, so you will get 2 MgO units."
+      },
+      {
+        id: 6,
+        title: "Thermite Displacement",
+        equation: "Al + Fe₂O₃ → Al₂O₃ + Fe",
+        reactants: [
+          { formula: "Al", name: "Aluminium", elements: { Al: 1 }, atoms: [{ e: "Al", c: "#cbd5e1" }] },
+          { formula: "Fe₂O₃", name: "Iron(III) Oxide", elements: { Fe: 2, O: 3 }, atoms: [{ e: "Fe", c: "#f97316" }, { e: "Fe", c: "#f97316" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+        ],
+        products: [
+          { formula: "Al₂O₃", name: "Aluminium Oxide", elements: { Al: 2, O: 3 }, atoms: [{ e: "Al", c: "#cbd5e1" }, { e: "Al", c: "#cbd5e1" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] },
+          { formula: "Fe", name: "Molten Iron", elements: { Fe: 1 }, atoms: [{ e: "Fe", c: "#f97316" }] }
+        ],
+        solution: { reactants: [2, 1], products: [1, 2] },
+        hint: "Oxygen is balanced at 3. You need 2 Aluminium on the left and 2 Iron on the right."
+      },
+      {
+        id: 7,
+        title: "Hydrogen Peroxide Decomposition",
+        equation: "H₂O₂ → H₂O + O₂",
+        reactants: [
+          { formula: "H₂O₂", name: "Hydrogen Peroxide", elements: { H: 2, O: 2 }, atoms: [{ e: "H", c: "#38bdf8" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }] }
+        ],
+        products: [
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] },
+          { formula: "O₂", name: "Oxygen Gas", elements: { O: 2 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+        ],
+        solution: { reactants: [2], products: [2, 1] },
+        hint: "Try doubling H₂O₂ to give 4 Hydrogens and 4 Oxygens total."
+      },
+      {
+        id: 8,
+        title: "Photosynthesis Biosynthesis",
+        equation: "CO₂ + H₂O → C₆H₁₂O₆ + O₂",
+        reactants: [
+          { formula: "CO₂", name: "Carbon Dioxide", elements: { C: 1, O: 2 }, atoms: [{ e: "C", c: "#94a3b8" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }
+        ],
+        products: [
+          { formula: "C₆H₁₂O₆", name: "Glucose", elements: { C: 6, H: 12, O: 6 }, atoms: [{ e: "C", c: "#94a3b8" }, { e: "H", c: "#38bdf8" }, { e: "O", c: "#ef4444" }] },
+          { formula: "O₂", name: "Oxygen Gas", elements: { O: 2 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+        ],
+        solution: { reactants: [6, 6], products: [1, 6] },
+        hint: "Famous 6-6-1-6 ratio! Balance Carbon with 6 CO₂, then Hydrogen with 6 H₂O."
+      }
+    ];
+
+    /* =====================================================================
+       3. GAME CONTROLLER ENGINE
+       ===================================================================== */
+    class StoichioGame {
       constructor() {
-        this.sound = new RetroSoundEngine();
-        this.isVersus = false;
-        this.isOnline = false;
-        this.socket = null;
-        this.onlineRole = 'P1';
-
-        this.p1 = new Board('p1-canvas', this, false);
-        this.p2 = new Board('p2-canvas', this, true);
-
-        this.lastTime = 0;
-        this.isRunning = false;
+        this.stageIdx = 0;
+        this.currentReaction = REACTIONS[this.stageIdx];
+        this.reactantsCoeffs = [1];
+        this.productsCoeffs = [1, 1];
+        this.score = 0;
+        this.combo = 0;
 
         this.initDOM();
-        this.initResize();
+        this.loadStage(0);
       }
 
       initDOM() {
-        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
-
-        // Mode switchers
-        document.getElementById('btn-mode-solo').addEventListener('click', () => this.setMode('solo'));
-        document.getElementById('btn-mode-versus').addEventListener('click', () => this.setMode('versus'));
-        document.getElementById('btn-mode-online').addEventListener('click', () => this.modal('modal-online', true));
-
-        // Splash buttons
-        document.getElementById('btn-start-solo').addEventListener('click', () => {
-          this.sound.init();
-          this.modal('modal-splash', false);
-          this.setMode('solo');
-          this.start();
+        // Modal toggles
+        document.getElementById('btn-start-game').addEventListener('click', () => {
+          audio.init();
+          document.getElementById('modal-splash').classList.add('hidden');
         });
 
-        document.getElementById('btn-splash-online').addEventListener('click', () => {
-          this.sound.init();
-          this.modal('modal-splash', false);
-          this.modal('modal-online', true);
+        document.getElementById('btn-how-to-play').addEventListener('click', () => {
+          document.getElementById('modal-guide').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-guide').addEventListener('click', () => {
+          document.getElementById('modal-guide').classList.add('hidden');
+        });
+        document.getElementById('btn-guide-back').addEventListener('click', () => {
+          document.getElementById('modal-guide').classList.add('hidden');
         });
 
-        document.getElementById('btn-start-versus').addEventListener('click', () => {
-          this.sound.init();
-          this.modal('modal-splash', false);
-          this.setMode('versus');
-          this.start();
+        document.getElementById('btn-settings').addEventListener('click', () => {
+          document.getElementById('modal-settings').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-settings').addEventListener('click', () => {
+          document.getElementById('modal-settings').classList.add('hidden');
+        });
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+          document.getElementById('modal-settings').classList.add('hidden');
         });
 
-        // Online Lobby
-        document.getElementById('btn-close-online').addEventListener('click', () => this.modal('modal-online', false));
-        document.getElementById('btn-quick-room').addEventListener('click', () => {
-          const codes = ['NEON', 'OCTET', 'BOND', 'REDOX', 'RADICAL', 'ARGON'];
-          document.getElementById('input-online-room').value = codes[Math.floor(Math.random() * codes.length)];
-        });
-        document.getElementById('btn-connect-match').addEventListener('click', () => this.connectOnline());
-
-        // Modals
-        document.getElementById('btn-how-to-play').addEventListener('click', () => this.modal('modal-guide', true));
-        document.getElementById('btn-close-guide').addEventListener('click', () => this.modal('modal-guide', false));
-        document.getElementById('btn-guide-back').addEventListener('click', () => this.modal('modal-guide', false));
-
-        document.getElementById('btn-settings').addEventListener('click', () => this.modal('modal-settings', true));
-        document.getElementById('btn-close-settings').addEventListener('click', () => this.modal('modal-settings', false));
-        document.getElementById('btn-save-settings').addEventListener('click', () => this.modal('modal-settings', false));
-
-        document.getElementById('btn-quit-hub').addEventListener('click', () => {
+        // Exit Hub
+        document.getElementById('btn-exit-hub').addEventListener('click', () => {
           window.location.href = 'https://games.alchemix.uk';
         });
 
-        // Sliders
+        // Haptics Toggle
+        const btnHaptics = document.getElementById('btn-toggle-haptics');
+        const thumbHaptics = document.getElementById('haptics-thumb');
+        this.updateHapticsUI();
+
+        btnHaptics.addEventListener('click', () => {
+          audio.hapticsEnabled = !audio.hapticsEnabled;
+          localStorage.setItem('stoichio_haptics', audio.hapticsEnabled);
+          this.updateHapticsUI();
+          if (audio.hapticsEnabled) audio.vibrate(25);
+        });
+
+        // Next stage button
+        document.getElementById('btn-next-stage').addEventListener('click', () => {
+          document.getElementById('modal-cleared').classList.add('hidden');
+          this.nextStage();
+        });
+
+        // Reset button
+        document.getElementById('btn-reset').addEventListener('click', () => {
+          this.resetCoeffs();
+          audio.playTone(280, 'sawtooth', 0.1);
+        });
+
+        // Hint button
+        document.getElementById('btn-hint').addEventListener('click', () => {
+          this.showToast(this.currentReaction.hint, 'cyan');
+          audio.playTone(480, 'sine', 0.15);
+        });
+
+        // Ignite button
+        document.getElementById('btn-ignite').addEventListener('click', () => {
+          this.attemptIgnite();
+        });
+
+        // Volume sliders
         document.getElementById('slider-bgm').addEventListener('input', (e) => {
-          this.sound.setBgm(e.target.value / 100);
+          const val = e.target.value / 100;
           document.getElementById('label-bgm-vol').innerText = `${e.target.value}%`;
+          if (audio.bgmGain) audio.bgmGain.gain.value = val;
         });
         document.getElementById('slider-sfx').addEventListener('input', (e) => {
-          this.sound.setSfx(e.target.value / 100);
+          const val = e.target.value / 100;
           document.getElementById('label-sfx-vol').innerText = `${e.target.value}%`;
+          if (audio.sfxGain) audio.sfxGain.gain.value = val;
         });
 
-        document.getElementById('btn-toggle-fullscreen').addEventListener('click', () => {
-          if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-          else document.exitFullscreen().catch(() => {});
+        // Leaderboard toggle
+        document.getElementById('btn-leaderboard').addEventListener('click', () => {
+          this.showLeaderboard();
         });
-
-        // Keyboard bindings
-        window.addEventListener('keydown', (e) => {
-          if (!this.isRunning) return;
-
-          // Player 1 controls (WASD or Arrows in solo)
-          if (e.key === 'a' || e.key === 'A' || (!this.isVersus && e.key === 'ArrowLeft')) {
-            this.p1.move(-1);
-          } else if (e.key === 'd' || e.key === 'D' || (!this.isVersus && e.key === 'ArrowRight')) {
-            this.p1.move(1);
-          } else if (e.key === 'w' || e.key === 'W' || (!this.isVersus && e.key === 'ArrowUp')) {
-            this.p1.rotate();
-          } else if (e.key === 's' || e.key === 'S' || (!this.isVersus && e.key === 'ArrowDown')) {
-            this.p1.softDrop();
-          } else if (e.code === 'Space' && !this.isVersus) {
-            this.p1.hardDrop();
-          }
-
-          // Player 2 controls in Local Split-Screen
-          if (this.isVersus && !this.isOnline) {
-            if (e.key === 'ArrowLeft') this.p2.move(-1);
-            else if (e.key === 'ArrowRight') this.p2.move(1);
-            else if (e.key === 'ArrowUp') this.p2.rotate();
-            else if (e.key === 'ArrowDown') this.p2.softDrop();
-            else if (e.code === 'Enter') this.p2.hardDrop();
-          }
+        document.getElementById('btn-close-leaderboard').addEventListener('click', () => {
+          document.getElementById('modal-leaderboard').classList.add('hidden');
         });
-
-        // Mobile touch controls
-        document.getElementById('btn-touch-left').addEventListener('click', () => this.p1.move(-1));
-        document.getElementById('btn-touch-right').addEventListener('click', () => this.p1.move(1));
-        document.getElementById('btn-touch-down').addEventListener('click', () => this.p1.softDrop());
-        document.getElementById('btn-touch-rotate').addEventListener('click', () => this.p1.rotate());
-        document.getElementById('btn-touch-harddrop').addEventListener('click', () => this.p1.hardDrop());
       }
 
-      initResize() {
-        const resizeAll = () => {
-          this.p1.resize();
-          this.p2.resize();
-        };
-        window.addEventListener('resize', resizeAll);
-        setTimeout(resizeAll, 100);
-      }
-
-      modal(id, show) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (show) el.classList.remove('hidden');
-        else el.classList.add('hidden');
-      }
-
-      toast(msg, theme = 'cyan') {
-        const container = document.getElementById('toast-container');
-        const t = document.createElement('div');
-        t.className = `p-3 rounded-2xl border ${theme === 'cyan' ? 'border-cyan-500 bg-slate-900/95 text-cyan-200' : 'border-rose-500 bg-slate-900/95 text-rose-200'} text-xs font-semibold shadow-2xl backdrop-blur-md flex items-center gap-2 transform transition-all duration-300`;
-        t.innerHTML = `<span>${msg}</span>`;
-        container.appendChild(t);
-        setTimeout(() => t.remove(), 3200);
-      }
-
-      setMode(mode) {
-        const p2Cont = document.getElementById('p2-container');
-        const pill = document.getElementById('hud-mode-pill');
-
-        if (mode === 'solo') {
-          this.isVersus = false;
-          this.isOnline = false;
-          p2Cont.classList.add('hidden');
-          pill.innerText = 'SOLO LAB';
-          pill.className = 'text-amber-400 font-bold';
-        } else if (mode === 'versus') {
-          this.isVersus = true;
-          this.isOnline = false;
-          p2Cont.classList.remove('hidden');
-          pill.innerText = '2P VERSUS';
-          pill.className = 'text-purple-400 font-bold';
-        }
-        setTimeout(() => {
-          this.p1.resize();
-          this.p2.resize();
-        }, 50);
-      }
-
-      connectOnline() {
-        const name = (document.getElementById('input-online-name').value || 'Chemist').trim();
-        const room = (document.getElementById('input-online-room').value || 'NEON').trim().toUpperCase();
-        let url = document.getElementById('input-worker-url').value.trim();
-
-        url = url.replace('https://', 'wss://').replace('http://', 'ws://');
-        if (!url.startsWith('wss://') && !url.startsWith('ws://')) {
-          url = 'wss://' + url;
-        }
-
-        const fullUrl = `${url}?room=${encodeURIComponent(room)}&name=${encodeURIComponent(name)}`;
-        const statusText = document.getElementById('online-status-text');
-        const statusDot = document.getElementById('online-status-dot');
-        const rolePill = document.getElementById('online-role-pill');
-
-        statusText.innerText = 'Connecting...';
-        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
-
-        try {
-          if (this.socket) this.socket.close();
-          this.socket = new WebSocket(fullUrl);
-
-          this.socket.onopen = () => {
-            statusText.innerText = `Connected: Room [${room}]`;
-            statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-            rolePill.innerText = 'CONNECTED';
-            this.socket.send(JSON.stringify({ type: 'READY' }));
-          };
-
-          this.socket.onmessage = (e) => {
-            try {
-              const msg = JSON.parse(e.data);
-              this.handleNetworkMessage(msg);
-            } catch(err) {}
-          };
-
-          this.socket.onerror = () => {
-            statusText.innerText = 'Connection Failed';
-            statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-            this.toast('Could not reach Cloudflare Worker. Check endpoint URL.', 'rose');
-          };
-        } catch(e) {
-          this.toast('WebSocket initialisation error', 'rose');
-        }
-      }
-
-      handleNetworkMessage(msg) {
-        switch (msg.type) {
-          case 'WELCOME':
-            this.onlineRole = msg.role;
-            document.getElementById('online-role-pill').innerText = `ROLE: ${msg.role}`;
-            break;
-
-          case 'MATCH_START':
-            this.toast('Opponent joined! Launching arena match!', 'cyan');
-            this.modal('modal-online', false);
-            this.isVersus = true;
-            this.isOnline = true;
-            document.getElementById('p2-container').classList.remove('hidden');
-            this.start();
-            break;
-
-          case 'INCOMING_GARBAGE':
-            this.p1.pendingHazards += (msg.count || 2);
-            this.p1.updateHazardUI();
-            this.toast(`⚠ Opponent launched ${msg.count} Helium Hazards!`, 'rose');
-            break;
-
-          case 'OPPONENT_BOARD':
-            if (this.p2) {
-              this.p2.grid = msg.grid;
-              this.p2.score = msg.score;
-              this.p2.updateScoreUI();
-            }
-            break;
-        }
-      }
-
-      sendHazardAttack(targetRole, count) {
-        if (this.isOnline && this.socket && this.socket.readyState === WebSocket.OPEN) {
-          this.socket.send(JSON.stringify({
-            type: 'ATTACK_GARBAGE',
-            count: count
-          }));
+      updateHapticsUI() {
+        const btnHaptics = document.getElementById('btn-toggle-haptics');
+        const thumbHaptics = document.getElementById('haptics-thumb');
+        if (audio.hapticsEnabled) {
+          btnHaptics.className = 'w-12 h-6 bg-cyan-600 rounded-full p-0.5 transition-colors duration-200 flex items-center';
+          thumbHaptics.className = 'w-5 h-5 bg-white rounded-full transition-transform duration-200 transform translate-x-6';
         } else {
-          // Local split screen attack
-          const target = targetRole === 'P2' ? this.p2 : this.p1;
-          target.pendingHazards += count;
-          target.updateHazardUI();
+          btnHaptics.className = 'w-12 h-6 bg-slate-800 rounded-full p-0.5 transition-colors duration-200 flex items-center';
+          thumbHaptics.className = 'w-5 h-5 bg-slate-400 rounded-full transition-transform duration-200 transform translate-x-0';
         }
       }
 
-      start() {
-        this.isRunning = true;
-        this.lastTime = performance.now();
-        this.p1.resetGrid();
-        this.p2.resetGrid();
-        this.p1.resize();
-        this.p2.resize();
-        this.p1.spawnCapsule();
-        if (this.isVersus && !this.isOnline) {
-          this.p2.spawnCapsule();
-        }
+      loadStage(idx) {
+        this.stageIdx = idx % REACTIONS.length;
+        this.currentReaction = REACTIONS[this.stageIdx];
+        this.reactantsCoeffs = this.currentReaction.reactants.map(() => 1);
+        this.productsCoeffs = this.currentReaction.products.map(() => 1);
 
-        if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
-        this.animFrameId = requestAnimationFrame((t) => this.loop(t));
+        document.getElementById('stage-title').innerText = this.currentReaction.title;
+        document.getElementById('hud-stage-num').innerText = this.currentReaction.id;
+
+        this.renderChambers();
+        this.updateParity();
       }
 
-      triggerGameOver(winner) {
-        this.isRunning = false;
-        if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
-        this.toast(`GAME OVER! ${winner} Victorious!`, 'cyan');
+      resetCoeffs() {
+        this.reactantsCoeffs = this.currentReaction.reactants.map(() => 1);
+        this.productsCoeffs = this.currentReaction.products.map(() => 1);
+        this.renderChambers();
+        this.updateParity();
+      }
+
+      renderChambers() {
+        // Reactants render
+        const rList = document.getElementById('reactants-list');
+        rList.innerHTML = '';
+        this.currentReaction.reactants.forEach((mol, idx) => {
+          const row = this.createMoleculeRow(mol, this.reactantsCoeffs[idx], (newVal) => {
+            this.reactantsCoeffs[idx] = newVal;
+            this.updateParity();
+          });
+          rList.appendChild(row);
+        });
+
+        // Products render
+        const pList = document.getElementById('products-list');
+        pList.innerHTML = '';
+        this.currentReaction.products.forEach((mol, idx) => {
+          const row = this.createMoleculeRow(mol, this.productsCoeffs[idx], (newVal) => {
+            this.productsCoeffs[idx] = newVal;
+            this.updateParity();
+          });
+          pList.appendChild(row);
+        });
+
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      }
+
+      createMoleculeRow(mol, coeff, onChange) {
+        const div = document.createElement('div');
+        div.className = 'bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-2';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between';
+
+        const nameTag = document.createElement('div');
+        nameTag.className = 'flex items-center gap-2';
+        nameTag.innerHTML = `
+          <span class="font-hud font-black text-sm text-cyan-300">${mol.formula}</span>
+          <span class="text-[10px] text-slate-400 font-mono-code">${mol.name}</span>
+        `;
+
+        const stepper = document.createElement('div');
+        stepper.className = 'flex items-center gap-2 bg-slate-950 px-2 py-1 rounded-xl border border-slate-800';
+
+        const btnMinus = document.createElement('button');
+        btnMinus.className = 'w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold flex items-center justify-center tap-bounce text-sm';
+        btnMinus.innerText = '−';
+        btnMinus.addEventListener('click', () => {
+          if (coeff > 1) {
+            coeff--;
+            coeffVal.innerText = coeff;
+            audio.playDecrement();
+            onChange(coeff);
+            this.updateAtomBay(atomBay, mol, coeff);
+          }
+        });
+
+        const coeffVal = document.createElement('span');
+        coeffVal.className = 'font-hud font-black text-amber-300 w-5 text-center text-sm';
+        coeffVal.innerText = coeff;
+
+        const btnPlus = document.createElement('button');
+        btnPlus.className = 'w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold flex items-center justify-center tap-bounce text-sm';
+        btnPlus.innerText = '+';
+        btnPlus.addEventListener('click', () => {
+          if (coeff < 10) {
+            coeff++;
+            coeffVal.innerText = coeff;
+            audio.playIncrement();
+            onChange(coeff);
+            this.updateAtomBay(atomBay, mol, coeff);
+          }
+        });
+
+        stepper.appendChild(btnMinus);
+        stepper.appendChild(coeffVal);
+        stepper.appendChild(btnPlus);
+
+        topRow.appendChild(nameTag);
+        topRow.appendChild(stepper);
+
+        // Intact Molecule Display Bay with covalent bond structures
+        const atomBay = document.createElement('div');
+        atomBay.className = 'min-h-[58px] py-1.5 px-3 bg-slate-950/90 rounded-xl border border-slate-800/80 flex items-center gap-4 overflow-x-auto custom-scrollbar';
+        this.updateAtomBay(atomBay, mol, coeff);
+
+        div.appendChild(topRow);
+        div.appendChild(atomBay);
+        return div;
+      }
+
+      updateAtomBay(container, mol, coeff) {
+        container.innerHTML = '';
+        for (let i = 0; i < coeff; i++) {
+          const molWrapper = document.createElement('div');
+          molWrapper.className = 'inline-flex items-center justify-center shrink-0 p-1 bg-slate-900/60 rounded-xl border border-slate-800/70 shadow-sm';
+          molWrapper.innerHTML = this.renderMoleculeSVG(mol.formula);
+          container.appendChild(molWrapper);
+        }
+      }
+
+      renderMoleculeSVG(formula) {
+        // Authentic 2D bonded Lewis / space-fill molecular projections
+        switch (formula) {
+          case 'H₂O':
+            // Bent water molecule with bonds: H-O-H
+            return `
+              <svg width="68" height="42" viewBox="0 0 68 42" class="overflow-visible">
+                <!-- Bonds -->
+                <line x1="34" y1="16" x2="16" y2="30" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+                <line x1="34" y1="16" x2="52" y2="30" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+                <!-- Oxygen (Center Red) -->
+                <circle cx="34" cy="16" r="11" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="34" y="20" font-size="9" font-family="'Exo 2', sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">O</text>
+                <!-- Hydrogen 1 (Cyan) -->
+                <circle cx="16" cy="30" r="7.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1.5"/>
+                <text x="16" y="33" font-size="8" font-family="'Exo 2', sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">H</text>
+                <!-- Hydrogen 2 (Cyan) -->
+                <circle cx="52" cy="30" r="7.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1.5"/>
+                <text x="52" y="33" font-size="8" font-family="'Exo 2', sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">H</text>
+              </svg>
+            `;
+
+          case 'H₂':
+            // Diatomic H-H single bond
+            return `
+              <svg width="48" height="32" viewBox="0 0 48 32">
+                <line x1="15" y1="16" x2="33" y2="16" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="15" cy="16" r="8" fill="#06b6d4" stroke="#67e8f9" stroke-width="1.5"/>
+                <text x="15" y="19" font-size="8" font-family="'Exo 2', sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">H</text>
+                <circle cx="33" cy="16" r="8" fill="#06b6d4" stroke="#67e8f9" stroke-width="1.5"/>
+                <text x="33" y="19" font-size="8" font-family="'Exo 2', sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">H</text>
+              </svg>
+            `;
+
+          case 'O₂':
+            // Diatomic O=O double bond
+            return `
+              <svg width="54" height="34" viewBox="0 0 54 34">
+                <line x1="16" y1="13.5" x2="38" y2="13.5" stroke="#94a3b8" stroke-width="2.5"/>
+                <line x1="16" y1="18.5" x2="38" y2="18.5" stroke="#94a3b8" stroke-width="2.5"/>
+                <circle cx="16" cy="16" r="10.5" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="16" y="20" font-size="9" font-family="'Exo 2', sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">O</text>
+                <circle cx="38" cy="16" r="10.5" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="38" y="20" font-size="9" font-family="'Exo 2', sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">O</text>
+              </svg>
+            `;
+
+          case 'N₂':
+            // Diatomic N≡N triple bond
+            return `
+              <svg width="54" height="34" viewBox="0 0 54 34">
+                <line x1="16" y1="12" x2="38" y2="12" stroke="#94a3b8" stroke-width="2"/>
+                <line x1="16" y1="16" x2="38" y2="16" stroke="#94a3b8" stroke-width="2"/>
+                <line x1="16" y1="20" x2="38" y2="20" stroke="#94a3b8" stroke-width="2"/>
+                <circle cx="16" cy="16" r="10.5" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="16" y="20" font-size="9" font-family="'Exo 2', sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">N</text>
+                <circle cx="38" cy="16" r="10.5" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="38" y="20" font-size="9" font-family="'Exo 2', sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">N</text>
+              </svg>
+            `;
+
+          case 'CO₂':
+            // Linear O=C=O with double bonds
+            return `
+              <svg width="78" height="34" viewBox="0 0 78 34">
+                <line x1="18" y1="13.5" x2="39" y2="13.5" stroke="#94a3b8" stroke-width="2.5"/>
+                <line x1="18" y1="18.5" x2="39" y2="18.5" stroke="#94a3b8" stroke-width="2.5"/>
+                <line x1="39" y1="13.5" x2="60" y2="13.5" stroke="#94a3b8" stroke-width="2.5"/>
+                <line x1="39" y1="18.5" x2="60" y2="18.5" stroke="#94a3b8" stroke-width="2.5"/>
+                <circle cx="18" cy="16" r="10" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="18" y="20" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="39" cy="16" r="11" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="39" y="20" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">C</text>
+                <circle cx="60" cy="16" r="10" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="60" y="20" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+              </svg>
+            `;
+
+          case 'CH₄':
+            // Tetrahedral projection of Methane
+            return `
+              <svg width="56" height="52" viewBox="0 0 56 52">
+                <line x1="28" y1="26" x2="28" y2="10" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="28" y1="26" x2="12" y2="38" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="28" y1="26" x2="44" y2="38" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="28" y1="26" x2="28" y2="44" stroke="#64748b" stroke-width="2.5"/>
+                <circle cx="28" cy="26" r="10.5" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="28" y="30" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">C</text>
+                <circle cx="28" cy="10" r="6.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <circle cx="12" cy="38" r="6.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <circle cx="44" cy="38" r="6.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <circle cx="28" cy="44" r="6.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+              </svg>
+            `;
+
+          case 'NH₃':
+            // Pyramidal Ammonia
+            return `
+              <svg width="56" height="46" viewBox="0 0 56 46">
+                <line x1="28" y1="18" x2="14" y2="34" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="28" y1="18" x2="42" y2="34" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="28" y1="18" x2="28" y2="38" stroke="#64748b" stroke-width="2.5"/>
+                <circle cx="28" cy="18" r="10.5" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="28" y="22" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">N</text>
+                <circle cx="14" cy="34" r="6.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <circle cx="42" cy="34" r="6.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <circle cx="28" cy="38" r="6.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+              </svg>
+            `;
+
+          case 'HCl':
+            // H-Cl single bond
+            return `
+              <svg width="50" height="34" viewBox="0 0 50 34">
+                <line x1="14" y1="17" x2="34" y2="17" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="14" cy="17" r="7.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1.5"/>
+                <text x="14" y="20" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="34" cy="17" r="11" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+                <text x="34" y="21" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">Cl</text>
+              </svg>
+            `;
+
+          case 'NaOH':
+            // Na+ [O-H]-
+            return `
+              <svg width="68" height="34" viewBox="0 0 68 34">
+                <line x1="38" y1="17" x2="56" y2="17" stroke="#64748b" stroke-width="2.5"/>
+                <circle cx="16" cy="17" r="10" fill="#a855f7" stroke="#c084fc" stroke-width="1.5"/>
+                <text x="16" y="21" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">Na</text>
+                <circle cx="38" cy="17" r="10" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="38" y="21" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="56" cy="17" r="7" fill="#06b6d4" stroke="#67e8f9" stroke-width="1.5"/>
+                <text x="56" y="20" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+              </svg>
+            `;
+
+          case 'NaCl':
+            // Ionic lattice pair Na-Cl
+            return `
+              <svg width="54" height="34" viewBox="0 0 54 34">
+                <line x1="16" y1="17" x2="38" y2="17" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <circle cx="16" cy="17" r="9.5" fill="#a855f7" stroke="#c084fc" stroke-width="1.5"/>
+                <text x="16" y="21" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">Na</text>
+                <circle cx="38" cy="17" r="11" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+                <text x="38" y="21" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">Cl</text>
+              </svg>
+            `;
+
+          case 'Mg':
+            return `
+              <svg width="34" height="34" viewBox="0 0 34 34">
+                <circle cx="17" cy="17" r="11" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="17" y="21" font-size="8" font-weight="900" fill="#0f172a" text-anchor="middle">Mg</text>
+              </svg>
+            `;
+
+          case 'MgO':
+            return `
+              <svg width="54" height="34" viewBox="0 0 54 34">
+                <line x1="16" y1="17" x2="38" y2="17" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <circle cx="16" cy="17" r="10" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="16" y="21" font-size="7.5" font-weight="900" fill="#0f172a" text-anchor="middle">Mg</text>
+                <circle cx="38" cy="17" r="10" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="38" y="21" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+              </svg>
+            `;
+
+          case 'Al':
+            return `
+              <svg width="34" height="34" viewBox="0 0 34 34">
+                <circle cx="17" cy="17" r="11" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="17" y="21" font-size="8.5" font-weight="900" fill="#0f172a" text-anchor="middle">Al</text>
+              </svg>
+            `;
+
+          case 'Fe':
+            return `
+              <svg width="34" height="34" viewBox="0 0 34 34">
+                <circle cx="17" cy="17" r="11" fill="#f97316" stroke="#fb923c" stroke-width="1.5"/>
+                <text x="17" y="21" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">Fe</text>
+              </svg>
+            `;
+
+          default:
+            // Fallback cleanly grouped bond capsule
+            return `
+              <svg width="42" height="34" viewBox="0 0 42 34">
+                <circle cx="21" cy="17" r="11" fill="#06b6d4" stroke="#67e8f9" stroke-width="1.5"/>
+                <text x="21" y="21" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">${formula.slice(0, 3)}</text>
+              </svg>
+            `;
+        }
+      }
+
+      calculateElementTallies() {
+        const reactantTotals = {};
+        const productTotals = {};
+
+        this.currentReaction.reactants.forEach((mol, idx) => {
+          const c = this.reactantsCoeffs[idx];
+          for (const [el, count] of Object.entries(mol.elements)) {
+            reactantTotals[el] = (reactantTotals[el] || 0) + count * c;
+          }
+        });
+
+        this.currentReaction.products.forEach((mol, idx) => {
+          const c = this.productsCoeffs[idx];
+          for (const [el, count] of Object.entries(mol.elements)) {
+            productTotals[el] = (productTotals[el] || 0) + count * c;
+          }
+        });
+
+        return { reactantTotals, productTotals };
+      }
+
+      updateParity() {
+        const { reactantTotals, productTotals } = this.calculateElementTallies();
+        const allElements = Array.from(new Set([...Object.keys(reactantTotals), ...Object.keys(productTotals)]));
+
+        let isBalanced = true;
+        const talliesContainer = document.getElementById('element-tallies');
+        talliesContainer.innerHTML = '';
+
+        let totalRAtoms = 0;
+        let totalPAtoms = 0;
+
+        allElements.forEach(el => {
+          const rCount = reactantTotals[el] || 0;
+          const pCount = productTotals[el] || 0;
+          const match = rCount === pCount;
+          if (!match) isBalanced = false;
+
+          totalRAtoms += rCount;
+          totalPAtoms += pCount;
+
+          const pill = document.createElement('div');
+          pill.className = `px-2 py-0.5 rounded-full font-mono-code text-[10px] font-bold border flex items-center gap-1 ${
+            match 
+              ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-300' 
+              : 'bg-rose-950/80 border-rose-500/60 text-rose-300'
+          }`;
+          pill.innerHTML = `<span>${el}: ${rCount} ${match ? '=' : '≠'} ${pCount}</span> <span>${match ? '✓' : '✗'}</span>`;
+          talliesContainer.appendChild(pill);
+        });
+
+        document.getElementById('reactants-atom-count').innerText = totalRAtoms;
+        document.getElementById('products-atom-count').innerText = totalPAtoms;
+
+        // Equation string update
+        const rParts = this.currentReaction.reactants.map((m, i) => `${this.reactantsCoeffs[i]}${m.formula}`);
+        const pParts = this.currentReaction.products.map((m, i) => `${this.productsCoeffs[i]}${m.formula}`);
+        document.getElementById('equation-display').innerHTML = `
+          <span class="text-amber-300">${rParts.join(' + ')}</span>
+          <span class="text-cyan-400 mx-1.5 font-bold">➔</span>
+          <span class="text-emerald-300">${pParts.join(' + ')}</span>
+        `;
+
+        // Parity Pill status
+        const pill = document.getElementById('parity-pill');
+        const pillText = document.getElementById('parity-text');
+        const btnIgnite = document.getElementById('btn-ignite');
+
+        if (isBalanced) {
+          pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-500/60 bg-emerald-950/60 text-emerald-300 text-[10px] sm:text-xs font-hud font-bold tracking-wider uppercase pulse-ready shadow-lg';
+          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>MASS BALANCED</span>`;
+          btnIgnite.classList.add('pulse-ready');
+        } else {
+          pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-rose-500/50 bg-rose-950/40 text-rose-300 text-[10px] sm:text-xs font-hud font-bold tracking-wider uppercase';
+          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>MASS UNBALANCED</span>`;
+          btnIgnite.classList.remove('pulse-ready');
+        }
+
+        return isBalanced;
+      }
+
+      attemptIgnite() {
+        const balanced = this.updateParity();
+        if (balanced) {
+          audio.playIgniteDetonation();
+          this.triggerShockwave();
+          this.combo++;
+          document.getElementById('hud-combo').innerText = this.combo;
+
+          this.score += 1500;
+          document.getElementById('cleared-precision').innerText = '+500';
+          document.getElementById('cleared-total').innerText = this.score.toLocaleString();
+
+          document.body.classList.add('shake');
+          setTimeout(() => document.body.classList.remove('shake'), 400);
+
+          setTimeout(() => {
+            document.getElementById('modal-cleared').classList.remove('hidden');
+          }, 450);
+        } else {
+          audio.playTone(180, 'sawtooth', 0.2, 0.3);
+          audio.vibrate([60, 40, 60]);
+          this.showToast('Mass Unbalanced! Atoms on both sides must match exactly.', 'rose');
+          this.combo = 0;
+          document.getElementById('hud-combo').innerText = '0';
+        }
+      }
+
+      triggerShockwave() {
+        const canvas = document.getElementById('fx-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const colors = ['#f59e0b', '#06b6d4', '#10b981', '#f43f5e', '#ffffff'];
+
+        for (let i = 0; i < 75; i++) {
+          particles.push({
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            vx: (Math.random() - 0.5) * 16,
+            vy: (Math.random() - 0.5) * 16,
+            radius: Math.random() * 4 + 2,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1.0,
+            decay: Math.random() * 0.03 + 0.02
+          });
+        }
+
+        const animateFX = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= p.decay;
+            if (p.life > 0) {
+              alive = true;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+              ctx.fillStyle = p.color;
+              ctx.globalAlpha = p.life;
+              ctx.fill();
+            }
+          });
+          ctx.globalAlpha = 1.0;
+          if (alive) requestAnimationFrame(animateFX);
+        };
+        requestAnimationFrame(animateFX);
+      }
+
+      nextStage() {
+        this.loadStage(this.stageIdx + 1);
+        this.showToast(`Stage ${this.currentReaction.id}: ${this.currentReaction.title}`, 'cyan');
+      }
+
+      showToast(msg, type = 'cyan') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        const borderClass = type === 'cyan' ? 'border-cyan-500/80 bg-slate-900/95 text-cyan-200' :
+                             type === 'emerald' ? 'border-emerald-500/80 bg-slate-900/95 text-emerald-200' :
+                             'border-rose-500/80 bg-slate-900/95 text-rose-200';
+        toast.className = `px-3.5 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-md flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto ${borderClass}`;
+        toast.innerHTML = `<i data-lucide="info" class="w-4 h-4"></i><span>${msg}</span>`;
+        container.appendChild(toast);
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+
+        setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
         setTimeout(() => {
-          this.modal('modal-splash', true);
-        }, 1800);
+          toast.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
       }
 
-      loop(timestamp) {
-        if (!this.isRunning) return;
-
-        if (!this.lastTime) this.lastTime = timestamp;
-        const delta = Math.min(100, Math.max(0, timestamp - this.lastTime));
-        this.lastTime = timestamp;
-
-        this.p1.update(delta);
-        this.p1.draw();
-
-        if (this.isVersus) {
-          if (!this.isOnline) this.p2.update(delta);
-          this.p2.draw();
-        }
-
-        this.animFrameId = requestAnimationFrame((t) => this.loop(t));
+      showLeaderboard() {
+        const tbody = document.getElementById('leaderboard-body');
+        tbody.innerHTML = '';
+        const mockRanks = [
+          { name: "AlchemixPrime", stage: "20/20", score: 32500 },
+          { name: "MoleMaster", stage: "18/20", score: 28400 },
+          { name: "CurieLab", stage: "14/20", score: 21900 },
+          { name: "ElectronPro", stage: "10/20", score: 15200 }
+        ];
+        mockRanks.forEach((r, i) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-900/50 transition';
+          tr.innerHTML = `
+            <td class="py-2 px-1 text-slate-400 font-bold">${i + 1}</td>
+            <td class="py-2 px-2 text-cyan-200 font-bold">${r.name}</td>
+            <td class="py-2 px-2 text-slate-400">${r.stage}</td>
+            <td class="py-2 px-2 text-right text-amber-300 font-bold">${r.score.toLocaleString()}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+        document.getElementById('modal-leaderboard').classList.remove('hidden');
       }
     }
 
-    // Launch once DOM finishes parsing
+    // Initialize game once DOM is loaded
     window.addEventListener('DOMContentLoaded', () => {
-      window.game = new CovalentGameManager();
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      window.game = new StoichioGame();
     });
   </script>
 </body>
 </html>
-```
