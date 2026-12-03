@@ -14,12 +14,6 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    :root {
-      --neon-cyan: #06b6d4;
-      --neon-amber: #f59e0b;
-      --neon-emerald: #10b981;
-      --neon-rose: #f43f5e;
-    }
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -32,6 +26,15 @@
       color: #f8fafc;
       overflow-x: hidden;
       touch-action: manipulation;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .safe-top-pad {
+      padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
+    }
+    .safe-bottom-pad {
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem);
     }
     .font-hud {
       font-family: 'Orbitron', monospace;
@@ -48,11 +51,7 @@
       background: linear-gradient(145deg, rgba(15, 23, 42, 0.85) 0%, rgba(2, 6, 23, 0.95) 100%);
       border: 1px solid rgba(56, 189, 248, 0.25);
       backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
-    }
-    .molecule-capsule.balanced {
-      border-color: rgba(16, 185, 129, 0.6);
-      box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+      box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.7);
     }
     /* Chemical Bond Styling */
     .bond-line {
@@ -63,20 +62,12 @@
     }
     /* Pop in animation for molecules when coefficient increases */
     @keyframes dropIn {
-      0% { transform: scale(0.3) translateY(-14px); opacity: 0; }
-      70% { transform: scale(1.1) translateY(2px); opacity: 1; }
+      0% { transform: scale(0.3) translateY(-10px); opacity: 0; }
+      70% { transform: scale(1.08) translateY(1px); opacity: 1; }
       100% { transform: scale(1) translateY(0); opacity: 1; }
     }
     .drop-in {
-      animation: dropIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    /* Ready ignition button glow */
-    @keyframes igniteGlow {
-      0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.5), inset 0 0 15px rgba(255, 255, 255, 0.3); }
-      50% { box-shadow: 0 0 35px rgba(16, 185, 129, 0.9), inset 0 0 25px rgba(255, 255, 255, 0.5); }
-    }
-    .ready-ignite {
-      animation: igniteGlow 1.2s ease-in-out infinite;
+      animation: dropIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
     .tap-bounce:active {
       transform: scale(0.93);
@@ -85,22 +76,22 @@
     .no-sb { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="crt-grid flex flex-col h-screen overflow-hidden select-none relative">
+<body class="crt-grid select-none relative">
 
   <!-- Particle Shockwave Canvas -->
-  <canvas id="fx-canvas" class="absolute inset-0 z-30 pointer-events-none w-full h-full"></canvas>
+  <canvas id="fx-canvas" class="fixed inset-0 z-30 pointer-events-none w-full h-full"></canvas>
 
   <!-- Notification Toast Container -->
   <div id="toast-container" class="fixed top-20 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ================= TOP REACTOR HUD (Responsive) ================= -->
-  <header class="h-16 md:h-18 bg-slate-950/95 border-b border-cyan-900/60 px-3 sm:px-6 md:px-8 flex items-center justify-between z-30 backdrop-blur-md shrink-0">
+  <!-- ================= TOP REACTOR HUD (Responsive & Notch Protected) ================= -->
+  <header class="safe-top-pad bg-slate-950/95 border-b border-cyan-900/60 px-3 sm:px-6 md:px-8 pb-2 flex items-center justify-between z-30 backdrop-blur-md shrink-0">
     <!-- Left Navigation & Chamber Info -->
     <div class="flex items-center gap-2 sm:gap-3">
       <div class="flex flex-col">
         <div class="flex items-center gap-1.5">
           <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
-          <span id="hud-tier-name" class="font-hud font-extrabold text-xs sm:text-sm md:text-base text-cyan-200 tracking-wider truncate max-w-[150px] sm:max-w-xs md:max-w-none">Water Splitting</span>
+          <span id="hud-tier-name" class="font-hud font-extrabold text-xs sm:text-sm md:text-base text-cyan-200 tracking-wider truncate max-w-[140px] sm:max-w-xs md:max-w-none">Water Splitting</span>
         </div>
         <div class="text-[10px] md:text-xs text-cyan-400 font-mono-code flex items-center gap-1.5">
           <span>STG <b id="hud-level-num" class="text-white">1</b>/<span id="hud-total-stages">20</span></span>
@@ -115,8 +106,8 @@
     </div>
 
     <!-- Center Reaction Status Badge -->
-    <div id="hud-status-meter" class="flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-2xl bg-slate-900/90 border border-cyan-500/50 text-cyan-300 font-hud text-[11px] sm:text-xs md:text-sm font-black shadow-inner">
-      <div id="status-pulse-dot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></div>
+    <div id="hud-status-meter" class="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-2xl bg-slate-900/90 border border-cyan-500/50 text-cyan-300 font-hud text-[10px] sm:text-xs md:text-sm font-black shadow-inner">
+      <div id="status-pulse-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-cyan-400 animate-pulse"></div>
       <span id="status-text" class="tracking-wider">REACTOR READY</span>
     </div>
 
@@ -137,100 +128,88 @@
   </header>
 
   <!-- ================= MAIN REACTOR VIEWPORT ================= -->
-  <main class="flex-1 flex flex-col justify-between overflow-hidden relative px-3 sm:px-6 md:px-8 py-2 md:py-3 max-w-7xl mx-auto w-full">
+  <main class="flex-1 flex flex-col justify-start overflow-y-auto no-sb px-3 sm:px-6 md:px-8 py-2 max-w-7xl mx-auto w-full">
 
     <!-- TOP SECTION: EQUATION BANNER & REAL-TIME ELEMENT METERS -->
-    <section class="flex flex-col gap-2 shrink-0">
+    <section class="flex flex-col gap-1.5 shrink-0 mb-2">
       
       <!-- Big Live Equation Readout -->
-      <div class="molecule-capsule px-4 py-2.5 md:py-3 rounded-2xl flex items-center justify-center gap-3 shadow-xl border border-cyan-500/30">
-        <div id="display-reactants" class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center font-hud text-sm sm:text-base md:text-lg lg:text-xl font-black text-cyan-300">
+      <div class="molecule-capsule px-3 py-2 md:py-2.5 rounded-2xl flex items-center justify-center gap-2.5 shadow-xl border border-cyan-500/30">
+        <div id="display-reactants" class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center font-hud text-xs sm:text-base md:text-lg font-black text-cyan-300">
           <!-- Reactants Formula -->
         </div>
 
-        <div class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-400 font-hud font-black text-xs sm:text-sm md:text-base">
+        <div class="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-400 font-hud font-black text-xs sm:text-sm">
           ➔
         </div>
 
-        <div id="display-products" class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center font-hud text-sm sm:text-base md:text-lg lg:text-xl font-black text-emerald-300">
+        <div id="display-products" class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center font-hud text-xs sm:text-base md:text-lg font-black text-emerald-300">
           <!-- Products Formula -->
         </div>
       </div>
 
       <!-- Real-Time Element Scanner Badges -->
-      <div id="scanner-element-bar" class="flex items-center justify-center gap-2 md:gap-3 flex-wrap min-h-[30px]">
+      <div id="scanner-element-bar" class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap min-h-[26px]">
         <!-- Live Neon Element Status Chips -->
       </div>
     </section>
 
     <!-- CENTER SECTION: THE VISUAL MOLECULE CHAMBERS -->
-    <!-- On phones: vertical stack. On Tablets & Desktops (md:): side-by-side cockpit layout -->
-    <section class="flex-1 my-2 overflow-y-auto md:overflow-visible no-sb grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 items-stretch">
+    <section class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-4 items-start">
       
-      <!-- REACTANTS BAY (Left on Desktop/Tablet) -->
-      <div class="molecule-capsule rounded-2xl p-3 md:p-4 flex flex-col gap-2.5 border border-cyan-500/40 justify-between">
-        <div>
-          <div class="flex items-center justify-between border-b border-cyan-900/60 pb-2 mb-2">
-            <span class="font-hud text-[11px] sm:text-xs md:text-sm font-black tracking-widest text-cyan-400 flex items-center gap-2">
-              <i data-lucide="flask-conical" class="w-4 h-4 text-cyan-400"></i> REACTANTS CHAMBER
-            </span>
-            <span id="left-total-atoms-pill" class="text-[10px] md:text-xs font-mono-code px-2.5 py-0.5 rounded-full bg-cyan-950 border border-cyan-800 text-cyan-300 font-bold">
-              0 ATOMS
-            </span>
-          </div>
-
-          <div id="cards-reactants" class="flex flex-col gap-2 md:gap-3">
-            <!-- Injected via JavaScript -->
-          </div>
+      <!-- REACTANTS BAY -->
+      <div class="molecule-capsule rounded-2xl p-2.5 sm:p-3 md:p-4 flex flex-col gap-2 border border-cyan-500/40">
+        <div class="flex items-center justify-between border-b border-cyan-900/60 pb-1.5">
+          <span class="font-hud text-[11px] sm:text-xs md:text-sm font-black tracking-widest text-cyan-400 flex items-center gap-1.5">
+            <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-cyan-400"></i> REACTANTS CHAMBER
+          </span>
+          <span id="left-total-atoms-pill" class="text-[9px] md:text-xs font-mono-code px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-800 text-cyan-300 font-bold">
+            0 ATOMS
+          </span>
         </div>
 
-        <div class="hidden md:flex items-center justify-between text-[11px] font-mono-code text-cyan-500/80 pt-2 border-t border-cyan-950">
-          <span>Subscripts are fixed</span>
-          <span>Tap [+] to scale molecules</span>
+        <div id="cards-reactants" class="flex flex-col gap-2">
+          <!-- Injected via JavaScript -->
         </div>
       </div>
 
-      <!-- PRODUCTS BAY (Right on Desktop/Tablet) -->
-      <div class="molecule-capsule rounded-2xl p-3 md:p-4 flex flex-col gap-2.5 border border-emerald-500/40 justify-between">
-        <div>
-          <div class="flex items-center justify-between border-b border-emerald-900/60 pb-2 mb-2">
-            <span class="font-hud text-[11px] sm:text-xs md:text-sm font-black tracking-widest text-emerald-400 flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i> PRODUCTS CHAMBER
-            </span>
-            <span id="right-total-atoms-pill" class="text-[10px] md:text-xs font-mono-code px-2.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-800 text-emerald-300 font-bold">
-              0 ATOMS
-            </span>
-          </div>
-
-          <div id="cards-products" class="flex flex-col gap-2 md:gap-3">
-            <!-- Injected via JavaScript -->
-          </div>
+      <!-- PRODUCTS BAY -->
+      <div class="molecule-capsule rounded-2xl p-2.5 sm:p-3 md:p-4 flex flex-col gap-2 border border-emerald-500/40">
+        <div class="flex items-center justify-between border-b border-emerald-900/60 pb-1.5">
+          <span class="font-hud text-[11px] sm:text-xs md:text-sm font-black tracking-widest text-emerald-400 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i> PRODUCTS CHAMBER
+          </span>
+          <span id="right-total-atoms-pill" class="text-[9px] md:text-xs font-mono-code px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-800 text-emerald-300 font-bold">
+            0 ATOMS
+          </span>
         </div>
 
-        <div class="hidden md:flex items-center justify-between text-[11px] font-mono-code text-emerald-500/80 pt-2 border-t border-emerald-950">
-          <span>Conserve total mass</span>
-          <span>Both chambers must balance</span>
+        <div id="cards-products" class="flex flex-col gap-2">
+          <!-- Injected via JavaScript -->
         </div>
       </div>
 
     </section>
 
-    <!-- BOTTOM ACTION BAR: IGNITE & CONTROLS -->
-    <section class="shrink-0 flex items-center gap-2.5 md:gap-4 pt-1 pb-1 md:pb-2">
-      <button id="btn-reset" class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center transition tap-bounce shadow-lg" title="Reset Coefficients (R)">
+  </main>
+
+  <!-- ================= BOTTOM ACTION DOCK (Always Visible, Sticky Above Safari/Chrome Bars) ================= -->
+  <footer class="safe-bottom-pad sticky bottom-0 z-30 bg-slate-950/90 border-t border-cyan-900/50 backdrop-blur-lg px-3 sm:px-6 md:px-8 pt-2">
+    <div class="max-w-7xl mx-auto flex items-center gap-2.5 md:gap-4">
+      <button id="btn-reset" class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center transition tap-bounce shadow-lg shrink-0" title="Reset Coefficients (R)">
         <i data-lucide="rotate-ccw" class="w-4 h-4 md:w-5 md:h-5"></i>
       </button>
 
-      <button id="btn-ignite" class="flex-1 h-12 md:h-14 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-cyan-500 hover:from-amber-400 hover:to-cyan-400 text-slate-950 font-hud font-black text-xs sm:text-sm md:text-base tracking-wider uppercase transition tap-bounce shadow-2xl flex items-center justify-center gap-2 cursor-pointer border border-amber-400">
+      <button id="btn-ignite" class="flex-1 h-11 sm:h-12 md:h-14 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-cyan-500 hover:from-amber-400 hover:to-cyan-400 text-slate-950 font-hud font-black text-xs sm:text-sm md:text-base tracking-wider uppercase transition tap-bounce shadow-2xl flex items-center justify-center gap-2 cursor-pointer border border-amber-400">
         <i data-lucide="zap" class="w-4 h-4 md:w-5 md:h-5"></i>
         <span id="btn-ignite-text">IGNITE REACTION ⚡</span>
       </button>
 
-      <button id="btn-hint" class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-800 text-cyan-300 flex items-center justify-center transition tap-bounce shadow-lg" title="Get Chemical Hint (H)">
+      <button id="btn-hint" class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-800 text-cyan-300 flex items-center justify-center transition tap-bounce shadow-lg shrink-0" title="Get Chemical Hint (H)">
         <i data-lucide="help-circle" class="w-4 h-4 md:w-5 md:h-5"></i>
       </button>
-    </section>
-  </main>
+    </div>
+  </footer>
 
   <!-- ================= SPLASH SCREEN MODAL ================= -->
   <div id="modal-splash" class="fixed inset-0 z-50 bg-[#02060d]/98 flex items-center justify-center p-4 backdrop-blur-xl">
@@ -368,6 +347,18 @@
           <input id="slider-sfx" type="range" min="0" max="100" value="80" class="w-full accent-cyan-500 cursor-pointer">
         </div>
 
+        <!-- Haptics Toggle Switch -->
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+          <div>
+            <div class="font-bold text-slate-200">Haptic Feedback</div>
+            <div class="text-[10px] text-slate-400 font-mono-code">Vibrate on buttons and reactions</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-haptics" type="checkbox" checked class="sr-only peer">
+            <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
+          </label>
+        </div>
+
         <div class="pt-1">
           <button id="btn-toggle-fullscreen" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-800/80 rounded-xl font-bold flex items-center justify-center gap-2">
             <i data-lucide="maximize" class="w-4 h-4"></i>
@@ -375,7 +366,7 @@
           </button>
         </div>
 
-        <!-- Exit to Hub Moved Inside Settings -->
+        <!-- Exit to Hub Inside Settings -->
         <div class="pt-3 border-t border-slate-900">
           <button id="btn-settings-quit-hub" class="w-full py-2.5 bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-700/80 rounded-xl font-bold flex items-center justify-center gap-2 transition tap-bounce">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
@@ -627,32 +618,32 @@
     };
 
     /* =====================================================================
-       3. EXPANDED CHEMICALLY ACCURATE MOLECULAR SVG ENGINE
+       3. EXPANDED CHEMICALLY ACCURATE MOLECULAR SVG ENGINE (Low Profile)
        ===================================================================== */
     function renderMoleculeSVG(formula) {
       const CPK = {
-        H:  { fill: '#38bdf8', stroke: '#0284c7', r: 9,  label: 'H',  text: '#020617' },
-        O:  { fill: '#f43f5e', stroke: '#be123c', r: 12, label: 'O',  text: '#ffffff' },
-        C:  { fill: '#334155', stroke: '#0f172a', r: 13, label: 'C',  text: '#38bdf8' },
-        N:  { fill: '#3b82f6', stroke: '#1d4ed8', r: 12, label: 'N',  text: '#ffffff' },
-        Cl: { fill: '#10b981', stroke: '#047857', r: 12, label: 'Cl', text: '#020617' },
-        Na: { fill: '#a855f7', stroke: '#7e22ce', r: 13, label: 'Na', text: '#ffffff' },
-        Mg: { fill: '#fbbf24', stroke: '#d97706', r: 13, label: 'Mg', text: '#020617' },
-        Al: { fill: '#94a3b8', stroke: '#475569', r: 13, label: 'Al', text: '#020617' },
-        Fe: { fill: '#ea580c', stroke: '#c2410c', r: 14, label: 'Fe', text: '#ffffff' },
-        Ca: { fill: '#f97316', stroke: '#c2410c', r: 14, label: 'Ca', text: '#ffffff' },
-        Cu: { fill: '#d97706', stroke: '#b45309', r: 13, label: 'Cu', text: '#ffffff' },
-        Pb: { fill: '#64748b', stroke: '#334155', r: 14, label: 'Pb', text: '#ffffff' },
-        S:  { fill: '#eab308', stroke: '#ca8a04', r: 13, label: 'S',  text: '#020617' }
+        H:  { fill: '#38bdf8', stroke: '#0284c7', r: 8,  label: 'H',  text: '#020617' },
+        O:  { fill: '#f43f5e', stroke: '#be123c', r: 10, label: 'O',  text: '#ffffff' },
+        C:  { fill: '#334155', stroke: '#0f172a', r: 11, label: 'C',  text: '#38bdf8' },
+        N:  { fill: '#3b82f6', stroke: '#1d4ed8', r: 10, label: 'N',  text: '#ffffff' },
+        Cl: { fill: '#10b981', stroke: '#047857', r: 10, label: 'Cl', text: '#020617' },
+        Na: { fill: '#a855f7', stroke: '#7e22ce', r: 11, label: 'Na', text: '#ffffff' },
+        Mg: { fill: '#fbbf24', stroke: '#d97706', r: 11, label: 'Mg', text: '#020617' },
+        Al: { fill: '#94a3b8', stroke: '#475569', r: 11, label: 'Al', text: '#020617' },
+        Fe: { fill: '#ea580c', stroke: '#c2410c', r: 11, label: 'Fe', text: '#ffffff' },
+        Ca: { fill: '#f97316', stroke: '#c2410c', r: 11, label: 'Ca', text: '#ffffff' },
+        Cu: { fill: '#d97706', stroke: '#b45309', r: 11, label: 'Cu', text: '#ffffff' },
+        Pb: { fill: '#64748b', stroke: '#334155', r: 11, label: 'Pb', text: '#ffffff' },
+        S:  { fill: '#eab308', stroke: '#ca8a04', r: 11, label: 'S',  text: '#020617' }
       };
 
       const drawAtom = (x, y, el) => {
-        const p = CPK[el] || { fill: '#64748b', stroke: '#334155', r: 10, label: el, text: '#ffffff' };
+        const p = CPK[el] || { fill: '#64748b', stroke: '#334155', r: 9, label: el, text: '#ffffff' };
         return `
           <g transform="translate(${x}, ${y})">
-            <circle r="${p.r}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="2" />
+            <circle r="${p.r}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="1.8" />
             <circle r="${p.r * 0.45}" cx="-${p.r * 0.25}" cy="-${p.r * 0.25}" fill="#ffffff" fill-opacity="0.35" />
-            <text y="3.5" text-anchor="middle" font-family="'Orbitron', monospace" font-size="${p.label.length > 1 ? '9' : '10'}" font-weight="900" fill="${p.text}">${p.label}</text>
+            <text y="3" text-anchor="middle" font-family="'Orbitron', monospace" font-size="${p.label.length > 1 ? '7.5' : '8.5'}" font-weight="900" fill="${p.text}">${p.label}</text>
           </g>
         `;
       };
@@ -660,104 +651,104 @@
       switch (formula) {
         case "H₂O":
           return `
-            <svg viewBox="0 0 74 54" class="h-12 w-auto inline-block drop-shadow">
-              <line x1="37" y1="20" x2="19" y2="39" class="bond-line" />
-              <line x1="37" y1="20" x2="55" y2="39" class="bond-line" />
-              ${drawAtom(37, 20, 'O')}
-              ${drawAtom(19, 39, 'H')}
-              ${drawAtom(55, 39, 'H')}
+            <svg viewBox="0 0 64 42" class="h-9 w-auto inline-block drop-shadow">
+              <line x1="32" y1="16" x2="16" y2="30" class="bond-line" stroke-width="2.5" />
+              <line x1="32" y1="16" x2="48" y2="30" class="bond-line" stroke-width="2.5" />
+              ${drawAtom(32, 16, 'O')}
+              ${drawAtom(16, 30, 'H')}
+              ${drawAtom(48, 30, 'H')}
             </svg>
           `;
         case "CO₂":
           return `
-            <svg viewBox="0 0 92 46" class="h-11 w-auto inline-block drop-shadow">
-              <line x1="20" y1="20.5" x2="46" y2="20.5" class="bond-line" stroke-width="2.5" />
-              <line x1="20" y1="25.5" x2="46" y2="25.5" class="bond-line" stroke-width="2.5" />
-              <line x1="46" y1="20.5" x2="72" y2="20.5" class="bond-line" stroke-width="2.5" />
-              <line x1="46" y1="25.5" x2="72" y2="25.5" class="bond-line" stroke-width="2.5" />
-              ${drawAtom(46, 23, 'C')}
-              ${drawAtom(20, 23, 'O')}
-              ${drawAtom(72, 23, 'O')}
+            <svg viewBox="0 0 80 34" class="h-8 w-auto inline-block drop-shadow">
+              <line x1="16" y1="15" x2="40" y2="15" class="bond-line" stroke-width="2" />
+              <line x1="16" y1="19" x2="40" y2="19" class="bond-line" stroke-width="2" />
+              <line x1="40" y1="15" x2="64" y2="15" class="bond-line" stroke-width="2" />
+              <line x1="40" y1="19" x2="64" y2="19" class="bond-line" stroke-width="2" />
+              ${drawAtom(40, 17, 'C')}
+              ${drawAtom(16, 17, 'O')}
+              ${drawAtom(64, 17, 'O')}
             </svg>
           `;
         case "CH₄":
           return `
-            <svg viewBox="0 0 74 74" class="h-14 w-auto inline-block drop-shadow">
-              <line x1="37" y1="37" x2="37" y2="14" class="bond-line" />
-              <line x1="37" y1="37" x2="37" y2="60" class="bond-line" />
-              <line x1="37" y1="37" x2="14" y2="37" class="bond-line" />
-              <line x1="37" y1="37" x2="60" y2="37" class="bond-line" />
-              ${drawAtom(37, 37, 'C')}
-              ${drawAtom(37, 14, 'H')}
-              ${drawAtom(37, 60, 'H')}
-              ${drawAtom(14, 37, 'H')}
-              ${drawAtom(60, 37, 'H')}
+            <svg viewBox="0 0 60 60" class="h-9 w-auto inline-block drop-shadow">
+              <line x1="30" y1="30" x2="30" y2="12" class="bond-line" stroke-width="2" />
+              <line x1="30" y1="30" x2="30" y2="48" class="bond-line" stroke-width="2" />
+              <line x1="30" y1="30" x2="12" y2="30" class="bond-line" stroke-width="2" />
+              <line x1="30" y1="30" x2="48" y2="30" class="bond-line" stroke-width="2" />
+              ${drawAtom(30, 30, 'C')}
+              ${drawAtom(30, 12, 'H')}
+              ${drawAtom(30, 48, 'H')}
+              ${drawAtom(12, 30, 'H')}
+              ${drawAtom(48, 30, 'H')}
             </svg>
           `;
         case "NH₃":
           return `
-            <svg viewBox="0 0 76 60" class="h-12 w-auto inline-block drop-shadow">
-              <line x1="38" y1="22" x2="18" y2="44" class="bond-line" />
-              <line x1="38" y1="22" x2="38" y2="48" class="bond-line" />
-              <line x1="38" y1="22" x2="58" y2="44" class="bond-line" />
-              ${drawAtom(38, 22, 'N')}
-              ${drawAtom(18, 44, 'H')}
-              ${drawAtom(38, 48, 'H')}
-              ${drawAtom(58, 44, 'H')}
+            <svg viewBox="0 0 64 46" class="h-9 w-auto inline-block drop-shadow">
+              <line x1="32" y1="16" x2="16" y2="34" class="bond-line" stroke-width="2" />
+              <line x1="32" y1="16" x2="32" y2="38" class="bond-line" stroke-width="2" />
+              <line x1="32" y1="16" x2="48" y2="34" class="bond-line" stroke-width="2" />
+              ${drawAtom(32, 16, 'N')}
+              ${drawAtom(16, 34, 'H')}
+              ${drawAtom(32, 38, 'H')}
+              ${drawAtom(48, 34, 'H')}
             </svg>
           `;
         case "O₂":
           return `
-            <svg viewBox="0 0 66 42" class="h-10 w-auto inline-block drop-shadow">
-              <line x1="20" y1="18.5" x2="46" y2="18.5" class="bond-line" stroke-width="2.5" />
-              <line x1="20" y1="23.5" x2="46" y2="23.5" class="bond-line" stroke-width="2.5" />
-              ${drawAtom(20, 21, 'O')}
-              ${drawAtom(46, 21, 'O')}
+            <svg viewBox="0 0 54 32" class="h-8 w-auto inline-block drop-shadow">
+              <line x1="16" y1="14" x2="38" y2="14" class="bond-line" stroke-width="2" />
+              <line x1="16" y1="18" x2="38" y2="18" class="bond-line" stroke-width="2" />
+              ${drawAtom(16, 16, 'O')}
+              ${drawAtom(38, 16, 'O')}
             </svg>
           `;
         case "N₂":
           return `
-            <svg viewBox="0 0 66 42" class="h-10 w-auto inline-block drop-shadow">
-              <line x1="20" y1="17" x2="46" y2="17" class="bond-line" stroke-width="2" />
-              <line x1="20" y1="21" x2="46" y2="21" class="bond-line" stroke-width="2" />
-              <line x1="20" y1="25" x2="46" y2="25" class="bond-line" stroke-width="2" />
-              ${drawAtom(20, 21, 'N')}
-              ${drawAtom(46, 21, 'N')}
+            <svg viewBox="0 0 54 32" class="h-8 w-auto inline-block drop-shadow">
+              <line x1="16" y1="13" x2="38" y2="13" class="bond-line" stroke-width="1.8" />
+              <line x1="16" y1="16" x2="38" y2="16" class="bond-line" stroke-width="1.8" />
+              <line x1="16" y1="19" x2="38" y2="19" class="bond-line" stroke-width="1.8" />
+              ${drawAtom(16, 16, 'N')}
+              ${drawAtom(38, 16, 'N')}
             </svg>
           `;
         case "H₂":
           return `
-            <svg viewBox="0 0 54 36" class="h-9 w-auto inline-block drop-shadow">
-              <line x1="16" y1="18" x2="38" y2="18" class="bond-line" />
-              ${drawAtom(16, 18, 'H')}
-              ${drawAtom(38, 18, 'H')}
+            <svg viewBox="0 0 46 28" class="h-7 w-auto inline-block drop-shadow">
+              <line x1="14" y1="14" x2="32" y2="14" class="bond-line" stroke-width="2" />
+              ${drawAtom(14, 14, 'H')}
+              ${drawAtom(32, 14, 'H')}
             </svg>
           `;
         case "Cl₂":
           return `
-            <svg viewBox="0 0 66 42" class="h-10 w-auto inline-block drop-shadow">
-              <line x1="20" y1="21" x2="46" y2="21" class="bond-line" />
-              ${drawAtom(20, 21, 'Cl')}
-              ${drawAtom(46, 21, 'Cl')}
+            <svg viewBox="0 0 54 32" class="h-8 w-auto inline-block drop-shadow">
+              <line x1="16" y1="16" x2="38" y2="16" class="bond-line" stroke-width="2" />
+              ${drawAtom(16, 16, 'Cl')}
+              ${drawAtom(38, 16, 'Cl')}
             </svg>
           `;
         case "HCl":
           return `
-            <svg viewBox="0 0 60 40" class="h-10 w-auto inline-block drop-shadow">
-              <line x1="17" y1="20" x2="42" y2="20" class="bond-line" />
-              ${drawAtom(17, 20, 'H')}
-              ${drawAtom(42, 20, 'Cl')}
+            <svg viewBox="0 0 48 30" class="h-8 w-auto inline-block drop-shadow">
+              <line x1="14" y1="15" x2="34" y2="15" class="bond-line" stroke-width="2" />
+              ${drawAtom(14, 15, 'H')}
+              ${drawAtom(34, 15, 'Cl')}
             </svg>
           `;
         case "MgO":
         case "CO":
         case "PbO":
           return `
-            <svg viewBox="0 0 66 42" class="h-10 w-auto inline-block drop-shadow">
-              <line x1="20" y1="18" x2="46" y2="18" class="bond-line" stroke-width="2.5" />
-              <line x1="20" y1="24" x2="46" y2="24" class="bond-line" stroke-width="2.5" />
-              ${drawAtom(20, 21, formula.replace('O', ''))}
-              ${drawAtom(46, 21, 'O')}
+            <svg viewBox="0 0 54 32" class="h-8 w-auto inline-block drop-shadow">
+              <line x1="16" y1="14" x2="38" y2="14" class="bond-line" stroke-width="2" />
+              <line x1="16" y1="18" x2="38" y2="18" class="bond-line" stroke-width="2" />
+              ${drawAtom(16, 16, formula.replace('O', ''))}
+              ${drawAtom(38, 16, 'O')}
             </svg>
           `;
         case "Fe":
@@ -766,61 +757,61 @@
         case "Cu":
         case "Na":
           return `
-            <svg viewBox="0 0 42 42" class="h-10 w-auto inline-block drop-shadow">
-              ${drawAtom(21, 21, formula)}
+            <svg viewBox="0 0 32 32" class="h-8 w-auto inline-block drop-shadow">
+              ${drawAtom(16, 16, formula)}
             </svg>
           `;
         case "NaOH":
           return `
-            <svg viewBox="0 0 86 42" class="h-10 w-auto inline-block drop-shadow">
-              <line x1="20" y1="21" x2="46" y2="21" class="bond-line" />
-              <line x1="46" y1="21" x2="68" y2="21" class="bond-line" />
-              ${drawAtom(20, 21, 'Na')}
-              ${drawAtom(46, 21, 'O')}
-              ${drawAtom(68, 21, 'H')}
+            <svg viewBox="0 0 68 32" class="h-8 w-auto inline-block drop-shadow">
+              <line x1="16" y1="16" x2="36" y2="16" class="bond-line" stroke-width="2" />
+              <line x1="36" y1="16" x2="54" y2="16" class="bond-line" stroke-width="2" />
+              ${drawAtom(16, 16, 'Na')}
+              ${drawAtom(36, 16, 'O')}
+              ${drawAtom(54, 16, 'H')}
             </svg>
           `;
         case "FeCl₃":
           return `
-            <svg viewBox="0 0 80 64" class="h-12 w-auto inline-block drop-shadow">
-              <line x1="40" y1="32" x2="20" y2="16" class="bond-line" />
-              <line x1="40" y1="32" x2="60" y2="16" class="bond-line" />
-              <line x1="40" y1="32" x2="40" y2="52" class="bond-line" />
-              ${drawAtom(40, 32, 'Fe')}
-              ${drawAtom(20, 16, 'Cl')}
-              ${drawAtom(60, 16, 'Cl')}
-              ${drawAtom(40, 52, 'Cl')}
+            <svg viewBox="0 0 64 50" class="h-9 w-auto inline-block drop-shadow">
+              <line x1="32" y1="24" x2="16" y2="12" class="bond-line" stroke-width="2" />
+              <line x1="32" y1="24" x2="48" y2="12" class="bond-line" stroke-width="2" />
+              <line x1="32" y1="24" x2="32" y2="40" class="bond-line" stroke-width="2" />
+              ${drawAtom(32, 24, 'Fe')}
+              ${drawAtom(16, 12, 'Cl')}
+              ${drawAtom(48, 12, 'Cl')}
+              ${drawAtom(32, 40, 'Cl')}
             </svg>
           `;
         case "Al₂O₃":
         case "Fe₂O₃":
           const m = formula.startsWith('Al') ? 'Al' : 'Fe';
           return `
-            <svg viewBox="0 0 100 50" class="h-11 w-auto inline-block drop-shadow">
-              <line x1="20" y1="25" x2="38" y2="15" class="bond-line" />
-              <line x1="38" y1="15" x2="56" y2="25" class="bond-line" />
-              <line x1="56" y1="25" x2="74" y2="15" class="bond-line" />
-              <line x1="74" y1="15" x2="88" y2="35" class="bond-line" />
-              ${drawAtom(20, 25, 'O')}
-              ${drawAtom(38, 15, m)}
-              ${drawAtom(56, 25, 'O')}
-              ${drawAtom(74, 15, m)}
-              ${drawAtom(88, 35, 'O')}
+            <svg viewBox="0 0 84 38" class="h-8 w-auto inline-block drop-shadow">
+              <line x1="14" y1="20" x2="30" y2="12" class="bond-line" stroke-width="2" />
+              <line x1="30" y1="12" x2="44" y2="20" class="bond-line" stroke-width="2" />
+              <line x1="44" y1="20" x2="58" y2="12" class="bond-line" stroke-width="2" />
+              <line x1="58" y1="12" x2="72" y2="28" class="bond-line" stroke-width="2" />
+              ${drawAtom(14, 20, 'O')}
+              ${drawAtom(30, 12, m)}
+              ${drawAtom(44, 20, 'O')}
+              ${drawAtom(58, 12, m)}
+              ${drawAtom(72, 28, 'O')}
             </svg>
           `;
         case "C₃H₈":
           return `
-            <svg viewBox="0 0 92 46" class="h-11 w-auto inline-block drop-shadow">
-              <line x1="22" y1="23" x2="46" y2="23" class="bond-line" />
-              <line x1="46" y1="23" x2="70" y2="23" class="bond-line" />
-              ${drawAtom(22, 23, 'C')}
-              ${drawAtom(46, 23, 'C')}
-              ${drawAtom(70, 23, 'C')}
+            <svg viewBox="0 0 74 34" class="h-8 w-auto inline-block drop-shadow">
+              <line x1="16" y1="17" x2="37" y2="17" class="bond-line" stroke-width="2" />
+              <line x1="37" y1="17" x2="58" y2="17" class="bond-line" stroke-width="2" />
+              ${drawAtom(16, 17, 'C')}
+              ${drawAtom(37, 17, 'C')}
+              ${drawAtom(58, 17, 'C')}
             </svg>
           `;
         default:
           return `
-            <div class="px-2.5 py-1 bg-slate-900 border border-slate-700 rounded-lg font-mono-code font-bold text-cyan-300 text-xs">
+            <div class="px-2 py-0.5 bg-slate-900 border border-slate-700 rounded font-mono-code font-bold text-cyan-300 text-xs">
               ${formula}
             </div>
           `;
@@ -984,7 +975,7 @@
           const p = this.particles[i];
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.12; // Gravity
+          p.vy += 0.12;
           p.alpha -= p.decay;
 
           if (p.alpha <= 0) {
@@ -1004,7 +995,7 @@
     }
 
     /* =====================================================================
-       5. MAIN STOICHIOMETRY GAME CONTROLLER
+       6. MAIN STOICHIOMETRY GAME CONTROLLER
        ===================================================================== */
     class StoichioGame {
       constructor() {
@@ -1016,12 +1007,30 @@
         this.stageStartTime = Date.now();
         this.fx = new ParticleFX();
         this.isCurrentlyBalanced = false;
+        this.hapticsEnabled = localStorage.getItem('alchemix_haptics') !== 'false';
 
         this.initDOM();
         this.loadLevel(0);
       }
 
+      vibrate(pattern) {
+        if (this.hapticsEnabled && typeof navigator !== 'undefined' && navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch (e) {}
+        }
+      }
+
       initDOM() {
+        // Haptics toggle setup
+        const hapticsCheckbox = document.getElementById('toggle-haptics');
+        if (hapticsCheckbox) {
+          hapticsCheckbox.checked = this.hapticsEnabled;
+          hapticsCheckbox.addEventListener('change', (e) => {
+            this.hapticsEnabled = e.target.checked;
+            localStorage.setItem('alchemix_haptics', this.hapticsEnabled ? 'true' : 'false');
+            if (this.hapticsEnabled) this.vibrate(40);
+          });
+        }
+
         // Quit modal triggers from settings
         document.getElementById('btn-settings-quit-hub').addEventListener('click', () => {
           this.modal('modal-settings', false);
@@ -1037,11 +1046,13 @@
           this.modal('modal-splash', false);
           this.stageStartTime = Date.now();
           sound.clickUp();
+          this.vibrate(30);
         });
 
         document.getElementById('btn-hint').addEventListener('click', () => {
           this.toast(this.currentLevel.hint || 'Balance each element on both sides!', 'cyan');
           sound.clickUp();
+          this.vibrate(25);
         });
 
         document.getElementById('btn-reset').addEventListener('click', () => {
@@ -1049,17 +1060,16 @@
           this.renderBays();
           this.updateScanner();
           sound.clickDown();
+          this.vibrate(35);
           this.toast('Coefficients reset to 1', 'cyan');
         });
 
-        // Ignite allows firing anytime after Stage 1
         document.getElementById('btn-ignite').addEventListener('click', () => this.tryIgnite());
 
         document.getElementById('btn-next-stage').addEventListener('click', () => {
           this.modal('modal-stage-clear', false);
           const completedStageNumber = this.levelIdx + 1;
 
-          // Check if an Exam Checkpoint is due (stages 5, 10, 15, 20)
           if (EXAM_CHECKPOINTS[completedStageNumber]) {
             this.showExamCheckpoint(completedStageNumber);
           } else {
@@ -1199,6 +1209,7 @@
 
         if (allCorrect) {
           sound.balancedChime();
+          this.vibrate([60, 40, 80]);
           this.score += 3000;
           const hudScore = document.getElementById('hud-score-display');
           if (hudScore) hudScore.innerText = this.score.toLocaleString();
@@ -1212,6 +1223,7 @@
           this.fx.detonate(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 70);
         } else {
           sound.fizzleFail();
+          this.vibrate([150, 60, 150]);
           feedback.className = 'text-xs font-mono-code p-2.5 rounded-xl mb-4 border bg-rose-950/90 border-rose-500 text-rose-200';
           feedback.innerHTML = `<strong>INCORRECT.</strong> Review atom counts on each side and try again!`;
         }
@@ -1233,7 +1245,7 @@
         t.className = `p-3 rounded-2xl border ${borderColor} text-xs font-semibold shadow-2xl backdrop-blur-md flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
         t.innerHTML = `<i data-lucide="info" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
         container.appendChild(t);
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
 
         setTimeout(() => t.classList.remove('translate-y-2', 'opacity-0'), 10);
         setTimeout(() => {
@@ -1259,7 +1271,7 @@
 
         this.renderBays();
         this.updateScanner();
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
       }
 
       changeCoeff(key, delta) {
@@ -1268,6 +1280,7 @@
         if (next === current) return;
 
         this.coeffs[key] = next;
+        this.vibrate(20);
         if (delta > 0) sound.clickUp();
         else sound.clickDown();
 
@@ -1319,7 +1332,7 @@
       buildMoleculeCard(mol, key, coeff, theme) {
         const card = document.createElement('div');
         const isCyan = theme === 'cyan';
-        card.className = `p-2.5 md:p-3 rounded-xl molecule-capsule border ${isCyan ? 'border-cyan-500/30' : 'border-emerald-500/30'} flex flex-col gap-2 shadow-md`;
+        card.className = `p-2 rounded-xl molecule-capsule border ${isCyan ? 'border-cyan-500/30' : 'border-emerald-500/30'} flex flex-col gap-1.5 shadow-sm`;
 
         let moleculesClusterHTML = '';
         for (let k = 0; k < coeff; k++) {
@@ -1330,29 +1343,29 @@
 
         card.innerHTML = `
           <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="font-hud text-xs sm:text-sm md:text-base font-black ${isCyan ? 'text-cyan-300' : 'text-emerald-300'}">${mol.formula}</span>
-              <span class="text-[9px] md:text-[11px] font-mono-code text-slate-300 bg-slate-900/90 px-2 py-0.5 rounded border border-slate-800">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <span class="font-hud text-xs sm:text-sm font-black ${isCyan ? 'text-cyan-300' : 'text-emerald-300'}">${mol.formula}</span>
+              <span class="text-[9px] sm:text-[10px] font-mono-code text-slate-300 bg-slate-900/90 px-1.5 py-0.5 rounded border border-slate-800">
                 ${tallyText}
               </span>
             </div>
             
             <!-- Stepper Controls -->
             <div class="flex items-center gap-1 bg-slate-900/90 rounded-lg p-0.5 border border-slate-800">
-              <button class="btn-minus w-8 h-8 md:w-9 md:h-9 rounded-md bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white font-black text-base md:text-lg flex items-center justify-center tap-bounce shadow" title="Decrease">
+              <button class="btn-minus w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white font-black text-sm sm:text-base flex items-center justify-center tap-bounce shadow" title="Decrease">
                 -
               </button>
-              <div class="w-8 md:w-10 text-center font-hud font-black text-sm md:text-base text-amber-400">
+              <div class="w-6 sm:w-8 text-center font-hud font-black text-xs sm:text-sm text-amber-400">
                 ${coeff}
               </div>
-              <button class="btn-plus w-8 h-8 md:w-9 md:h-9 rounded-md bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white font-black text-base md:text-lg flex items-center justify-center tap-bounce shadow" title="Increase">
+              <button class="btn-plus w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white font-black text-sm sm:text-base flex items-center justify-center tap-bounce shadow" title="Increase">
                 +
               </button>
             </div>
           </div>
 
-          <!-- Physical Molecule Tray -->
-          <div class="h-14 sm:h-16 md:h-18 lg:h-20 bg-slate-950/80 rounded-xl px-2.5 py-1 border border-slate-900 flex items-center gap-2 overflow-x-auto no-sb">
+          <!-- Streamlined Molecule Tray (No heavy grey bars) -->
+          <div class="h-10 sm:h-12 bg-slate-950/70 rounded-lg px-2 py-0.5 border border-slate-900/80 flex items-center gap-2 overflow-x-auto no-sb">
             ${moleculesClusterHTML}
           </div>
         `;
@@ -1400,17 +1413,17 @@
           }
 
           const chip = document.createElement('div');
-          chip.className = `px-3 py-1 rounded-xl font-mono-code text-xs md:text-sm font-black flex items-center gap-1.5 border transition-all ${
+          chip.className = `px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl font-mono-code text-[11px] sm:text-xs md:text-sm font-black flex items-center gap-1 sm:gap-1.5 border transition-all ${
             balanced 
-              ? 'bg-emerald-950/80 border-emerald-500/80 text-emerald-300 shadow-md shadow-emerald-900/30' 
-              : 'bg-rose-950/80 border-rose-500/80 text-rose-300 shadow-md shadow-rose-900/30'
+              ? 'bg-emerald-950/80 border-emerald-500/80 text-emerald-300 shadow-sm shadow-emerald-900/30' 
+              : 'bg-rose-950/80 border-rose-500/80 text-rose-300 shadow-sm shadow-rose-900/30'
           }`;
           chip.innerHTML = `
             <span>${el}:</span>
             <span class="${balanced ? 'text-emerald-400' : 'text-rose-400'}">${l}</span>
             <span class="text-slate-400 font-bold">${balanced ? '=' : '≠'}</span>
             <span class="${balanced ? 'text-emerald-400' : 'text-rose-400'}">${r}</span>
-            <span class="text-[10px]">${balanced ? '✓' : '✗'}</span>
+            <span class="text-[9px]">${balanced ? '✓' : '✗'}</span>
           `;
           scannerBar.appendChild(chip);
         });
@@ -1421,37 +1434,31 @@
         const statusPulse = document.getElementById('status-pulse-dot');
         const statusText = document.getElementById('status-text');
 
-        // Stage 1 Training Wheels vs Beyond Stage 1 Free Fire
         if (this.levelIdx === 0) {
-          // Stage 1: Explicit Balanced Banner
           if (allBalanced) {
-            statusMeter.className = 'flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-2xl bg-emerald-950/90 border border-emerald-400 text-emerald-300 font-hud text-[11px] sm:text-xs md:text-sm font-black shadow-lg shadow-emerald-900/40';
-            statusPulse.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+            statusMeter.className = 'flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-2xl bg-emerald-950/90 border border-emerald-400 text-emerald-300 font-hud text-[10px] sm:text-xs md:text-sm font-black shadow-lg shadow-emerald-900/40';
+            statusPulse.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 animate-ping';
             statusText.innerText = 'MASS BALANCED';
           } else {
-            statusMeter.className = 'flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-2xl bg-slate-900/90 border border-rose-500/70 text-rose-300 font-hud text-[11px] sm:text-xs md:text-sm font-black shadow-inner';
-            statusPulse.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
+            statusMeter.className = 'flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-2xl bg-slate-900/90 border border-rose-500/70 text-rose-300 font-hud text-[10px] sm:text-xs md:text-sm font-black shadow-inner';
+            statusPulse.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-rose-500 animate-pulse';
             statusText.innerText = 'MASS UNBALANCED';
           }
         } else {
-          // Stages 2-20: Neutral Reactor Status (no cheat indicator)
-          statusMeter.className = 'flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-2xl bg-slate-900/90 border border-cyan-500/50 text-cyan-300 font-hud text-[11px] sm:text-xs md:text-sm font-black shadow-inner';
-          statusPulse.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse';
-          statusText.innerText = `CHAMBER ACTIVE [${this.levelIdx + 1}/20]`;
+          statusMeter.className = 'flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-2xl bg-slate-900/90 border border-cyan-500/50 text-cyan-300 font-hud text-[10px] sm:text-xs md:text-sm font-black shadow-inner';
+          statusPulse.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-cyan-400 animate-pulse';
+          statusText.innerText = `ACTIVE [${this.levelIdx + 1}/20]`;
         }
       }
 
       tryIgnite() {
         if (!this.isCurrentlyBalanced) {
-          // Firing an unbalanced reaction!
           sound.fizzleFail();
-          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          this.vibrate([180, 80, 180]);
 
-          // Screen flash red effect
           document.body.classList.add('bg-rose-950');
           setTimeout(() => document.body.classList.remove('bg-rose-950'), 250);
 
-          // Reset streak on error
           this.streak = 0;
           document.getElementById('hud-streak').innerText = '0';
 
@@ -1469,10 +1476,10 @@
 
       triggerIgnitionVictory() {
         sound.detonate();
-        if (navigator.vibrate) navigator.vibrate([100, 50, 150]);
+        this.vibrate([80, 40, 120]);
 
         const btnRect = document.getElementById('btn-ignite').getBoundingClientRect();
-        this.fx.detonate(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 90);
+        this.fx.detonate(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 80);
 
         const elapsedSec = Math.max(1.2, (Date.now() - this.stageStartTime) / 1000);
         this.streak++;
@@ -1504,7 +1511,7 @@
 
         setTimeout(() => {
           this.modal('modal-stage-clear', true);
-        }, 500);
+        }, 450);
       }
 
       async loadLeaderboard() {
@@ -1544,7 +1551,7 @@
 
     // Launch once DOM has loaded
     window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
       window.game = new StoichioGame();
     });
   </script>
