@@ -23,6 +23,40 @@
 *::after {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 211, 238, 0.58) #060b16;
+}
+
+/* Custom Switchboard Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060b16;
+  border-left: 1px solid rgba(34, 211, 238, 0.14);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(34, 211, 238, 0.72) 0%,
+    rgba(14, 116, 144, 0.85) 65%,
+    rgba(251, 191, 36, 0.75) 100%
+  );
+  border: 2px solid #060b16;
+  border-radius: 999px;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.35);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #38bdf8 0%, #22d3ee 55%, #fbbf24 100%);
+}
+
+::-webkit-scrollbar-corner {
+  background: #060b16;
 }
 
 html,
