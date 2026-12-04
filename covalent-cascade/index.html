@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-[#070b14]">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <title>Covalent Cascade: Puyo Polymer | The Alchemix Arcade</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron, Exo 2, Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800;900&family=Fira+Code:wght@500;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Tone.js Professional Audio Synthesis Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background-color: #070b14 !important;
+      color-scheme: dark;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Exo 2', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .safe-top-pad {
+      padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
+    }
+    .safe-bottom-pad {
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem);
+    }
+    .font-hud {
+      font-family: 'Orbitron', monospace;
+    }
+    .font-mono-code {
+      font-family: 'Fira Code', monospace;
+    }
+    .crt-grid {
+      background-color: #070b14 !important;
+      background-image: 
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px) !important;
+      background-size: 20px 20px !important;
+    }
+    .tap-bounce:active {
+      transform: scale(0.92);
+    }
+    @keyframes detonateFlash {
+      0% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 0; transform: scale(1.15); }
+    }
+    .blast-banner {
+      animation: detonateFlash 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 3px); }
+      40% { transform: translate(4px, -3px); }
+      60% { transform: translate(-3px, 2px); }
+      80% { transform: translate(3px, -1px); }
+    }
+    .shake {
+      animation: screenShake 0.35s ease-in-out;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="crt-grid text-slate-100 flex flex-col h-full w-full relative">
+
+  <!-- Particle Explosion Overlay -->
+  <canvas id="fx-canvas" class="fixed inset-0 z-30 pointer-events-none w-full h-full"></canvas>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="fixed top-14 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= TOP HEADER HUD ================= -->
+  <header class="safe-top-pad bg-[#070b14]/95 border-b border-slate-800/80 px-3 sm:px-6 pb-2 flex items-center justify-between z-30 backdrop-blur-md shrink-0">
+    <!-- Mode & Logo -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-hud text-xs sm:text-sm font-black text-white tracking-wider uppercase">COVALENT CASCADE</h1>
+          <span id="badge-mode" class="px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-500/50 text-[10px] font-mono-code font-bold text-cyan-300">SOLO LAB</span>
+        </div>
+        <div class="text-[10px] font-mono-code text-slate-400 flex items-center gap-2">
+          <span>NEXT:</span>
+          <span id="next-preview" class="inline-flex items-center gap-1 font-bold text-white bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+            <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Hazard Indicator -->
+    <div id="hazard-pill" class="hidden items-center gap-1.5 px-3 py-1 rounded-full border border-rose-500/60 bg-rose-950/70 text-rose-300 text-[10px] font-hud font-bold tracking-wider uppercase animate-pulse">
+      <span>⚠</span>
+      <span id="hazard-text">Incoming Hazard</span>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btn-pause-game" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition tap-bounce shadow-md" title="Pause / Menu">
+        <i data-lucide="pause" class="w-4 h-4"></i>
+      </button>
+      <button id="btn-guide" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition tap-bounce shadow-md" title="Formulas Guide">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+      </button>
+      <button id="btn-settings" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition tap-bounce shadow-md" title="Settings">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= IN-GAME PAUSE / QUIT MODAL ================= -->
+  <div id="modal-pause" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="max-w-sm w-full bg-slate-950 border-2 border-cyan-500 rounded-3xl p-6 text-center text-slate-200 shadow-2xl">
+      <div class="text-3xl mb-2">⏸️</div>
+      <h2 class="font-hud font-black text-base text-cyan-300 uppercase tracking-wider mb-1">SYNTHESIS PAUSED</h2>
+      <p class="text-xs text-slate-400 mb-5">Reactor containment field holding.</p>
+      <div class="space-y-2.5 text-xs">
+        <button id="btn-resume-game" class="w-full py-3 bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-hud font-black rounded-xl uppercase tracking-wider tap-bounce">
+          ▶ Resume Reaction
+        </button>
+        <button id="btn-quit-to-menu" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-hud font-bold rounded-xl uppercase tracking-wider transition">
+          ↩ Return to Mode Select
+        </button>
+        <button id="btn-quit-to-hub" class="w-full py-2.5 bg-rose-950/60 hover:bg-rose-900 border border-rose-800 text-rose-300 font-hud font-bold rounded-xl uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Exit to Arcade Hub</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN GAME COCKPIT ================= -->
+  <main class="flex-1 flex flex-col items-center justify-between overflow-hidden relative px-2 sm:px-4 py-1.5 w-full max-w-5xl mx-auto min-h-0">
+
+    <!-- Active Reaction Feedback Banners -->
+    <div id="banner-layer" class="absolute inset-0 pointer-events-none z-40 flex items-center justify-center"></div>
+
+    <!-- REACTOR BOARD CONTAINERS -->
+    <div id="boards-wrapper" class="flex-1 w-full flex items-center justify-center gap-3 sm:gap-6 min-h-0 py-1">
+      
+      <!-- BOARD 1 (Main Player) -->
+      <div id="p1-container" class="h-full flex flex-col items-center justify-center w-full max-w-[340px] min-h-0">
+        <!-- P1 Header -->
+        <div class="w-full flex items-center justify-between px-2 mb-1 text-[11px] font-mono-code font-bold shrink-0">
+          <span class="text-cyan-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span id="p1-label" class="font-hud tracking-wider">REACTOR 1</span>
+          </span>
+          <span class="text-amber-300 font-hud">SCORE: <span id="p1-score">0</span></span>
+        </div>
+
+        <!-- P1 Canvas Holder -->
+        <div id="p1-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-cyan-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(6,182,212,0.15)]">
+          <canvas id="p1-canvas" class="block"></canvas>
+        </div>
+      </div>
+
+      <!-- BOARD 2 (Versus Opponent / Split Screen) -->
+      <div id="p2-container" class="hidden h-full flex flex-col items-center justify-center w-full max-w-[340px] min-h-0">
+        <!-- P2 Header -->
+        <div class="w-full flex items-center justify-between px-2 mb-1 text-[11px] font-mono-code font-bold shrink-0">
+          <span class="text-purple-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+            <span id="p2-label" class="font-hud tracking-wider">REACTOR 2</span>
+          </span>
+          <span class="text-amber-300 font-hud">SCORE: <span id="p2-score">0</span></span>
+        </div>
+
+        <!-- P2 Canvas Holder -->
+        <div id="p2-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-purple-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(168,85,247,0.15)]">
+          <canvas id="p2-canvas" class="block"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TOUCH CONTROLS (Mobile Friendly On-Screen D-Pad) -->
+    <div id="touch-controls" class="w-full max-w-sm flex items-center justify-between px-3 py-1.5 shrink-0 safe-bottom-pad">
+      <!-- Movement Keys -->
+      <div class="flex items-center gap-2">
+        <button id="btn-left" class="w-12 h-12 rounded-xl bg-slate-900/90 active:bg-cyan-700 border border-slate-700 text-cyan-300 flex items-center justify-center font-black text-lg tap-bounce shadow-lg">
+          ◀
+        </button>
+        <button id="btn-right" class="w-12 h-12 rounded-xl bg-slate-900/90 active:bg-cyan-700 border border-slate-700 text-cyan-300 flex items-center justify-center font-black text-lg tap-bounce shadow-lg">
+          ▶
+        </button>
+        <button id="btn-down" class="w-12 h-12 rounded-xl bg-slate-900/90 active:bg-cyan-700 border border-slate-700 text-cyan-300 flex items-center justify-center font-black text-lg tap-bounce shadow-lg">
+          ▼
+        </button>
+      </div>
+
+      <!-- Action Keys -->
+      <div class="flex items-center gap-2">
+        <button id="btn-rotate" class="h-12 px-3 rounded-xl bg-cyan-600/90 active:bg-cyan-500 border border-cyan-400 text-slate-950 font-hud font-black text-xs flex items-center justify-center gap-1 tap-bounce shadow-lg">
+          <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+          <span>ROTATE</span>
+        </button>
+        <button id="btn-drop" class="h-12 px-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 active:from-amber-400 active:to-rose-400 border border-amber-400 text-slate-950 font-hud font-black text-xs flex items-center justify-center gap-1 tap-bounce shadow-lg">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span>DROP</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= SPLASH & MODE SELECT MODAL ================= -->
+  <div id="modal-splash" class="fixed inset-0 z-50 bg-[#070b14]/98 flex items-center justify-center p-4 backdrop-blur-xl">
+    <div class="max-w-md w-full bg-slate-950/95 border-2 border-cyan-500/80 rounded-3xl p-6 text-center shadow-2xl relative overflow-hidden">
+      
+      <div class="inline-flex p-3 rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-700 text-white mb-3 shadow-xl text-3xl">
+        🧪⚡
+      </div>
+
+      <h1 class="text-xl sm:text-2xl font-black font-hud text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-300 to-rose-400 tracking-wider mb-1">
+        COVALENT CASCADE
+      </h1>
+      <p class="text-[11px] font-mono-code font-bold text-cyan-400 mb-3 tracking-widest uppercase">Puyo Polymer // Chemistry Arena</p>
+
+      <p class="text-xs text-slate-300 leading-relaxed mb-5">
+        Drop diatomic reagent pairs. Satisfy valence bonds to synthesize stable molecules (H<sub>2</sub>O, CO<sub>2</sub>, CH<sub>4</sub>, N<sub>2</sub>, HCl, etc.) and blast cascades!
+      </p>
+
+      <!-- Game Mode Selection Buttons -->
+      <div class="space-y-2.5">
+        <button id="btn-solo-mode" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
+          <span>🚀 Play Solo Lab (Marathon)</span>
+        </button>
+
+        <button id="btn-versus-mode" class="w-full py-3 bg-slate-900 hover:bg-slate-800 border border-purple-500/60 text-purple-300 font-hud font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
+          <span>⚔️ Local 2P Split-Screen</span>
+        </button>
+
+        <button id="btn-online-mode" class="w-full py-3 bg-slate-900 hover:bg-slate-800 border border-emerald-500/60 text-emerald-300 font-hud font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
+          <span>🌐 Online Versus Duel</span>
+        </button>
+
+        <button id="btn-menu-exit-hub" class="w-full py-2.5 bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-rose-300 font-hud font-bold rounded-2xl text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Exit to Arcade Hub</span>
+        </button>
+      </div>
+
+      <div class="mt-5 pt-3 border-t border-slate-800 text-[10px] text-slate-500 font-mono-code flex justify-between items-center">
+        <span>The Alchemix Arcade Hub</span>
+        <span>Keyboard: WASD / Arrows</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FORMULAS GUIDE MODAL ================= -->
+  <div id="modal-guide" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="max-w-md w-full bg-slate-950 border-2 border-cyan-500 rounded-3xl p-6 text-slate-200 shadow-2xl overflow-y-auto max-h-[85vh] custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📖</span>
+          <h2 class="font-hud font-extrabold text-white text-sm uppercase">Synthesis Handbook</h2>
+        </div>
+        <button id="btn-close-guide" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs leading-relaxed">
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+          <h3 class="font-hud font-black text-cyan-300 text-xs mb-1">Atom Valencies</h3>
+          <p class="text-slate-300">• <strong>H (Cyan)</strong>: 1 bond</p>
+          <p class="text-slate-300">• <strong>Cl (Emerald)</strong>: 1 bond</p>
+          <p class="text-slate-300">• <strong>O (Crimson)</strong>: 2 bonds</p>
+          <p class="text-slate-300">• <strong>N (Blue)</strong>: 3 bonds</p>
+          <p class="text-slate-300">• <strong>C (Charcoal)</strong>: 4 bonds</p>
+        </div>
+
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+          <h3 class="font-hud font-black text-amber-300 text-xs mb-1">Target Stable Molecules</h3>
+          <p class="text-slate-300">• <strong>H<sub>2</sub>, Cl<sub>2</sub>, O<sub>2</sub>, N<sub>2</sub></strong>: Diatomic bonds</p>
+          <p class="text-slate-300">• <strong>HCl</strong>: Hydrochloric acid</p>
+          <p class="text-slate-300">• <strong>H<sub>2</sub>O</strong>: 1 Oxygen + 2 Hydrogens</p>
+          <p class="text-slate-300">• <strong>CO<sub>2</sub></strong>: 1 Carbon + 2 Oxygens</p>
+          <p class="text-slate-300">• <strong>NH<sub>3</sub></strong>: 1 Nitrogen + 3 Hydrogens</p>
+          <p class="text-slate-300">• <strong>CH<sub>4</sub></strong>: 1 Carbon + 4 Hydrogens</p>
+        </div>
+
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+          <h3 class="font-hud font-black text-rose-300 text-xs mb-1">Versus Battles & Cascades</h3>
+          <p class="text-slate-300">Scoring combos and multi-chains drops <strong>Inert Helium (He) Hazard Blocks</strong> onto your opponent's board!</p>
+        </div>
+      </div>
+
+      <button id="btn-guide-back" class="mt-4 w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce">
+        Back to Lab
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= ONLINE LOBBY MODAL (Zero URL / Tech Jargon) ================= -->
+  <div id="modal-online" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="max-w-md w-full bg-slate-950 border-2 border-emerald-500 rounded-3xl p-6 text-slate-200 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🌐</span>
+          <h2 class="font-hud font-extrabold text-emerald-300 text-sm uppercase">Online Versus Arena</h2>
+        </div>
+        <button id="btn-close-online" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs mb-5">
+        <div>
+          <label class="block font-bold text-slate-400 mb-1">Your Chemist Tag</label>
+          <input id="input-online-name" type="text" maxlength="12" value="Chemist" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono-code focus:outline-none focus:border-emerald-400">
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-300">Room Code:</span>
+            <span class="text-[10px] text-slate-500 font-mono-code">Share with your opponent</span>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="input-online-room" type="text" maxlength="6" value="NEON" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-hud tracking-widest text-center text-sm font-black uppercase focus:outline-none focus:border-emerald-400">
+            <button id="btn-create-room" class="px-3 py-2 bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 rounded-xl font-mono-code text-xs font-bold transition">
+              New Code
+            </button>
+          </div>
+        </div>
+
+        <div id="online-status-box" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-mono-code flex items-center justify-between">
+          <span class="flex items-center gap-1.5">
+            <span id="online-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span id="online-status-text">Enter room code and tap Join</span>
+          </span>
+          <span id="online-role-pill" class="text-slate-500 text-[10px]">READY</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button id="btn-connect-match" class="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce shadow-lg">
+          Join Arena Battle
+        </button>
+        <button id="btn-online-back" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold transition">
+          Back
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS MODAL ================= -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="max-w-sm w-full bg-slate-950 border border-slate-700 rounded-2xl p-6 text-slate-200 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders" class="w-5 h-5 text-cyan-400"></i>
+          <h2 class="font-hud font-bold text-white text-sm uppercase">Lab Settings</h2>
+        </div>
+        <button id="btn-close-settings" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div>
+          <div class="flex justify-between font-semibold mb-1">
+            <span>Synthesizer Music (BGM)</span>
+            <span id="label-bgm-vol" class="font-mono-code text-cyan-400">70%</span>
+          </div>
+          <input id="slider-bgm" type="range" min="0" max="100" value="70" class="w-full accent-cyan-500 cursor-pointer">
+        </div>
+
+        <div>
+          <div class="flex justify-between font-semibold mb-1">
+            <span>Sound Effects (SFX)</span>
+            <span id="label-sfx-vol" class="font-mono-code text-cyan-400">80%</span>
+          </div>
+          <input id="slider-sfx" type="range" min="0" max="100" value="80" class="w-full accent-cyan-500 cursor-pointer">
+        </div>
+
+        <div class="pt-2 border-t border-slate-800">
+          <button id="btn-exit-hub" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-900/50 rounded-xl text-xs font-hud font-bold uppercase transition flex items-center justify-center gap-1.5">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Exit to Alchemix Hub</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="btn-save-settings" class="mt-5 w-full py-2.5 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-hud font-black rounded-xl text-xs uppercase tracking-wider transition">
+        Save & Return
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= GAME OVER MODAL ================= -->
+  <div id="modal-gameover" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 backdrop-blur-lg">
+    <div class="max-w-sm w-full bg-slate-950 border-2 border-rose-500/80 rounded-3xl p-6 text-center text-slate-100 shadow-2xl relative">
+      <div id="go-icon" class="text-4xl mb-2">💀</div>
+      <h2 id="go-title" class="font-hud font-black text-base text-rose-400 uppercase tracking-wider mb-1">CONTAINMENT FAILURE</h2>
+      <p id="go-desc" class="text-xs text-slate-400 mb-4">Reactor core overload.</p>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 mb-4 font-mono-code text-xs space-y-1 text-left">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Molecules Synthesized:</span>
+          <span id="go-synthesized" class="text-cyan-400 font-bold">0</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Highest Chain Combo:</span>
+          <span id="go-highest-chain" class="text-amber-400 font-bold">1x</span>
+        </div>
+        <div class="border-t border-slate-800 pt-1 flex justify-between font-bold text-sm">
+          <span class="text-amber-300">TOTAL SCORE:</span>
+          <span id="go-total-score" class="text-amber-300">0</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button id="btn-play-again" class="w-full py-3 bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce shadow-lg">
+          Synthesize Again ⚡
+        </button>
+        <button id="btn-go-menu" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold transition">
+          Mode Select
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT GAME ENGINE ================= -->
+  <script>
+    /* =====================================================================
+       1. PROFESSIONAL TONE.JS AUDIO ENGINE (Dr. Mario / Puyo Lab Theme)
+       ===================================================================== */
+    class RetroAudioEngine {
+      constructor() {
+        this.initialized = false;
+        this.bgmVolume = 0.65;
+        this.sfxVolume = 0.8;
+      }
+
+      async init() {
+        if (this.initialized) {
+          if (Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+          return;
+        }
+
+        try {
+          await Tone.start();
+
+          // Dedicated Volume & Master Bus Nodes
+          this.masterVol = new Tone.Volume(0).toDestination();
+          this.sfxBus = new Tone.Volume(Tone.gainToDb(this.sfxVolume)).connect(this.masterVol);
+          this.bgmBus = new Tone.Volume(Tone.gainToDb(this.bgmVolume * 0.42)).connect(this.masterVol);
+
+          // 1. Polyphonic Synth for Clear Chords & Reaction Blasts
+          this.polySynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle8' },
+            envelope: { attack: 0.008, decay: 0.18, sustain: 0.2, release: 0.5 }
+          }).connect(this.sfxBus);
+
+          // 2. Membrane Synth for Heavy Sub-Bass Detonations
+          this.bassKick = new Tone.MembraneSynth({
+            pitchDecay: 0.05,
+            octaves: 5,
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.001, decay: 0.35, sustain: 0.01, release: 0.7 }
+          }).connect(this.sfxBus);
+
+          // 3. Noise Synth for Mechanical Capsule Moves & Drops
+          this.clickSynth = new Tone.NoiseSynth({
+            noise: { type: 'pink' },
+            envelope: { attack: 0.001, decay: 0.025, sustain: 0 }
+          }).connect(this.sfxBus);
+
+          // 4. BGM Instruments: Lead, Bubble Arp, and Walking Lab Bass
+          this.bgmLead = new Tone.Synth({
+            oscillator: { type: 'square' },
+            envelope: { attack: 0.005, decay: 0.12, sustain: 0.25, release: 0.2 }
+          }).connect(this.bgmBus);
+
+          this.bgmArp = new Tone.Synth({
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.002, decay: 0.08, sustain: 0.1, release: 0.1 }
+          }).connect(this.bgmBus);
+
+          this.bgmBass = new Tone.MonoSynth({
+            oscillator: { type: 'sawtooth' },
+            filter: { Q: 3, type: 'lowpass', rolloff: -24 },
+            envelope: { attack: 0.008, decay: 0.16, sustain: 0.35, release: 0.25 },
+            filterEnvelope: { attack: 0.01, decay: 0.15, sustain: 0.2, release: 0.3, baseFrequency: 75, octaves: 2.8 }
+          }).connect(this.bgmBus);
+
+          this.setupBgmTracks();
+          Tone.Transport.bpm.value = 138; // Upbeat Dr. Mario / Puyo Puyo tempo
+          Tone.Transport.start();
+
+          this.initialized = true;
+        } catch (e) {
+          console.warn('Tone.js init delayed or waiting for interaction', e);
+        }
+      }
+
+      setupBgmTracks() {
+        /* =================================================================
+           "Molecular Fever / Polymer Bounce" (D Minor / Dorian Arcade Groove)
+           Catchy, syncopated 16-bar loop inspired by Tanaka / Dr. Mario & Puyo
+           ================================================================= */
+        
+        // 1. Bouncy Lead Melody (Syncopated staccato phrasing)
+        const leadPattern = [
+          // Bar 1 - 2
+          'D5', null, 'F5', 'G5', 'A5', null, 'D5', null,
+          'C6', 'A5', null, 'F5', 'G5', 'F5', 'D5', null,
+          // Bar 3 - 4
+          'E5', null, 'G5', 'A5', 'Bb5', null, 'A5', 'G5',
+          'A5', 'G5', 'E5', 'C5', 'D5', null, null, null,
+          // Bar 5 - 6 (Bubbly Variation)
+          'D5', 'D5', 'F5', 'G5', 'A5', 'C6', 'A5', null,
+          'D6', null, 'C6', 'A5', 'G5', 'A5', 'F5', null,
+          // Bar 7 - 8 (Turnaround)
+          'G5', 'A5', 'Bb5', 'A5', 'G5', 'F5', 'E5', 'F5',
+          'D5', null, 'A4', 'C5', 'D5', null, null, null
+        ];
+
+        this.leadSeq = new Tone.Sequence((time, note) => {
+          if (note) {
+            this.bgmLead.triggerAttackRelease(note, '16n', time, 0.42);
+          }
+        }, leadPattern, '16n').start(0);
+
+        // 2. Rapid "Effervescent / Bubbling" 16th-note Chemical Arpeggio
+        const arpPattern = [
+          'D4', 'A4', 'D5', 'F5', 'D4', 'A4', 'D5', 'F5',
+          'C4', 'G4', 'C5', 'E5', 'C4', 'G4', 'C5', 'E5',
+          'Bb3', 'F4', 'Bb4', 'D5', 'Bb3', 'F4', 'Bb4', 'D5',
+          'A3', 'E4', 'A4', 'C#5', 'A3', 'E4', 'G4', 'A4'
+        ];
+
+        this.arpSeq = new Tone.Sequence((time, note) => {
+          this.bgmArp.triggerAttackRelease(note, '32n', time, 0.22);
+        }, arpPattern, '16n').start(0);
+
+        // 3. Punchy Arcade Walking Bassline
+        const bassPattern = [
+          'D2', null, 'D3', 'D2', 'F2', null, 'G2', 'G#2',
+          'A2', null, 'A1', 'C2', 'D2', null, 'A2', 'C3',
+          'Bb2', null, 'Bb1', 'D2', 'G2', null, 'F2', 'E2',
+          'A2', 'A1', 'C#2', 'E2', 'A2', 'G2', 'F2', 'E2'
+        ];
+
+        this.bassSeq = new Tone.Sequence((time, note) => {
+          if (note) {
+            this.bgmBass.triggerAttackRelease(note, '8n', time, 0.65);
+          }
+        }, bassPattern, '8n').start(0);
+      }
+
+      playMove() {
+        if (!this.initialized) return;
+        try {
+          this.clickSynth.triggerAttackRelease('32n', undefined, 0.2);
+        } catch (e) {}
+      }
+
+      playRotate() {
+        if (!this.initialized) return;
+        try {
+          // Cheerful high blip like rotating pills in Dr. Mario
+          this.polySynth.triggerAttackRelease(['A5', 'D6'], '32n', undefined, 0.25);
+        } catch (e) {}
+      }
+
+      playLock() {
+        if (!this.initialized) return;
+        try {
+          this.bassKick.triggerAttackRelease('E1', '16n', undefined, 0.4);
+        } catch (e) {}
+      }
+
+      playReactionBlast(chain = 1) {
+        if (!this.initialized) return;
+        try {
+          // Satisfying sub-bass thud
+          this.bassKick.triggerAttackRelease('C1', '8n', undefined, 0.95);
+
+          // Bright, ascending arcade triad chord scaling with chain count
+          const chords = {
+            1: ['D4', 'F4', 'A4', 'D5'],       // D minor
+            2: ['F4', 'A4', 'C5', 'F5'],       // F major
+            3: ['G4', 'Bb4', 'D5', 'G5'],      // G minor
+            4: ['A4', 'C#5', 'E5', 'A5'],      // A major
+            5: ['D5', 'F#5', 'A5', 'D6']       // D major climax
+          };
+          const chord = chords[Math.min(chain, 5)];
+          this.polySynth.triggerAttackRelease(chord, '8n', undefined, 0.7);
+        } catch (e) {}
+      }
+
+      playHazardDrop() {
+        if (!this.initialized) return;
+        try {
+          this.bassKick.triggerAttackRelease('B0', '16n', undefined, 0.75);
+        } catch (e) {}
+      }
+
+      setBgmVolume(val) {
+        this.bgmVolume = val;
+        if (this.bgmBus) {
+          this.bgmBus.volume.rampTo(val <= 0.01 ? -Infinity : Tone.gainToDb(val * 0.42), 0.1);
+        }
+      }
+
+      setSfxVolume(val) {
+        this.sfxVolume = val;
+        if (this.sfxBus) {
+          this.sfxBus.volume.rampTo(val <= 0.01 ? -Infinity : Tone.gainToDb(val), 0.1);
+        }
+      }
+    }
+
+    const audio = new RetroAudioEngine();
+
+    /* =====================================================================
+       2. CHEMISTRY CONSTANTS & REBALANCED REAGENT POOL
+       ===================================================================== */
+    const COLS = 10;
+    const ROWS = 18;
+
+    const ATOMS = {
+      H: { symbol: 'H', name: 'Hydrogen', valence: 1, color: '#06b6d4', glow: '#67e8f9', text: '#ffffff' },
+      Cl: { symbol: 'Cl', name: 'Chlorine', valence: 1, color: '#10b981', glow: '#34d399', text: '#ffffff' },
+      O: { symbol: 'O', name: 'Oxygen', valence: 2, color: '#ef4444', glow: '#f87171', text: '#ffffff' },
+      N: { symbol: 'N', name: 'Nitrogen', valence: 3, color: '#3b82f6', glow: '#60a5fa', text: '#ffffff' },
+      C: { symbol: 'C', name: 'Carbon', valence: 4, color: '#475569', glow: '#94a3b8', text: '#ffffff' },
+      He: { symbol: 'He', name: 'Helium Hazard', valence: 0, color: '#64748b', glow: '#475569', text: '#cbd5e1', isHazard: true }
+    };
+
+    // Reagents focus on building polyatomics (CH4, CO2, NH3, H2O); rare instant diatomics
+    const REAGENT_PAIRS = [
+      ['C', 'H'], ['C', 'O'], ['N', 'H'], ['O', 'H'], ['C', 'Cl'],
+      ['N', 'O'], ['H', 'C'], ['O', 'C'], ['H', 'N'], ['Cl', 'C'],
+      ['C', 'N'], ['O', 'N'], ['H', 'O'], ['Cl', 'O'],
+      ['H', 'H'], ['O', 'O'], ['N', 'N'], ['Cl', 'Cl'], ['H', 'Cl']
+    ];
+
+    /* =====================================================================
+       3. REACTOR BOARD CLASS (State, Physics, & Molecule Scanning)
+       ===================================================================== */
+    class Board {
+      constructor(canvasId, isPlayer1 = true) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.isPlayer1 = isPlayer1;
+
+        this.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        this.currentCapsule = null;
+        this.nextCapsule = null;
+        this.dropTimer = 0;
+        this.dropInterval = 900; // ms
+        this.score = 0;
+        this.synthesizedCount = 0;
+        this.highestChain = 1;
+        this.pendingHazards = 0;
+        this.isProcessingCascades = false;
+
+        this.cellW = 30;
+        this.cellH = 30;
+
+        this.nextCapsule = this.randomPair();
+      }
+
+      randomPair() {
+        const pair = REAGENT_PAIRS[Math.floor(Math.random() * REAGENT_PAIRS.length)];
+        return {
+          atom1: { ...ATOMS[pair[0]] },
+          atom2: { ...ATOMS[pair[1]] }
+        };
+      }
+
+      resetGrid() {
+        this.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        this.currentCapsule = null;
+        this.score = 0;
+        this.synthesizedCount = 0;
+        this.highestChain = 1;
+        this.pendingHazards = 0;
+        this.isProcessingCascades = false;
+        this.nextCapsule = this.randomPair();
+      }
+
+      resize() {
+        if (!this.canvas || !this.canvas.parentElement) return;
+        const holder = this.canvas.parentElement;
+        const rect = holder.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+
+        let availW = rect.width;
+        let availH = rect.height;
+
+        if (availW <= 10 || availH <= 10) {
+          const mainH = window.innerHeight * 0.65;
+          availH = Math.max(280, mainH);
+          availW = Math.min(availH * (10 / 18), window.innerWidth * 0.85);
+        }
+
+        // Exact pixel integer cell sizing (prevents fractional misalignment)
+        const cellFromH = Math.floor(availH / ROWS);
+        const cellFromW = Math.floor(availW / COLS);
+        const cellSize = Math.max(14, Math.min(cellFromH, cellFromW));
+
+        const targetW = cellSize * COLS;
+        const targetH = cellSize * ROWS;
+
+        this.canvas.style.width = `${targetW}px`;
+        this.canvas.style.height = `${targetH}px`;
+
+        this.canvas.width = Math.floor(targetW * dpr);
+        this.canvas.height = Math.floor(targetH * dpr);
+
+        this.cellW = this.canvas.width / COLS;
+        this.cellH = this.canvas.height / ROWS;
+
+        this.draw();
+      }
+
+      spawnCapsule() {
+        const pair = this.nextCapsule || this.randomPair();
+        this.nextCapsule = this.randomPair();
+
+        this.currentCapsule = {
+          x: Math.floor(COLS / 2) - 1,
+          y: 0,
+          rotation: 0, // 0: horizontal (1 left, 2 right), 1: vertical (1 top, 2 bottom), 2: horiz-rev, 3: vert-rev
+          atom1: pair.atom1,
+          atom2: pair.atom2
+        };
+
+        // If spawn point is blocked -> Game Over
+        if (this.checkCollision(this.currentCapsule.x, this.currentCapsule.y, this.currentCapsule.rotation)) {
+          return false;
+        }
+        return true;
+      }
+
+      getCapsulePositions(cap = this.currentCapsule) {
+        if (!cap) return [];
+        const p1 = { x: cap.x, y: cap.y, atom: cap.atom1 };
+        let p2 = { x: cap.x + 1, y: cap.y, atom: cap.atom2 };
+
+        if (cap.rotation === 1) p2 = { x: cap.x, y: cap.y + 1, atom: cap.atom2 };
+        else if (cap.rotation === 2) p2 = { x: cap.x - 1, y: cap.y, atom: cap.atom2 };
+        else if (cap.rotation === 3) p2 = { x: cap.x, y: cap.y - 1, atom: cap.atom2 };
+
+        return [p1, p2];
+      }
+
+      checkCollision(x, y, rotation) {
+        const dummy = { x, y, rotation, atom1: this.currentCapsule.atom1, atom2: this.currentCapsule.atom2 };
+        const positions = this.getCapsulePositions(dummy);
+
+        for (const p of positions) {
+          if (p.x < 0 || p.x >= COLS || p.y >= ROWS) return true;
+          if (p.y >= 0 && this.grid[p.y][p.x] !== null) return true;
+        }
+        return false;
+      }
+
+      moveLeft() {
+        if (!this.currentCapsule || this.isProcessingCascades) return;
+        if (!this.checkCollision(this.currentCapsule.x - 1, this.currentCapsule.y, this.currentCapsule.rotation)) {
+          this.currentCapsule.x--;
+          audio.playMove();
+        }
+      }
+
+      moveRight() {
+        if (!this.currentCapsule || this.isProcessingCascades) return;
+        if (!this.checkCollision(this.currentCapsule.x + 1, this.currentCapsule.y, this.currentCapsule.rotation)) {
+          this.currentCapsule.x++;
+          audio.playMove();
+        }
+      }
+
+      rotate() {
+        if (!this.currentCapsule || this.isProcessingCascades) return;
+        const nextRot = (this.currentCapsule.rotation + 1) % 4;
+        if (!this.checkCollision(this.currentCapsule.x, this.currentCapsule.y, nextRot)) {
+          this.currentCapsule.rotation = nextRot;
+          audio.playRotate();
+        } else if (!this.checkCollision(this.currentCapsule.x - 1, this.currentCapsule.y, nextRot)) {
+          // Wall kick left
+          this.currentCapsule.x--;
+          this.currentCapsule.rotation = nextRot;
+          audio.playRotate();
+        } else if (!this.checkCollision(this.currentCapsule.x + 1, this.currentCapsule.y, nextRot)) {
+          // Wall kick right
+          this.currentCapsule.x++;
+          this.currentCapsule.rotation = nextRot;
+          audio.playRotate();
+        }
+      }
+
+      softDrop() {
+        if (!this.currentCapsule || this.isProcessingCascades) return;
+        if (!this.checkCollision(this.currentCapsule.x, this.currentCapsule.y + 1, this.currentCapsule.rotation)) {
+          this.currentCapsule.y++;
+          this.score += 1;
+        } else {
+          this.lockCapsule();
+        }
+      }
+
+      hardDrop() {
+        if (!this.currentCapsule || this.isProcessingCascades) return;
+        while (!this.checkCollision(this.currentCapsule.x, this.currentCapsule.y + 1, this.currentCapsule.rotation)) {
+          this.currentCapsule.y++;
+          this.score += 2;
+        }
+        this.lockCapsule();
+      }
+
+      lockCapsule() {
+        const positions = this.getCapsulePositions();
+        positions.forEach(p => {
+          if (p.y >= 0 && p.y < ROWS && p.x >= 0 && p.x < COLS) {
+            this.grid[p.y][p.x] = { ...p.atom };
+          }
+        });
+
+        audio.playLock();
+        this.currentCapsule = null;
+        this.isProcessingCascades = true;
+
+        this.processGravityAndCascades(1);
+      }
+
+      applyGravityStep() {
+        let moved = false;
+        for (let r = ROWS - 2; r >= 0; r--) {
+          for (let c = 0; c < COLS; c++) {
+            if (this.grid[r][c] !== null && this.grid[r + 1][c] === null) {
+              this.grid[r + 1][c] = this.grid[r][c];
+              this.grid[r][c] = null;
+              moved = true;
+            }
+          }
+        }
+        return moved;
+      }
+
+      processGravityAndCascades(chain = 1) {
+        // Step 1: Let all unsupported atoms fall completely
+        while (this.applyGravityStep()) {}
+
+        // Step 2: Scan for completed molecules
+        const detectedMolecules = this.scanSynthesizedMolecules();
+
+        if (detectedMolecules.length > 0) {
+          // Blast clearance
+          let pointsGained = 0;
+          detectedMolecules.forEach(mol => {
+            mol.cells.forEach(cell => {
+              this.triggerDetonationParticle(cell.x, cell.y, cell.atom.color);
+              this.grid[cell.y][cell.x] = null;
+            });
+
+            pointsGained += mol.baseScore * chain;
+            this.synthesizedCount++;
+            window.game.showReactionBanner(mol.title, chain, this.isPlayer1);
+          });
+
+          this.score += pointsGained;
+          if (chain > this.highestChain) this.highestChain = chain;
+
+          audio.playReactionBlast(chain);
+
+          // Opponent hazard calculation (Versus attack)
+          const hazardBlocks = Math.max(1, (detectedMolecules.length * 2) + (chain - 1) * 3);
+          window.game.sendOpponentHazards(hazardBlocks, this.isPlayer1);
+
+          // Chain recursion after short animation pause
+          setTimeout(() => {
+            this.processGravityAndCascades(chain + 1);
+          }, 320);
+        } else {
+          // Done clearing, receive pending hazards if any
+          this.applyPendingHazards();
+
+          // Spawn next falling capsule
+          const spawned = this.spawnCapsule();
+          this.isProcessingCascades = false;
+
+          if (!spawned) {
+            window.game.triggerGameOver(this.isPlayer1 ? 'P2' : 'P1');
+          }
+        }
+      }
+
+      applyPendingHazards() {
+        if (this.pendingHazards <= 0) return;
+        const count = Math.min(this.pendingHazards, COLS);
+        this.pendingHazards -= count;
+
+        const cols = Array.from({ length: COLS }, (_, i) => i).sort(() => Math.random() - 0.5);
+        for (let i = 0; i < count; i++) {
+          const col = cols[i];
+          if (this.grid[0][col] === null) {
+            this.grid[0][col] = { ...ATOMS.He };
+          }
+        }
+        audio.playHazardDrop();
+        while (this.applyGravityStep()) {}
+      }
+
+      /* =================================================================
+         SUB-GRAPH MOLECULE DETECTOR:
+         Accurately finds H2, Cl2, O2, N2, HCl, H2O, CO2, NH3, CH4
+         without grouping entire touching rows into a single dead block!
+         ================================================================= */
+      scanSynthesizedMolecules() {
+        const cleared = [];
+        const claimed = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+
+        const getCell = (r, c) => (r >= 0 && r < ROWS && c >= 0 && c < COLS) ? this.grid[r][c] : null;
+
+        // 1. Scan for complex polyatomic centers (C, N, O)
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const atom = getCell(r, c);
+            if (!atom || claimed[r][c] || atom.isHazard) continue;
+
+            const neighbors = [
+              { r: r - 1, c: c, atom: getCell(r - 1, c) },
+              { r: r + 1, c: c, atom: getCell(r + 1, c) },
+              { r: r, c: c - 1, atom: getCell(r, c - 1) },
+              { r: r, c: c + 1, atom: getCell(r, c + 1) }
+            ].filter(n => n.atom && !claimed[n.r][n.c] && !n.atom.isHazard);
+
+            // A) METHANE (CH4): Carbon + 4 Hydrogens
+            if (atom.symbol === 'C') {
+              const hNeighbors = neighbors.filter(n => n.atom.symbol === 'H');
+              if (hNeighbors.length === 4) {
+                const cells = [{ x: c, y: r, atom }, ...hNeighbors.map(n => ({ x: n.c, y: n.r, atom: n.atom }))];
+                cells.forEach(cl => claimed[cl.y][cl.x] = true);
+                cleared.push({ title: 'CH₄ (Methane)!', baseScore: 1200, cells });
+                continue;
+              }
+
+              // B) CARBON DIOXIDE (CO2): Carbon + 2 Oxygens
+              const oNeighbors = neighbors.filter(n => n.atom.symbol === 'O');
+              if (oNeighbors.length >= 2) {
+                const chosenO = oNeighbors.slice(0, 2);
+                const cells = [{ x: c, y: r, atom }, ...chosenO.map(n => ({ x: n.c, y: n.r, atom: n.atom }))];
+                cells.forEach(cl => claimed[cl.y][cl.x] = true);
+                cleared.push({ title: 'CO₂ (Carbon Dioxide)!', baseScore: 850, cells });
+                continue;
+              }
+            }
+
+            // C) AMMONIA (NH3): Nitrogen + 3 Hydrogens
+            if (atom.symbol === 'N') {
+              const hNeighbors = neighbors.filter(n => n.atom.symbol === 'H');
+              if (hNeighbors.length >= 3) {
+                const chosenH = hNeighbors.slice(0, 3);
+                const cells = [{ x: c, y: r, atom }, ...chosenH.map(n => ({ x: n.c, y: n.r, atom: n.atom }))];
+                cells.forEach(cl => claimed[cl.y][cl.x] = true);
+                cleared.push({ title: 'NH₃ (Ammonia)!', baseScore: 900, cells });
+                continue;
+              }
+            }
+
+            // D) WATER (H2O): Oxygen + 2 Hydrogens
+            if (atom.symbol === 'O') {
+              const hNeighbors = neighbors.filter(n => n.atom.symbol === 'H');
+              if (hNeighbors.length >= 2) {
+                const chosenH = hNeighbors.slice(0, 2);
+                const cells = [{ x: c, y: r, atom }, ...chosenH.map(n => ({ x: n.c, y: n.r, atom: n.atom }))];
+                cells.forEach(cl => claimed[cl.y][cl.x] = true);
+                cleared.push({ title: 'H₂O (Water)!', baseScore: 600, cells });
+                continue;
+              }
+            }
+          }
+        }
+
+        // 2. Scan for Diatomic Bonds (H2, Cl2, O2, N2, HCl)
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const a1 = getCell(r, c);
+            if (!a1 || claimed[r][c] || a1.isHazard) continue;
+
+            // Check Horizontal Neighbor
+            if (c + 1 < COLS) {
+              const a2 = getCell(r, c + 1);
+              if (a2 && !claimed[r][c + 1] && !a2.isHazard) {
+                const molName = this.checkDiatomicMatch(a1.symbol, a2.symbol);
+                if (molName) {
+                  claimed[r][c] = true;
+                  claimed[r][c + 1] = true;
+                  cleared.push({
+                    title: `${molName}!`,
+                    baseScore: 400,
+                    cells: [{ x: c, y: r, atom: a1 }, { x: c + 1, y: r, atom: a2 }]
+                  });
+                  continue;
+                }
+              }
+            }
+
+            // Check Vertical Neighbor
+            if (r + 1 < ROWS) {
+              const a2 = getCell(r + 1, c);
+              if (a2 && !claimed[r + 1][c] && !a2.isHazard) {
+                const molName = this.checkDiatomicMatch(a1.symbol, a2.symbol);
+                if (molName) {
+                  claimed[r][c] = true;
+                  claimed[r + 1][c] = true;
+                  cleared.push({
+                    title: `${molName}!`,
+                    baseScore: 400,
+                    cells: [{ x: c, y: r, atom: a1 }, { x: c, y: r + 1, atom: a2 }]
+                  });
+                  continue;
+                }
+              }
+            }
+          }
+        }
+
+        return cleared;
+      }
+
+      checkDiatomicMatch(s1, s2) {
+        if (s1 === 'N' && s2 === 'N') return 'N₂ (Dinitrogen)';
+        if (s1 === 'O' && s2 === 'O') return 'O₂ (Oxygen)';
+        if (s1 === 'Cl' && s2 === 'Cl') return 'Cl₂ (Chlorine)';
+        if (s1 === 'H' && s2 === 'H') return 'H₂ (Hydrogen)';
+        if ((s1 === 'H' && s2 === 'Cl') || (s1 === 'Cl' && s2 === 'H')) return 'HCl (Hydrochloric)';
+        return null;
+      }
+
+      triggerDetonationParticle(cx, cy, color) {
+        const px = (cx + 0.5) * this.cellW;
+        const py = (cy + 0.5) * this.cellH;
+        window.game.addExplosionParticles(px, py, color);
+      }
+
+      update(dt) {
+        if (!this.currentCapsule || this.isProcessingCascades) return;
+
+        this.dropTimer += dt;
+        if (this.dropTimer >= this.dropInterval) {
+          this.dropTimer = 0;
+          if (!this.checkCollision(this.currentCapsule.x, this.currentCapsule.y + 1, this.currentCapsule.rotation)) {
+            this.currentCapsule.y++;
+          } else {
+            this.lockCapsule();
+          }
+        }
+      }
+
+      draw() {
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Reactor Containment Interior (Dark cyber gradient)
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, '#040812');
+        bgGrad.addColorStop(0.5, '#060d1b');
+        bgGrad.addColorStop(1, '#02050c');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. High-Tech Grid Matrix
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+        ctx.lineWidth = 1;
+        for (let r = 0; r <= ROWS; r++) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * this.cellH);
+          ctx.lineTo(w, r * this.cellH);
+          ctx.stroke();
+        }
+        for (let c = 0; c <= COLS; c++) {
+          ctx.beginPath();
+          ctx.moveTo(c * this.cellW, 0);
+          ctx.lineTo(c * this.cellW, h);
+          ctx.stroke();
+        }
+
+        // 3. Danger / Breach Threshold Line (At row 3)
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 3 * this.cellH);
+        ctx.lineTo(w, 3 * this.cellH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 4. Volumetric Chemical Bond Beams between adjacent atoms
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const atom = this.grid[r][c];
+            if (!atom || atom.isHazard) continue;
+
+            const cx = (c + 0.5) * this.cellW;
+            const cy = (r + 0.5) * this.cellH;
+
+            // Right connection
+            if (c + 1 < COLS && this.grid[r][c + 1] && !this.grid[r][c + 1].isHazard) {
+              const rightAtom = this.grid[r][c + 1];
+              this.drawBondBeam(cx, cy, (c + 1.5) * this.cellW, cy, atom.color, rightAtom.color);
+            }
+
+            // Down connection
+            if (r + 1 < ROWS && this.grid[r + 1][c] && !this.grid[r + 1][c].isHazard) {
+              const downAtom = this.grid[r + 1][c];
+              this.drawBondBeam(cx, cy, cx, (r + 1.5) * this.cellH, atom.color, downAtom.color);
+            }
+          }
+        }
+
+        // 5. Settled Atoms
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const atom = this.grid[r][c];
+            if (atom) {
+              this.drawAtom(c, r, atom, false);
+            }
+          }
+        }
+
+        // 6. Active Falling Reagent Capsule (Articulated Glass Capsule Shell)
+        if (this.currentCapsule) {
+          const positions = this.getCapsulePositions();
+          if (positions.length === 2) {
+            const p1 = positions[0];
+            const p2 = positions[1];
+            const x1 = (p1.x + 0.5) * this.cellW;
+            const y1 = (p1.y + 0.5) * this.cellH;
+            const x2 = (p2.x + 0.5) * this.cellW;
+            const y2 = (p2.y + 0.5) * this.cellH;
+            const r = Math.min(this.cellW, this.cellH) * 0.46;
+
+            // Outer glass capsule glow & casing
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = r * 2.2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.lineWidth = r * 1.8;
+            ctx.stroke();
+
+            // Internal energy conduit linking the two atoms
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          positions.forEach(p => {
+            this.drawAtom(p.x, p.y, p.atom, true);
+          });
+        }
+
+        // 7. Reactor Containment Laser Frame (Surrounding whole active grid)
+        ctx.strokeStyle = this.isPlayer1 ? 'rgba(6, 182, 212, 0.7)' : 'rgba(168, 85, 247, 0.7)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(1, 1, w - 2, h - 2);
+      }
+
+      drawBondBeam(x1, y1, x2, y2, color1, color2) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.lineCap = 'round';
+
+        // Outer neon glow
+        const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+        grad.addColorStop(0, color1);
+        grad.addColorStop(1, color2);
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 5;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        // High intensity core
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      drawAtom(col, row, atom, isFalling = false) {
+        const ctx = this.ctx;
+        const cx = (col + 0.5) * this.cellW;
+        const cy = (row + 0.5) * this.cellH;
+        const radius = Math.min(this.cellW, this.cellH) * 0.44;
+
+        ctx.save();
+
+        if (atom.isHazard) {
+          // Helium Hazard Block (Metallic brushed sphere)
+          const heGrad = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.35, radius * 0.1, cx, cy, radius);
+          heGrad.addColorStop(0, '#94a3b8');
+          heGrad.addColorStop(0.5, '#475569');
+          heGrad.addColorStop(1, '#1e293b');
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fillStyle = heGrad;
+          ctx.fill();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `bold ${Math.round(radius * 0.85)}px 'Orbitron', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('He', cx, cy);
+          ctx.restore();
+          return;
+        }
+
+        // Volumetric 3D Lacquer CPK Sphere
+        const grad = ctx.createRadialGradient(
+          cx - radius * 0.32, cy - radius * 0.35, radius * 0.05,
+          cx, cy, radius
+        );
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.2, atom.glow);
+        grad.addColorStop(0.65, atom.color);
+        grad.addColorStop(1, '#050811');
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Outer glossy specular rim
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Atom Symbol text with 3D drop shadow
+        ctx.shadowColor = 'rgba(0,0,0,0.85)';
+        ctx.shadowBlur = 4;
+        ctx.fillStyle = atom.text || '#ffffff';
+        ctx.font = `900 ${Math.round(radius * 0.95)}px 'Exo 2', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(atom.symbol, cx, cy + 1);
+        ctx.shadowBlur = 0;
+
+        // Glowing Valence Orbital Prongs around perimeter
+        if (atom.valence > 0) {
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = atom.glow;
+          ctx.shadowBlur = 6;
+          for (let i = 0; i < atom.valence; i++) {
+            const angle = (i * (2 * Math.PI / atom.valence)) - Math.PI / 2;
+            const sx = cx + Math.cos(angle) * (radius - 1.5);
+            const sy = cy + Math.sin(angle) * (radius - 1.5);
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.restore();
+      }
+    }
+
+    /* =====================================================================
+       4. GAME MANAGER & CLOUDFLARE WORKER CLIENT
+       ===================================================================== */
+    class CovalentGameManager {
+      constructor() {
+        this.p1 = new Board('p1-canvas', true);
+        this.p2 = new Board('p2-canvas', false);
+        this.mode = 'solo'; // 'solo' | 'versus' | 'online'
+        this.isRunning = false;
+        this.isPaused = false;
+        this.lastTime = 0;
+        this.socket = null;
+        this.onlineRole = 'P1';
+        this.fxParticles = [];
+
+        this.initDOM();
+        this.initKeyBindings();
+        this.initFX();
+        this.initResize();
+      }
+
+      initDOM() {
+        // Mode buttons
+        document.getElementById('btn-solo-mode').addEventListener('click', () => {
+          this.setMode('solo');
+          this.start();
+        });
+        document.getElementById('btn-versus-mode').addEventListener('click', () => {
+          this.setMode('versus');
+          this.start();
+        });
+        document.getElementById('btn-online-mode').addEventListener('click', () => {
+          document.getElementById('modal-splash').classList.add('hidden');
+          document.getElementById('modal-online').classList.remove('hidden');
+        });
+
+        // Hub exit directly from splash
+        document.getElementById('btn-menu-exit-hub').addEventListener('click', () => {
+          window.location.href = 'https://games.alchemix.uk';
+        });
+
+        // Pause Modal
+        document.getElementById('btn-pause-game').addEventListener('click', () => {
+          if (!this.isRunning) return;
+          this.isPaused = true;
+          document.getElementById('modal-pause').classList.remove('hidden');
+        });
+        document.getElementById('btn-resume-game').addEventListener('click', () => {
+          this.isPaused = false;
+          this.lastTime = performance.now();
+          document.getElementById('modal-pause').classList.add('hidden');
+        });
+        document.getElementById('btn-quit-to-menu').addEventListener('click', () => {
+          this.isRunning = false;
+          this.isPaused = false;
+          document.getElementById('modal-pause').classList.add('hidden');
+          document.getElementById('modal-splash').classList.remove('hidden');
+        });
+        document.getElementById('btn-quit-to-hub').addEventListener('click', () => {
+          window.location.href = 'https://games.alchemix.uk';
+        });
+
+        // Online Lobby (Streamlined)
+        document.getElementById('btn-close-online').addEventListener('click', () => {
+          document.getElementById('modal-online').classList.add('hidden');
+          document.getElementById('modal-splash').classList.remove('hidden');
+        });
+        document.getElementById('btn-online-back').addEventListener('click', () => {
+          document.getElementById('modal-online').classList.add('hidden');
+          document.getElementById('modal-splash').classList.remove('hidden');
+        });
+        document.getElementById('btn-create-room').addEventListener('click', () => {
+          const codes = ['NEON', 'OCTET', 'BOND', 'REDOX', 'IONIC', 'ARGON', 'XENON', 'ZINC'];
+          document.getElementById('input-online-room').value = codes[Math.floor(Math.random() * codes.length)];
+          audio.playTone(520, 'triangle', 0.08);
+        });
+        document.getElementById('btn-connect-match').addEventListener('click', () => {
+          this.connectOnlineMatch();
+        });
+
+        // Guide & Settings
+        document.getElementById('btn-guide').addEventListener('click', () => {
+          document.getElementById('modal-guide').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-guide').addEventListener('click', () => {
+          document.getElementById('modal-guide').classList.add('hidden');
+        });
+        document.getElementById('btn-guide-back').addEventListener('click', () => {
+          document.getElementById('modal-guide').classList.add('hidden');
+        });
+
+        document.getElementById('btn-settings').addEventListener('click', () => {
+          document.getElementById('modal-settings').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-settings').addEventListener('click', () => {
+          document.getElementById('modal-settings').classList.add('hidden');
+        });
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+          document.getElementById('modal-settings').classList.add('hidden');
+        });
+        document.getElementById('btn-exit-hub').addEventListener('click', () => {
+          window.location.href = 'https://games.alchemix.uk';
+        });
+
+        // Volume sliders
+        document.getElementById('slider-bgm').addEventListener('input', (e) => {
+          const val = e.target.value / 100;
+          document.getElementById('label-bgm-vol').innerText = `${e.target.value}%`;
+          audio.setBgmVolume(val);
+        });
+        document.getElementById('slider-sfx').addEventListener('input', (e) => {
+          const val = e.target.value / 100;
+          document.getElementById('label-sfx-vol').innerText = `${e.target.value}%`;
+          audio.setSfxVolume(val);
+        });
+
+        // Restart buttons
+        document.getElementById('btn-play-again').addEventListener('click', () => {
+          document.getElementById('modal-gameover').classList.add('hidden');
+          this.start();
+        });
+        document.getElementById('btn-go-menu').addEventListener('click', () => {
+          document.getElementById('modal-gameover').classList.add('hidden');
+          document.getElementById('modal-splash').classList.remove('hidden');
+        });
+
+        // Touch Control Dock
+        document.getElementById('btn-left').addEventListener('click', () => this.p1.moveLeft());
+        document.getElementById('btn-right').addEventListener('click', () => this.p1.moveRight());
+        document.getElementById('btn-down').addEventListener('click', () => this.p1.softDrop());
+        document.getElementById('btn-rotate').addEventListener('click', () => this.p1.rotate());
+        document.getElementById('btn-drop').addEventListener('click', () => this.p1.hardDrop());
+      }
+
+      initKeyBindings() {
+        window.addEventListener('keydown', (e) => {
+          if (!this.isRunning || this.isPaused) return;
+
+          // P1 controls (WASD & Space/X)
+          if (e.key === 'a' || e.key === 'A' || (this.mode === 'solo' && e.key === 'ArrowLeft')) {
+            this.p1.moveLeft();
+          } else if (e.key === 'd' || e.key === 'D' || (this.mode === 'solo' && e.key === 'ArrowRight')) {
+            this.p1.moveRight();
+          } else if (e.key === 's' || e.key === 'S' || (this.mode === 'solo' && e.key === 'ArrowDown')) {
+            this.p1.softDrop();
+          } else if (e.key === 'w' || e.key === 'W' || e.key === 'x' || (this.mode === 'solo' && e.key === 'ArrowUp')) {
+            this.p1.rotate();
+          } else if (e.key === ' ' || (this.mode === 'solo' && e.key === 'Enter')) {
+            this.p1.hardDrop();
+          } else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+            document.getElementById('btn-pause-game').click();
+          }
+
+          // P2 local split-screen controls (Arrow keys)
+          if (this.mode === 'versus') {
+            if (e.key === 'ArrowLeft') this.p2.moveLeft();
+            else if (e.key === 'ArrowRight') this.p2.moveRight();
+            else if (e.key === 'ArrowDown') this.p2.softDrop();
+            else if (e.key === 'ArrowUp') this.p2.rotate();
+            else if (e.key === 'Enter') this.p2.hardDrop();
+          }
+        });
+      }
+
+      setMode(mode) {
+        this.mode = mode;
+        const p2Cont = document.getElementById('p2-container');
+        const badge = document.getElementById('badge-mode');
+
+        if (mode === 'solo') {
+          p2Cont.classList.add('hidden');
+          badge.innerText = 'SOLO LAB';
+          badge.className = 'px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-500/50 text-[10px] font-mono-code font-bold text-cyan-300';
+        } else if (mode === 'versus') {
+          p2Cont.classList.remove('hidden');
+          badge.innerText = 'LOCAL 2P';
+          badge.className = 'px-2 py-0.5 rounded-full bg-purple-950 border border-purple-500/50 text-[10px] font-mono-code font-bold text-purple-300';
+        } else if (mode === 'online') {
+          p2Cont.classList.remove('hidden');
+          badge.innerText = 'ONLINE ARENA';
+          badge.className = 'px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/50 text-[10px] font-mono-code font-bold text-emerald-300';
+        }
+
+        this.p1.resize();
+        this.p2.resize();
+      }
+
+      start() {
+        audio.init();
+        document.getElementById('modal-splash').classList.add('hidden');
+        this.isRunning = true;
+        this.isPaused = false;
+        this.lastTime = performance.now();
+
+        this.p1.resetGrid();
+        this.p2.resetGrid();
+        this.p1.resize();
+        this.p2.resize();
+
+        this.p1.spawnCapsule();
+        if (this.mode === 'versus') {
+          this.p2.spawnCapsule();
+        }
+
+        this.updateHUD();
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      connectOnlineMatch() {
+        const name = (document.getElementById('input-online-name').value || 'Chemist').trim();
+        const room = (document.getElementById('input-online-room').value || 'NEON').trim().toUpperCase();
+        
+        // Hardcoded backend worker endpoint (transparent to players)
+        const workerUrl = 'wss://covalent-cascade.alchemix-games.workers.dev/ws';
+        const fullUrl = `${workerUrl}?room=${encodeURIComponent(room)}&name=${encodeURIComponent(name)}`;
+        
+        const statusDot = document.getElementById('online-status-dot');
+        const statusText = document.getElementById('online-status-text');
+        const rolePill = document.getElementById('online-role-pill');
+
+        statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        statusText.innerText = `Connecting to room [${room}]...`;
+
+        try {
+          if (this.socket) {
+            try { this.socket.close(); } catch (e) {}
+          }
+
+          this.socket = new WebSocket(fullUrl);
+
+          this.socket.onopen = () => {
+            statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+            statusText.innerText = `Connected! Share room code [${room}]`;
+            rolePill.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500 text-emerald-300 font-bold';
+            rolePill.innerText = 'ONLINE';
+            this.socket.send(JSON.stringify({ type: 'READY' }));
+          };
+
+          this.socket.onmessage = (event) => {
+            try {
+              const data = JSON.parse(event.data);
+              if (data.type === 'WELCOME') {
+                this.onlineRole = data.role;
+              } else if (data.type === 'ROOM_ROSTER') {
+                if (data.canStart) {
+                  statusText.innerText = 'Challenger found! Launching duel...';
+                  setTimeout(() => {
+                    document.getElementById('modal-online').classList.add('hidden');
+                    this.setMode('online');
+                    this.start();
+                  }, 600);
+                } else {
+                  statusText.innerText = `Waiting for opponent to enter [${room}]...`;
+                }
+              } else if (data.type === 'OPPONENT_BOARD') {
+                this.p2.grid = data.grid;
+                this.p2.score = data.score;
+                this.p2.draw();
+              } else if (data.type === 'INCOMING_GARBAGE') {
+                this.p1.pendingHazards += data.count;
+                this.showHazardPill();
+              } else if (data.type === 'MATCH_RESULT') {
+                this.triggerGameOver(data.winnerRole);
+              }
+            } catch (err) {}
+          };
+
+          this.socket.onerror = () => {
+            statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+            statusText.innerText = 'Could not reach arena server.';
+          };
+        } catch (e) {
+          statusText.innerText = 'Connection error. Try again.';
+        }
+      }
+
+      sendOpponentHazards(count, isFromPlayer1) {
+        if (this.mode === 'versus') {
+          if (isFromPlayer1) this.p2.pendingHazards += count;
+          else this.p1.pendingHazards += count;
+          this.showHazardPill();
+        } else if (this.mode === 'online' && this.socket && this.socket.readyState === WebSocket.OPEN) {
+          this.socket.send(JSON.stringify({
+            type: 'ATTACK_GARBAGE',
+            count: count
+          }));
+        }
+      }
+
+      showHazardPill() {
+        const pill = document.getElementById('hazard-pill');
+        pill.classList.remove('hidden');
+        pill.classList.add('flex');
+        setTimeout(() => {
+          pill.classList.add('hidden');
+          pill.classList.remove('flex');
+        }, 2200);
+      }
+
+      showReactionBanner(title, chain, isP1) {
+        const layer = document.getElementById('banner-layer');
+        const banner = document.createElement('div');
+        banner.className = 'blast-banner px-4 py-2 rounded-2xl bg-slate-900/95 border-2 border-amber-400 text-amber-300 font-hud font-black text-sm sm:text-base tracking-wider uppercase shadow-2xl flex items-center gap-2 pointer-events-none';
+        banner.innerHTML = `<span>⚡ ${title}</span> <span class="text-cyan-300 font-mono-code">${chain}x CHAIN!</span>`;
+        layer.appendChild(banner);
+
+        document.body.classList.add('shake');
+        setTimeout(() => document.body.classList.remove('shake'), 350);
+        setTimeout(() => banner.remove(), 900);
+      }
+
+      triggerGameOver(winner) {
+        this.isRunning = false;
+        const modal = document.getElementById('modal-gameover');
+        const icon = document.getElementById('go-icon');
+        const title = document.getElementById('go-title');
+        const desc = document.getElementById('go-desc');
+
+        if (this.mode === 'solo') {
+          icon.innerText = '💀';
+          title.innerText = 'CONTAINMENT FAILURE';
+          desc.innerText = 'The reactor exceeded containment limits.';
+        } else {
+          icon.innerText = '🏆';
+          title.innerText = `${winner} VICTORIOUS!`;
+          desc.innerText = 'Opponent containment column overwhelmed.';
+        }
+
+        document.getElementById('go-synthesized').innerText = this.p1.synthesizedCount;
+        document.getElementById('go-highest-chain').innerText = `${this.p1.highestChain}x`;
+        document.getElementById('go-total-score').innerText = this.p1.score.toLocaleString();
+
+        modal.classList.remove('hidden');
+      }
+
+      initFX() {
+        this.fxCanvas = document.getElementById('fx-canvas');
+        this.fxCtx = this.fxCanvas.getContext('2d');
+        const resizeFX = () => {
+          this.fxCanvas.width = window.innerWidth;
+          this.fxCanvas.height = window.innerHeight;
+        };
+        window.addEventListener('resize', resizeFX);
+        resizeFX();
+      }
+
+      addExplosionParticles(x, y, color) {
+        for (let i = 0; i < 24; i++) {
+          this.fxParticles.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 8,
+            vy: (Math.random() - 0.5) * 8,
+            radius: Math.random() * 3.5 + 1.5,
+            color,
+            life: 1.0,
+            decay: Math.random() * 0.04 + 0.02
+          });
+        }
+      }
+
+      updateFX() {
+        const ctx = this.fxCtx;
+        ctx.clearRect(0, 0, this.fxCanvas.width, this.fxCanvas.height);
+        for (let i = this.fxParticles.length - 1; i >= 0; i--) {
+          const p = this.fxParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            this.fxParticles.splice(i, 1);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.life;
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1.0;
+      }
+
+      initResize() {
+        const onResize = () => {
+          this.p1.resize();
+          this.p2.resize();
+        };
+        window.addEventListener('resize', onResize);
+        setTimeout(onResize, 50);
+        setTimeout(onResize, 200);
+        setTimeout(onResize, 500);
+      }
+
+      updateHUD() {
+        document.getElementById('p1-score').innerText = this.p1.score.toLocaleString();
+        document.getElementById('p2-score').innerText = this.p2.score.toLocaleString();
+
+        const preview = document.getElementById('next-preview');
+        if (this.p1.nextCapsule) {
+          preview.innerHTML = `
+            <span class="w-3.5 h-3.5 rounded-full inline-block" style="background:${this.p1.nextCapsule.atom1.color}"></span>
+            <span class="w-3.5 h-3.5 rounded-full inline-block" style="background:${this.p1.nextCapsule.atom2.color}"></span>
+          `;
+        }
+      }
+
+      loop(timestamp) {
+        if (!this.isRunning) return;
+
+        if (this.isPaused) {
+          requestAnimationFrame((t) => this.loop(t));
+          return;
+        }
+
+        const delta = Math.min(100, timestamp - this.lastTime);
+        this.lastTime = timestamp;
+
+        this.p1.update(delta);
+        this.p1.draw();
+
+        if (this.mode === 'versus') {
+          this.p2.update(delta);
+          this.p2.draw();
+        }
+
+        // Live WebSocket telemetry broadcast
+        if (this.mode === 'online' && this.socket && this.socket.readyState === WebSocket.OPEN) {
+          this.socket.send(JSON.stringify({
+            type: 'BOARD_UPDATE',
+            grid: this.p1.grid,
+            score: this.p1.score
+          }));
+        }
+
+        this.updateFX();
+        this.updateHUD();
+
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    }
+
+    // Launch once DOM finishes parsing
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      window.game = new CovalentGameManager();
+      const splash = document.getElementById('modal-splash');
+      if (splash) splash.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
