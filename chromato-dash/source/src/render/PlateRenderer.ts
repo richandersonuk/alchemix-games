@@ -12,10 +12,23 @@ export interface PlateRect {
   reservoirLineY: number;
 }
 
+/** Reference width the design was tuned at; matches the CSS root font-size clamp (16px at 390px). */
+const REFERENCE_WIDTH = 390;
+
 export class PlateRenderer {
   private paperPattern: CanvasPattern | null = null;
   private silicaPattern: CanvasPattern | null = null;
   private f254Pattern: CanvasPattern | null = null;
+  private scale = 1;
+
+  /** Scale a design-time pixel size to the current stage width. */
+  private fs(px: number): number {
+    return Math.round(px * this.scale * 10) / 10;
+  }
+
+  private updateScale(cssWidth: number): void {
+    this.scale = Math.min(19 / 16, Math.max(13 / 16, cssWidth / REFERENCE_WIDTH));
+  }
 
   public getPlateRect(
     cssWidth: number,
@@ -24,11 +37,12 @@ export class PlateRenderer {
     limitNorm = 0.90,
     reservoirMaxSafeNorm = 0.095,
   ): PlateRect {
-    // 68px dedicated left gutter cleanly separates static Rf/mm ticks from live pointers
-    const x = 68;
-    const rightPad = 10;
-    const y = 10;
-    const bottomPad = 24;
+    this.updateScale(cssWidth);
+    // Dedicated left gutter cleanly separates static Rf/mm ticks from live pointers
+    const x = Math.round(68 * this.scale);
+    const rightPad = Math.round(10 * this.scale);
+    const y = Math.round(10 * this.scale);
+    const bottomPad = Math.round(24 * this.scale);
     const w = Math.max(160, cssWidth - x - rightPad);
     const h = Math.max(180, cssHeight - y - bottomPad);
 
@@ -171,7 +185,7 @@ export class PlateRenderer {
       ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
       ctx.fillRect(rect.x, rect.baselineY - 10, rect.w, 10);
 
-      ctx.font = '800 9px system-ui, sans-serif';
+      ctx.font = `800 ${this.fs(9)}px system-ui, sans-serif`;
       ctx.fillStyle = '#065f46';
       ctx.textAlign = 'right';
       ctx.fillText('SAFE POUR BAND (4–9%)', rect.x + rect.w - 8, (safeTopY + safeBottomY) / 2 + 3);
@@ -187,7 +201,7 @@ export class PlateRenderer {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.font = '800 9px system-ui, sans-serif';
+    ctx.font = `800 ${this.fs(9)}px system-ui, sans-serif`;
     ctx.fillStyle = 'rgba(190, 18, 60, 0.88)';
     ctx.textAlign = 'left';
     ctx.fillText('SOLVENT LIMIT (Rf = 1.00)', rect.x + 8, rect.limitY - 5);
@@ -200,7 +214,7 @@ export class PlateRenderer {
     ctx.lineTo(rect.x + rect.w, rect.baselineY);
     ctx.stroke();
 
-    ctx.font = '800 9px system-ui, sans-serif';
+    ctx.font = `800 ${this.fs(9)}px system-ui, sans-serif`;
     ctx.fillStyle = '#1e293b';
     ctx.textAlign = 'left';
     ctx.fillText('2B PENCIL BASELINE (10%)', rect.x + 8, rect.baselineY - 5);
@@ -270,11 +284,11 @@ export class PlateRenderer {
 
       // Column A (x <= 37): Static Rf stacked neatly above mm
       ctx.textAlign = 'right';
-      ctx.font = '800 10px ui-monospace, SFMono-Regular, monospace';
+      ctx.font = `800 ${this.fs(10)}px ui-monospace, SFMono-Regular, monospace`;
       ctx.fillStyle = '#e2e8f0';
       ctx.fillText(rf.toFixed(2), 36, yPx - 1);
 
-      ctx.font = '600 8px ui-monospace, SFMono-Regular, monospace';
+      ctx.font = `600 ${this.fs(8)}px ui-monospace, SFMono-Regular, monospace`;
       ctx.fillStyle = '#94a3b8';
       ctx.fillText(`${mm}mm`, 36, yPx + 8);
     }
@@ -361,7 +375,7 @@ export class PlateRenderer {
       const frontY = rect.y + rect.h * (1 - engine.solventFront.h);
       const frontRf = normHToRelDist(engine.solventFront.h, engine.config);
       ctx.fillStyle = '#0369a1';
-      ctx.font = '800 9px ui-monospace, SFMono-Regular, monospace';
+      ctx.font = `800 ${this.fs(9)}px ui-monospace, SFMono-Regular, monospace`;
       ctx.textAlign = 'left';
       ctx.fillText(
         `FRONT ${(frontRf * engine.level.plateLengthMm).toFixed(0)}mm`,
@@ -419,7 +433,7 @@ export class PlateRenderer {
             ? `✕ ${zone.spec.label}`
             : `${zone.spec.label} ${zone.spec.targetRf.toFixed(2)}`;
 
-      ctx.font = '700 9px system-ui, sans-serif';
+      ctx.font = `700 ${this.fs(9)}px system-ui, sans-serif`;
       const tw = ctx.measureText(tagText).width + 10;
       const tx = rect.x + rect.w - tw - 5;
       const ty = centerY - 8;
@@ -497,7 +511,7 @@ export class PlateRenderer {
       }
 
       ctx.fillStyle = '#0f172a';
-      ctx.font = '700 9px system-ui, sans-serif';
+      ctx.font = `700 ${this.fs(9)}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText(obs.spec.label, cx, topY + h / 2 + 3);
       ctx.restore();
@@ -593,7 +607,7 @@ export class PlateRenderer {
         spot.spec.requiresLocating !== 'none' &&
         spot.visibilityAlpha < 0.35;
       const badge = hiddenHint ? '?' : spot.spec.shortCode;
-      ctx.font = '800 9px system-ui, sans-serif';
+      ctx.font = `800 ${this.fs(9)}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#0f172a';
       ctx.fillText(badge, px, py - baseRadius - 6);
@@ -625,7 +639,7 @@ export class PlateRenderer {
     ctx.lineTo(rect.x + rect.w + 4, resTopY);
     ctx.stroke();
 
-    ctx.font = '800 9px system-ui, sans-serif';
+    ctx.font = `800 ${this.fs(9)}px system-ui, sans-serif`;
     ctx.fillStyle = '#e2e8f0';
     ctx.textAlign = 'center';
     ctx.fillText(
