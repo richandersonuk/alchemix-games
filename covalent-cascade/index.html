@@ -77,6 +77,12 @@
     .custom-scrollbar::-webkit-scrollbar {
       display: none;
     }
+    /* Touch Action Lock for Smooth Swiping */
+    #p1-canvas-holder, #p2-canvas-holder {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
   </style>
 </head>
 <body class="crt-grid text-slate-100 flex flex-col h-full w-full relative">
@@ -158,7 +164,7 @@
     <div id="boards-wrapper" class="flex-1 w-full flex items-center justify-center gap-3 sm:gap-6 min-h-0 py-1">
       
       <!-- BOARD 1 (Main Player) -->
-      <div id="p1-container" class="h-full flex flex-col items-center justify-center w-full max-w-[340px] min-w-0 flex-1 basis-0 min-h-0">
+      <div id="p1-container" class="h-full flex flex-col items-center justify-center w-full max-w-[340px] min-h-0">
         <!-- P1 Header -->
         <div class="w-full flex items-center justify-between px-2 mb-1 text-[11px] font-mono-code font-bold shrink-0">
           <span class="text-cyan-400 flex items-center gap-1.5">
@@ -169,13 +175,13 @@
         </div>
 
         <!-- P1 Canvas Holder -->
-        <div id="p1-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-cyan-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(6,182,212,0.15)] min-h-0 min-w-0">
+        <div id="p1-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-cyan-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(6,182,212,0.15)]">
           <canvas id="p1-canvas" class="block"></canvas>
         </div>
       </div>
 
       <!-- BOARD 2 (Versus Opponent / Split Screen) -->
-      <div id="p2-container" class="hidden h-full flex flex-col items-center justify-center w-full max-w-[340px] min-w-0 flex-1 basis-0 min-h-0">
+      <div id="p2-container" class="hidden h-full flex flex-col items-center justify-center w-full max-w-[340px] min-h-0">
         <!-- P2 Header -->
         <div class="w-full flex items-center justify-between px-2 mb-1 text-[11px] font-mono-code font-bold shrink-0">
           <span class="text-purple-400 flex items-center gap-1.5">
@@ -186,7 +192,7 @@
         </div>
 
         <!-- P2 Canvas Holder -->
-        <div id="p2-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-purple-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(168,85,247,0.15)] min-h-0 min-w-0">
+        <div id="p2-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-purple-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(168,85,247,0.15)]">
           <canvas id="p2-canvas" class="block"></canvas>
         </div>
       </div>
@@ -684,6 +690,12 @@
         this.cellW = 30;
         this.cellH = 30;
 
+        // Visual FX & Animation State
+        this.renderY = 0; // Smooth interpolated vertical position
+        this.dropStreaks = []; // Laser trails during rapid/hard drop
+        this.shockwaves = [];  // Expanding reaction bloom rings
+        this.clearingAnims = []; // Flash animation on clearing atom groups
+
         this.nextCapsule = this.randomPair();
       }
 
@@ -698,19 +710,20 @@
       resetGrid() {
         this.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
         this.currentCapsule = null;
+        this.nextCapsule = this.randomPair();
         this.score = 0;
         this.synthesizedCount = 0;
         this.highestChain = 1;
         this.pendingHazards = 0;
         this.isProcessingCascades = false;
-        this.nextCapsule = this.randomPair();
+        this.dropStreaks = [];
+        this.shockwaves = [];
+        this.clearingAnims = [];
       }
 
       resize() {
         if (!this.canvas || !this.canvas.parentElement) return;
         const holder = this.canvas.parentElement;
-        this.canvas.style.width = '0px';
-        this.canvas.style.height = '0px';
         const rect = holder.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
 
@@ -754,6 +767,7 @@
           atom1: pair.atom1,
           atom2: pair.atom2
         };
+        this.renderY = 0;
 
         // If spawn point is blocked -> Game Over
         if (this.checkCollision(this.currentCapsule.x, this.currentCapsule.y, this.currentCapsule.rotation)) {
@@ -832,10 +846,35 @@
 
       hardDrop() {
         if (!this.currentCapsule || this.isProcessingCascades) return;
+        const startY = this.currentCapsule.y;
         while (!this.checkCollision(this.currentCapsule.x, this.currentCapsule.y + 1, this.currentCapsule.rotation)) {
           this.currentCapsule.y++;
           this.score += 2;
         }
+        const endY = this.currentCapsule.y;
+
+        // Add rapid laser drop animation streak
+        const positions = this.getCapsulePositions();
+        positions.forEach(p => {
+          this.dropStreaks.push({
+            col: p.x,
+            topY: startY * this.cellH,
+            bottomY: (endY + 1) * this.cellH,
+            alpha: 1.0,
+            color: p.atom.glow || '#38bdf8'
+          });
+          // Ground impact shockwave ring
+          this.shockwaves.push({
+            x: (p.x + 0.5) * this.cellW,
+            y: (endY + 0.5) * this.cellH,
+            radius: 4,
+            maxRadius: this.cellW * 1.5,
+            alpha: 1.0,
+            color: p.atom.color
+          });
+        });
+
+        this.renderY = this.currentCapsule.y;
         this.lockCapsule();
       }
 
@@ -876,11 +915,31 @@
         const detectedMolecules = this.scanSynthesizedMolecules();
 
         if (detectedMolecules.length > 0) {
-          // Blast clearance
+          // Blast clearance & Flash animations
           let pointsGained = 0;
           detectedMolecules.forEach(mol => {
             mol.cells.forEach(cell => {
               this.triggerDetonationParticle(cell.x, cell.y, cell.atom.color);
+              
+              // Expanding sonic blast ring
+              this.shockwaves.push({
+                x: (cell.x + 0.5) * this.cellW,
+                y: (cell.y + 0.5) * this.cellH,
+                radius: 6,
+                maxRadius: this.cellW * 2.8,
+                alpha: 1.0,
+                color: cell.atom.glow || '#ffffff'
+              });
+
+              // Clearing flash glow
+              this.clearingAnims.push({
+                x: (cell.x + 0.5) * this.cellW,
+                y: (cell.y + 0.5) * this.cellH,
+                radius: this.cellW * 0.9,
+                alpha: 1.0,
+                color: cell.atom.color
+              });
+
               this.grid[cell.y][cell.x] = null;
             });
 
@@ -901,7 +960,7 @@
           // Chain recursion after short animation pause
           setTimeout(() => {
             this.processGravityAndCascades(chain + 1);
-          }, 320);
+          }, 340);
         } else {
           // Done clearing, receive pending hazards if any
           this.applyPendingHazards();
@@ -1066,6 +1125,37 @@
       }
 
       update(dt) {
+        // Animate smooth visual fall
+        if (this.currentCapsule) {
+          const targetY = this.currentCapsule.y;
+          this.renderY += (targetY - this.renderY) * Math.min(1.0, dt * 0.025);
+        }
+
+        // Decay drop streaks
+        for (let i = this.dropStreaks.length - 1; i >= 0; i--) {
+          const s = this.dropStreaks[i];
+          s.alpha -= dt * 0.0035;
+          if (s.alpha <= 0) this.dropStreaks.splice(i, 1);
+        }
+
+        // Expand & fade shockwaves
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+          const sw = this.shockwaves[i];
+          sw.radius += (sw.maxRadius - sw.radius) * (dt * 0.012);
+          sw.alpha -= dt * 0.0028;
+          if (sw.alpha <= 0 || sw.radius >= sw.maxRadius * 0.95) {
+            this.shockwaves.splice(i, 1);
+          }
+        }
+
+        // Fade clearing flashes
+        for (let i = this.clearingAnims.length - 1; i >= 0; i--) {
+          const cl = this.clearingAnims[i];
+          cl.alpha -= dt * 0.003;
+          cl.radius += dt * 0.02;
+          if (cl.alpha <= 0) this.clearingAnims.splice(i, 1);
+        }
+
         if (!this.currentCapsule || this.isProcessingCascades) return;
 
         this.dropTimer += dt;
@@ -1108,6 +1198,23 @@
           ctx.lineTo(c * this.cellW, h);
           ctx.stroke();
         }
+
+        // 2B. Draw Laser Drop Streaks (During rapid hard drop)
+        this.dropStreaks.forEach(s => {
+          ctx.save();
+          const colX = (s.col + 0.5) * this.cellW;
+          const streakGrad = ctx.createLinearGradient(0, s.topY, 0, s.bottomY);
+          streakGrad.addColorStop(0, 'rgba(255,255,255,0)');
+          streakGrad.addColorStop(1, s.color);
+          ctx.strokeStyle = streakGrad;
+          ctx.lineWidth = this.cellW * 0.75;
+          ctx.globalAlpha = Math.max(0, s.alpha * 0.6);
+          ctx.beginPath();
+          ctx.moveTo(colX, s.topY);
+          ctx.lineTo(colX, s.bottomY);
+          ctx.stroke();
+          ctx.restore();
+        });
 
         // 3. Danger / Breach Threshold Line (At row 3)
         ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
@@ -1152,45 +1259,87 @@
           }
         }
 
-        // 6. Active Falling Reagent Capsule (Articulated Glass Capsule Shell)
-        if (this.currentCapsule) {
-          const positions = this.getCapsulePositions();
-          if (positions.length === 2) {
-            const p1 = positions[0];
-            const p2 = positions[1];
-            const x1 = (p1.x + 0.5) * this.cellW;
-            const y1 = (p1.y + 0.5) * this.cellH;
-            const x2 = (p2.x + 0.5) * this.cellW;
-            const y2 = (p2.y + 0.5) * this.cellH;
-            const r = Math.min(this.cellW, this.cellH) * 0.46;
+        // 5B. Reaction Detonation Shockwaves & Flash Rings
+        this.shockwaves.forEach(sw => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.stroke();
+          ctx.restore();
+        });
 
-            // Outer glass capsule glow & casing
+        this.clearingAnims.forEach(cl => {
+          ctx.save();
+          const radial = ctx.createRadialGradient(cl.x, cl.y, 0, cl.x, cl.y, cl.radius);
+          radial.addColorStop(0, '#ffffff');
+          radial.addColorStop(0.4, cl.color);
+          radial.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = radial;
+          ctx.globalAlpha = Math.max(0, cl.alpha * 0.85);
+          ctx.beginPath();
+          ctx.arc(cl.x, cl.y, cl.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 6. Active Falling Reagent Capsule (Articulated Glass Shell with motion smoothing)
+        if (this.currentCapsule) {
+          const cap = this.currentCapsule;
+          const offsetY = (this.renderY !== undefined ? this.renderY : cap.y) - cap.y;
+
+          const p1 = { x: cap.x, y: cap.y, atom: cap.atom1 };
+          let p2 = { x: cap.x + 1, y: cap.y, atom: cap.atom2 };
+          if (cap.rotation === 1) p2 = { x: cap.x, y: cap.y + 1, atom: cap.atom2 };
+          else if (cap.rotation === 2) p2 = { x: cap.x - 1, y: cap.y, atom: cap.atom2 };
+          else if (cap.rotation === 3) p2 = { x: cap.x, y: cap.y - 1, atom: cap.atom2 };
+
+          const x1 = (p1.x + 0.5) * this.cellW;
+          const y1 = (p1.y + offsetY + 0.5) * this.cellH;
+          const x2 = (p2.x + 0.5) * this.cellW;
+          const y2 = (p2.y + offsetY + 0.5) * this.cellH;
+          const r = Math.min(this.cellW, this.cellH) * 0.46;
+
+          // Ghost motion trail if dropping fast
+          if (offsetY < -0.15) {
             ctx.save();
             ctx.lineCap = 'round';
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-            ctx.lineWidth = r * 2.2;
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.stroke();
-
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
             ctx.lineWidth = r * 1.8;
-            ctx.stroke();
-
-            // Internal energy conduit linking the two atoms
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
+            ctx.moveTo(x1, y1 - this.cellH * 0.4);
+            ctx.lineTo(x2, y2 - this.cellH * 0.4);
             ctx.stroke();
             ctx.restore();
           }
 
-          positions.forEach(p => {
-            this.drawAtom(p.x, p.y, p.atom, true);
-          });
+          // Outer glass capsule glow & casing
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.lineWidth = r * 2.2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+          ctx.lineWidth = r * 1.8;
+          ctx.stroke();
+
+          // Internal energy conduit linking the two atoms
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+
+          this.drawAtomCustom(x1, y1, p1.atom, true);
+          this.drawAtomCustom(x2, y2, p2.atom, true);
         }
 
         // 7. Reactor Containment Laser Frame (Surrounding whole active grid)
@@ -1230,9 +1379,13 @@
       }
 
       drawAtom(col, row, atom, isFalling = false) {
-        const ctx = this.ctx;
         const cx = (col + 0.5) * this.cellW;
         const cy = (row + 0.5) * this.cellH;
+        this.drawAtomCustom(cx, cy, atom, isFalling);
+      }
+
+      drawAtomCustom(cx, cy, atom, isFalling = false) {
+        const ctx = this.ctx;
         const radius = Math.min(this.cellW, this.cellH) * 0.44;
 
         ctx.save();
@@ -1328,28 +1481,18 @@
 
         this.initDOM();
         this.initKeyBindings();
+        this.initTouchGestures();
         this.initFX();
         this.initResize();
       }
 
-      isPhone() {
-        return window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 500px)').matches;
-      }
-
       initDOM() {
-        const applyPhoneModeOptions = () => {
-          document.getElementById('btn-versus-mode').classList.toggle('hidden', this.isPhone());
-        };
-        applyPhoneModeOptions();
-        window.addEventListener('resize', applyPhoneModeOptions);
-
         // Mode buttons
         document.getElementById('btn-solo-mode').addEventListener('click', () => {
           this.setMode('solo');
           this.start();
         });
         document.getElementById('btn-versus-mode').addEventListener('click', () => {
-          if (this.isPhone()) return;
           this.setMode('versus');
           this.start();
         });
@@ -1486,37 +1629,99 @@
         });
       }
 
+      /* =====================================================================
+         TOUCHSCREEN SWIPE & TAP GESTURE RECOGNIZER
+         ===================================================================== */
+      initTouchGestures() {
+        const setupBoardSwipe = (holderEl, board) => {
+          if (!holderEl) return;
+
+          let startX = 0;
+          let startY = 0;
+          let lastMoveX = 0;
+          let startTime = 0;
+          let hasMoved = false;
+
+          holderEl.addEventListener('touchstart', (e) => {
+            if (!this.isRunning || this.isPaused) return;
+            const t = e.touches[0];
+            startX = t.clientX;
+            startY = t.clientY;
+            lastMoveX = t.clientX;
+            startTime = performance.now();
+            hasMoved = false;
+          }, { passive: true });
+
+          holderEl.addEventListener('touchmove', (e) => {
+            if (!this.isRunning || this.isPaused || !board.currentCapsule) return;
+            const t = e.touches[0];
+            const dxFromLast = t.clientX - lastMoveX;
+            const dyTotal = t.clientY - startY;
+            const stepThreshold = Math.max(16, board.cellW * 0.7);
+
+            // Horizontal incremental column dragging
+            if (Math.abs(dxFromLast) > stepThreshold) {
+              if (dxFromLast > 0) board.moveRight();
+              else board.moveLeft();
+              lastMoveX = t.clientX;
+              hasMoved = true;
+            }
+
+            // Continuous downward dragging soft drop
+            if (dyTotal > board.cellH * 1.4) {
+              board.softDrop();
+              startY = t.clientY; // reset baseline
+              hasMoved = true;
+            }
+          }, { passive: true });
+
+          holderEl.addEventListener('touchend', (e) => {
+            if (!this.isRunning || this.isPaused || !board.currentCapsule) return;
+            const t = e.changedTouches[0];
+            const totalDx = t.clientX - startX;
+            const totalDy = t.clientY - startY;
+            const duration = performance.now() - startTime;
+
+            // Fast downward flick -> Hard Drop
+            if (totalDy > 48 && Math.abs(totalDy) > Math.abs(totalDx) * 1.5 && duration < 240) {
+              board.hardDrop();
+              return;
+            }
+
+            // Quick upward swipe or stationary tap -> Rotate Capsule
+            if (!hasMoved && (duration < 250 || (totalDy < -30 && Math.abs(totalDy) > Math.abs(totalDx)))) {
+              board.rotate();
+            }
+          }, { passive: true });
+        };
+
+        setupBoardSwipe(document.getElementById('p1-canvas-holder'), this.p1);
+        setupBoardSwipe(document.getElementById('p2-canvas-holder'), this.p2);
+      }
+
       setMode(mode) {
         this.mode = mode;
-        const p2Cont = document.getElementById('p2-container');
+        const p2Container = document.getElementById('p2-container');
         const badge = document.getElementById('badge-mode');
 
         if (mode === 'solo') {
-          p2Cont.classList.add('hidden');
+          p2Container.classList.add('hidden');
           badge.innerText = 'SOLO LAB';
           badge.className = 'px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-500/50 text-[10px] font-mono-code font-bold text-cyan-300';
         } else if (mode === 'versus') {
-          p2Cont.classList.remove('hidden');
+          p2Container.classList.remove('hidden');
           badge.innerText = 'LOCAL 2P';
           badge.className = 'px-2 py-0.5 rounded-full bg-purple-950 border border-purple-500/50 text-[10px] font-mono-code font-bold text-purple-300';
         } else if (mode === 'online') {
-          p2Cont.classList.remove('hidden');
-          badge.innerText = 'ONLINE ARENA';
+          p2Container.classList.remove('hidden');
+          badge.innerText = 'ONLINE DUEL';
           badge.className = 'px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/50 text-[10px] font-mono-code font-bold text-emerald-300';
         }
 
-        const isPhone = window.matchMedia('(max-width: 767px)').matches;
-        const p1Cont = document.getElementById('p1-container');
-        p1Cont.style.flexGrow = (mode === 'online' && isPhone) ? '3' : '';
-        p2Cont.style.flexGrow = (mode === 'online' && isPhone) ? '2' : '';
-        document.getElementById('boards-wrapper').style.gap = isPhone && mode !== 'solo' ? '6px' : '';
-
-        this.p1.resize();
-        this.p2.resize();
-        requestAnimationFrame(() => {
+        setTimeout(() => {
           this.p1.resize();
           this.p2.resize();
-        });
+        }, 60);
       }
 
       start() {
@@ -1679,15 +1884,19 @@
       }
 
       addExplosionParticles(x, y, color) {
-        for (let i = 0; i < 24; i++) {
+        // Multi-stage burst: high-velocity sparks + glowing smoke embers
+        for (let i = 0; i < 32; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 9 + 3;
           this.fxParticles.push({
             x, y,
-            vx: (Math.random() - 0.5) * 8,
-            vy: (Math.random() - 0.5) * 8,
-            radius: Math.random() * 3.5 + 1.5,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: Math.random() * 4 + 2,
             color,
+            isSpark: i % 2 === 0,
             life: 1.0,
-            decay: Math.random() * 0.04 + 0.02
+            decay: Math.random() * 0.035 + 0.018
           });
         }
       }
@@ -1699,15 +1908,23 @@
           const p = this.fxParticles[i];
           p.x += p.vx;
           p.y += p.vy;
+          p.vy += 0.12; // Gravity on particle sparks
+          p.vx *= 0.97;
           p.life -= p.decay;
           if (p.life <= 0) {
             this.fxParticles.splice(i, 1);
           } else {
+            ctx.save();
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-            ctx.fillStyle = p.color;
-            ctx.globalAlpha = p.life;
+            ctx.arc(p.x, p.y, p.radius * (p.isSpark ? 0.75 : 1), 0, Math.PI * 2);
+            ctx.fillStyle = p.isSpark ? '#ffffff' : p.color;
+            ctx.globalAlpha = Math.max(0, p.life);
+            if (p.isSpark) {
+              ctx.shadowColor = p.color;
+              ctx.shadowBlur = 8;
+            }
             ctx.fill();
+            ctx.restore();
           }
         }
         ctx.globalAlpha = 1.0;
