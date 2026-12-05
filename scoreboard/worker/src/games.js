@@ -74,6 +74,12 @@ export const GAMES = {
       hp_left: int(0, 100),
     },
   },
+  // Covalent Cascade (/covalent-cascade) — Solo Lab marathon score
+  'covalent-cascade': {
+    boards: (b) => b === 'main',
+    maxScore: () => 50_000_000,
+    meta: { molecules: int(0, 100_000), chain: int(1, 99) },
+  },
 };
 
 /** Returns cleaned meta (only whitelisted, valid fields) or null if a supplied field is invalid. */
