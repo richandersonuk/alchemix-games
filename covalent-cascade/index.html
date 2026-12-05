@@ -1186,8 +1186,10 @@
       }
 
       triggerDetonationParticle(cx, cy, color) {
-        const px = (cx + 0.5) * this.cellW;
-        const py = (cy + 0.5) * this.cellH;
+        const rect = this.canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const px = rect.left + ((cx + 0.5) / COLS) * rect.width;
+        const py = rect.top + ((cy + 0.5) / ROWS) * rect.height;
         window.game.addExplosionParticles(px, py, color);
       }
 
