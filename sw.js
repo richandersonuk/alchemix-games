@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alchemix-arcade-v31';
+const CACHE_NAME = 'alchemix-arcade-v32';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -48,7 +48,16 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') {
+    return;
+  }
+
   const url = new URL(event.request.url);
+
+  // Only handle same-origin requests so external scripts/fonts are never delayed or intercepted
+  if (url.origin !== self.location.origin) {
+    return;
+  }
 
   // Bypass service worker cache for Godot heavy binaries to prevent memory saturation
   if (url.pathname.endsWith('.wasm') || url.pathname.endsWith('.pck')) {
