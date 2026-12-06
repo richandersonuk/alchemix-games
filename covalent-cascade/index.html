@@ -164,7 +164,7 @@
     <div id="boards-wrapper" class="flex-1 w-full flex items-center justify-center gap-3 sm:gap-6 min-h-0 py-1">
       
       <!-- BOARD 1 (Main Player) -->
-      <div id="p1-container" class="h-full flex flex-col items-center justify-center w-full max-w-[340px] min-h-0">
+      <div id="p1-container" class="h-full flex flex-col items-center justify-center w-full max-w-[340px] min-w-0 flex-1 basis-0 min-h-0">
         <!-- P1 Header -->
         <div class="w-full flex items-center justify-between px-2 mb-1 text-[11px] font-mono-code font-bold shrink-0">
           <span class="text-cyan-400 flex items-center gap-1.5">
@@ -175,13 +175,13 @@
         </div>
 
         <!-- P1 Canvas Holder -->
-        <div id="p1-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-cyan-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(6,182,212,0.15)]">
+        <div id="p1-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-cyan-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(6,182,212,0.15)] min-h-0 min-w-0">
           <canvas id="p1-canvas" class="block"></canvas>
         </div>
       </div>
 
       <!-- BOARD 2 (Versus Opponent / Split Screen) -->
-      <div id="p2-container" class="hidden h-full flex flex-col items-center justify-center w-full max-w-[340px] min-h-0">
+      <div id="p2-container" class="hidden h-full flex flex-col items-center justify-center w-full max-w-[340px] min-w-0 flex-1 basis-0 min-h-0">
         <!-- P2 Header -->
         <div class="w-full flex items-center justify-between px-2 mb-1 text-[11px] font-mono-code font-bold shrink-0">
           <span class="text-purple-400 flex items-center gap-1.5">
@@ -192,7 +192,7 @@
         </div>
 
         <!-- P2 Canvas Holder -->
-        <div id="p2-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-purple-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(168,85,247,0.15)]">
+        <div id="p2-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-purple-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(168,85,247,0.15)] min-h-0 min-w-0">
           <canvas id="p2-canvas" class="block"></canvas>
         </div>
       </div>
@@ -260,6 +260,10 @@
           <span>🌐 Online Versus Duel</span>
         </button>
 
+        <button id="btn-highscores" class="w-full py-3 bg-slate-900 hover:bg-slate-800 border border-amber-500/60 text-amber-300 font-hud font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
+          <span>🏆 High Scores</span>
+        </button>
+
         <button id="btn-menu-exit-hub" class="w-full py-2.5 bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-rose-300 font-hud font-bold rounded-2xl text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-1.5">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
           <span>Exit to Arcade Hub</span>
@@ -268,7 +272,7 @@
 
       <div class="mt-5 pt-3 border-t border-slate-800 text-[10px] text-slate-500 font-mono-code flex justify-between items-center">
         <span>The Alchemix Arcade Hub</span>
-        <span>Keyboard: WASD / Arrows</span>
+        <span>Keyboard / Gamepad · remap in Settings</span>
       </div>
     </div>
   </div>
@@ -373,7 +377,7 @@
 
   <!-- ================= SETTINGS MODAL ================= -->
   <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-md">
-    <div class="max-w-sm w-full bg-slate-950 border border-slate-700 rounded-2xl p-6 text-slate-200 shadow-2xl">
+    <div class="max-w-md w-full bg-slate-950 border border-slate-700 rounded-2xl p-6 text-slate-200 shadow-2xl max-h-[88vh] overflow-y-auto custom-scrollbar">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
         <div class="flex items-center gap-2">
           <i data-lucide="sliders" class="w-5 h-5 text-cyan-400"></i>
@@ -401,7 +405,20 @@
           <input id="slider-sfx" type="range" min="0" max="100" value="80" class="w-full accent-cyan-500 cursor-pointer">
         </div>
 
-        <div class="pt-2 border-t border-slate-800">
+        <div class="pt-3 border-t border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-hud font-bold text-cyan-300 text-[11px] uppercase tracking-wider">Controls</span>
+            <button id="btn-reset-controls" class="text-[10px] font-mono-code text-slate-400 hover:text-white underline">Reset defaults</button>
+          </div>
+          <div id="pad-status" class="text-[10px] font-mono-code text-slate-500 mb-2">No controller detected – press any button</div>
+          <div id="controls-table" class="text-[11px]"></div>
+          <p class="mt-2 text-[10px] text-slate-500">Click a binding, then press a key or controller button. Esc cancels. Left stick always moves. P2 keys also work in Solo/Online.</p>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 space-y-2">
+          <button id="btn-settings-main-menu" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-800/60 rounded-xl text-xs font-hud font-bold uppercase transition flex items-center justify-center gap-1.5">
+            <span>↩ Quit to Main Menu</span>
+          </button>
           <button id="btn-exit-hub" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-900/50 rounded-xl text-xs font-hud font-bold uppercase transition flex items-center justify-center gap-1.5">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
             <span>Exit to Alchemix Hub</span>
@@ -417,7 +434,7 @@
 
   <!-- ================= GAME OVER MODAL ================= -->
   <div id="modal-gameover" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 backdrop-blur-lg">
-    <div class="max-w-sm w-full bg-slate-950 border-2 border-rose-500/80 rounded-3xl p-6 text-center text-slate-100 shadow-2xl relative">
+    <div class="max-w-sm w-full bg-slate-950 border-2 border-rose-500/80 rounded-3xl p-6 text-center text-slate-100 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar">
       <div id="go-icon" class="text-4xl mb-2">💀</div>
       <h2 id="go-title" class="font-hud font-black text-base text-rose-400 uppercase tracking-wider mb-1">CONTAINMENT FAILURE</h2>
       <p id="go-desc" class="text-xs text-slate-400 mb-4">Reactor core overload.</p>
@@ -437,9 +454,23 @@
         </div>
       </div>
 
+      <div id="go-submit" class="hidden bg-slate-900/80 border border-amber-500/40 rounded-2xl p-3 mb-4 text-left">
+        <label for="go-name" class="block text-[11px] font-hud font-bold text-amber-300 uppercase tracking-wider mb-1.5">Post to global leaderboard</label>
+        <div class="flex gap-2">
+          <input id="go-name" type="text" maxlength="16" placeholder="Your name (3–16)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white font-mono-code focus:outline-none focus:border-amber-400">
+          <button id="btn-go-submit" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-hud font-black rounded-xl text-[11px] uppercase tracking-wider transition shrink-0">
+            Submit Score
+          </button>
+        </div>
+        <p id="go-submit-msg" class="text-[11px] mt-1 font-mono-code min-h-[1rem]"></p>
+      </div>
+
       <div class="space-y-2">
         <button id="btn-play-again" class="w-full py-3 bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce shadow-lg">
           Synthesize Again ⚡
+        </button>
+        <button id="btn-go-leaderboard" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-300 rounded-xl text-xs font-hud font-bold uppercase tracking-wider transition">
+          🏆 Leaderboard
         </button>
         <button id="btn-go-menu" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold transition">
           Mode Select
@@ -448,6 +479,29 @@
     </div>
   </div>
 
+  <!-- ================= HIGH SCORES MODAL ================= -->
+  <div id="modal-highscores" class="hidden fixed inset-0 z-[60] bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="max-w-md w-full bg-slate-950 border-2 border-amber-500/80 rounded-3xl p-6 text-slate-200 shadow-2xl max-h-[88vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+        <div>
+          <h2 class="font-hud font-extrabold text-amber-300 text-sm uppercase tracking-wider">🏆 Reactor Leaderboard</h2>
+          <p class="text-[11px] font-mono-code text-slate-400">Solo Lab · Global top 10</p>
+        </div>
+        <button id="btn-close-highscores" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p id="hs-status" class="text-[11px] font-mono-code text-slate-400 mb-2"></p>
+      <ol id="hs-list" class="space-y-1 font-mono-code text-xs mb-4"></ol>
+
+      <button id="btn-hs-back" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-hud font-black rounded-xl text-xs uppercase tracking-wider transition">
+        Back
+      </button>
+    </div>
+  </div>
+
+  <script src="/scoreboard/client.js"></script>
   <!-- ================= JAVASCRIPT GAME ENGINE ================= -->
   <script>
     /* =====================================================================
@@ -667,6 +721,17 @@
       ['H', 'H'], ['O', 'O'], ['N', 'N'], ['Cl', 'Cl'], ['H', 'Cl']
     ];
 
+    const SCORE_GAME_ID = 'covalent-cascade';
+    const CONTROL_ACTIONS = [
+      { id: 'left', label: 'Move Left' }, { id: 'right', label: 'Move Right' },
+      { id: 'softDrop', label: 'Soft Drop' }, { id: 'rotate', label: 'Rotate' }, { id: 'hardDrop', label: 'Hard Drop' }
+    ];
+    const DEFAULT_CONTROLS = {
+      kb: { p1: { left: 'KeyA', right: 'KeyD', softDrop: 'KeyS', rotate: 'KeyW', hardDrop: 'Space' },
+            p2: { left: 'ArrowLeft', right: 'ArrowRight', softDrop: 'ArrowDown', rotate: 'ArrowUp', hardDrop: 'Enter' } },
+      pad: { left: 14, right: 15, softDrop: 13, rotate: 0, hardDrop: 12, pause: 9 }
+    };
+
     /* =====================================================================
        3. REACTOR BOARD CLASS (State, Physics, & Molecule Scanning)
        ===================================================================== */
@@ -724,6 +789,8 @@
       resize() {
         if (!this.canvas || !this.canvas.parentElement) return;
         const holder = this.canvas.parentElement;
+        this.canvas.style.width = '0px';
+        this.canvas.style.height = '0px';
         const rect = holder.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
 
@@ -1119,8 +1186,10 @@
       }
 
       triggerDetonationParticle(cx, cy, color) {
-        const px = (cx + 0.5) * this.cellW;
-        const py = (cy + 0.5) * this.cellH;
+        const rect = this.canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const px = rect.left + ((cx + 0.5) / COLS) * rect.width;
+        const py = rect.top + ((cy + 0.5) / ROWS) * rect.height;
         window.game.addExplosionParticles(px, py, color);
       }
 
@@ -1474,31 +1543,210 @@
         this.mode = 'solo'; // 'solo' | 'versus' | 'online'
         this.isRunning = false;
         this.isPaused = false;
+        this.settingsPausedGame = false;
         this.lastTime = 0;
         this.socket = null;
         this.onlineRole = 'P1';
         this.fxParticles = [];
+        this.controls = this.loadControls();
+        this.rebind = null;
+        this.padPrev = {};
+        this.padRepeat = {};
+        this.runId = null;
+        this.scoreSubmitted = false;
 
         this.initDOM();
         this.initKeyBindings();
+        this.initGamepad();
         this.initTouchGestures();
         this.initFX();
         this.initResize();
       }
 
+      isPhone() {
+        return window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 500px)').matches;
+      }
+
+      loadControls() {
+        const base = JSON.parse(JSON.stringify(DEFAULT_CONTROLS));
+        try {
+          const raw = localStorage.getItem('cc_controls_v1');
+          if (!raw) return base;
+          const saved = JSON.parse(raw);
+          if (saved && saved.kb) {
+            for (const p of ['p1', 'p2']) {
+              if (saved.kb[p] && typeof saved.kb[p] === 'object') {
+                for (const k of Object.keys(base.kb[p])) {
+                  if (typeof saved.kb[p][k] === 'string' && saved.kb[p][k]) base.kb[p][k] = saved.kb[p][k];
+                }
+              }
+            }
+          }
+          if (saved && saved.pad && typeof saved.pad === 'object') {
+            for (const k of Object.keys(base.pad)) {
+              if (Number.isInteger(saved.pad[k]) && saved.pad[k] >= 0) base.pad[k] = saved.pad[k];
+            }
+          }
+        } catch (e) {}
+        return base;
+      }
+
+      saveControls() {
+        try {
+          localStorage.setItem('cc_controls_v1', JSON.stringify(this.controls));
+        } catch (e) {}
+      }
+
+      doAction(board, id) {
+        if (id === 'left') board.moveLeft();
+        else if (id === 'right') board.moveRight();
+        else if (id === 'softDrop') board.softDrop();
+        else if (id === 'rotate') board.rotate();
+        else if (id === 'hardDrop') board.hardDrop();
+      }
+
+      keyLabel(code) {
+        if (!code) return '–';
+        if (code.startsWith('Key')) return code.slice(3);
+        if (code.startsWith('Digit')) return code.slice(5);
+        if (code === 'Space') return 'SPACE';
+        if (code === 'ArrowLeft') return '←';
+        if (code === 'ArrowRight') return '→';
+        if (code === 'ArrowUp') return '↑';
+        if (code === 'ArrowDown') return '↓';
+        if (code === 'Enter') return 'ENTER';
+        return code;
+      }
+
+      padLabel(i) {
+        const names = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'SELECT', 'START', 'L3', 'R3', 'D↑', 'D↓', 'D←', 'D→'];
+        return names[i] ?? ('B' + i);
+      }
+
+      renderControlsUI() {
+        const container = document.getElementById('controls-table');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-[1fr_auto_auto_auto] gap-1 items-center';
+
+        ['Action', 'P1 Key', 'P2 Key', 'Pad'].forEach((h, idx) => {
+          const el = document.createElement('div');
+          el.className = 'text-[10px] font-mono-code text-slate-400 uppercase pb-1' + (idx > 0 ? ' text-center' : '');
+          el.textContent = h;
+          grid.appendChild(el);
+        });
+
+        const makeBindBtn = (device, player, action, text) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.device = device;
+          btn.dataset.player = player || '';
+          btn.dataset.action = action;
+          const isActive = this.rebind &&
+            this.rebind.device === device &&
+            this.rebind.player === player &&
+            this.rebind.action === action;
+          btn.className = 'min-w-[52px] px-2 py-1 rounded-lg bg-slate-900 border font-mono-code text-[11px] transition ' +
+            (isActive ? 'border-amber-400 text-amber-300' : 'border-slate-700 text-cyan-200 hover:border-cyan-400');
+          btn.textContent = isActive ? 'PRESS…' : text;
+          btn.addEventListener('click', () => {
+            this.rebind = { device, player, action, el: btn };
+            this.renderControlsUI();
+          });
+          return btn;
+        };
+
+        CONTROL_ACTIONS.forEach(({ id, label }) => {
+          const lbl = document.createElement('div');
+          lbl.className = 'text-slate-300 font-semibold pr-2';
+          lbl.textContent = label;
+          grid.appendChild(lbl);
+          grid.appendChild(makeBindBtn('kb', 'p1', id, this.keyLabel(this.controls.kb.p1[id])));
+          grid.appendChild(makeBindBtn('kb', 'p2', id, this.keyLabel(this.controls.kb.p2[id])));
+          grid.appendChild(makeBindBtn('pad', null, id, this.padLabel(this.controls.pad[id])));
+        });
+
+        const pauseLbl = document.createElement('div');
+        pauseLbl.className = 'text-slate-300 font-semibold pr-2';
+        pauseLbl.textContent = 'Pause';
+        grid.appendChild(pauseLbl);
+        for (let i = 0; i < 2; i++) {
+          const fixed = document.createElement('div');
+          fixed.className = 'min-w-[52px] px-2 py-1 text-center font-mono-code text-[10px] text-slate-500';
+          fixed.textContent = 'Esc/P';
+          grid.appendChild(fixed);
+        }
+        grid.appendChild(makeBindBtn('pad', null, 'pause', this.padLabel(this.controls.pad.pause)));
+
+        container.appendChild(grid);
+      }
+
+      updatePadStatus() {
+        const el = document.getElementById('pad-status');
+        if (!el) return;
+        const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+        if (pads.length > 0) {
+          const rawId = pads[0].id || 'Gamepad';
+          const shortId = rawId.length > 28 ? rawId.slice(0, 28) + '…' : rawId;
+          el.className = 'text-[10px] font-mono-code text-emerald-400 mb-2';
+          el.textContent = `🎮 Controller connected: ${shortId}`;
+        } else {
+          el.className = 'text-[10px] font-mono-code text-slate-500 mb-2';
+          el.textContent = 'No controller detected – press any button';
+        }
+      }
+
+      quitToMenu() {
+        this.isRunning = false;
+        this.isPaused = false;
+        this.settingsPausedGame = false;
+        this.rebind = null;
+        if (this.socket) {
+          try { this.socket.close(); } catch (e) {}
+          this.socket = null;
+        }
+        ['modal-pause', 'modal-settings', 'modal-gameover', 'modal-highscores', 'modal-online'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        document.getElementById('modal-splash').classList.remove('hidden');
+      }
+
+      closeSettings() {
+        this.rebind = null;
+        document.getElementById('modal-settings').classList.add('hidden');
+        if (this.settingsPausedGame) {
+          this.isPaused = false;
+          this.lastTime = performance.now();
+          this.settingsPausedGame = false;
+        }
+      }
+
       initDOM() {
+        const applyPhoneModeOptions = () => {
+          document.getElementById('btn-versus-mode').classList.toggle('hidden', this.isPhone());
+        };
+        applyPhoneModeOptions();
+        window.addEventListener('resize', applyPhoneModeOptions);
+
         // Mode buttons
         document.getElementById('btn-solo-mode').addEventListener('click', () => {
           this.setMode('solo');
           this.start();
         });
         document.getElementById('btn-versus-mode').addEventListener('click', () => {
+          if (this.isPhone()) return;
           this.setMode('versus');
           this.start();
         });
         document.getElementById('btn-online-mode').addEventListener('click', () => {
           document.getElementById('modal-splash').classList.add('hidden');
           document.getElementById('modal-online').classList.remove('hidden');
+        });
+        document.getElementById('btn-highscores').addEventListener('click', () => {
+          this.openHighscores();
         });
 
         // Hub exit directly from splash
@@ -1518,10 +1766,7 @@
           document.getElementById('modal-pause').classList.add('hidden');
         });
         document.getElementById('btn-quit-to-menu').addEventListener('click', () => {
-          this.isRunning = false;
-          this.isPaused = false;
-          document.getElementById('modal-pause').classList.add('hidden');
-          document.getElementById('modal-splash').classList.remove('hidden');
+          this.quitToMenu();
         });
         document.getElementById('btn-quit-to-hub').addEventListener('click', () => {
           window.location.href = 'https://games.alchemix.uk';
@@ -1557,13 +1802,28 @@
         });
 
         document.getElementById('btn-settings').addEventListener('click', () => {
+          if (this.isRunning && !this.isPaused) {
+            this.isPaused = true;
+            this.settingsPausedGame = true;
+          }
+          this.renderControlsUI();
+          this.updatePadStatus();
           document.getElementById('modal-settings').classList.remove('hidden');
         });
         document.getElementById('btn-close-settings').addEventListener('click', () => {
-          document.getElementById('modal-settings').classList.add('hidden');
+          this.closeSettings();
         });
         document.getElementById('btn-save-settings').addEventListener('click', () => {
-          document.getElementById('modal-settings').classList.add('hidden');
+          this.closeSettings();
+        });
+        document.getElementById('btn-settings-main-menu').addEventListener('click', () => {
+          this.quitToMenu();
+        });
+        document.getElementById('btn-reset-controls').addEventListener('click', () => {
+          this.controls = JSON.parse(JSON.stringify(DEFAULT_CONTROLS));
+          this.rebind = null;
+          this.saveControls();
+          this.renderControlsUI();
         });
         document.getElementById('btn-exit-hub').addEventListener('click', () => {
           window.location.href = 'https://games.alchemix.uk';
@@ -1581,14 +1841,25 @@
           audio.setSfxVolume(val);
         });
 
-        // Restart buttons
+        // Restart & Leaderboard buttons
         document.getElementById('btn-play-again').addEventListener('click', () => {
           document.getElementById('modal-gameover').classList.add('hidden');
           this.start();
         });
+        document.getElementById('btn-go-leaderboard').addEventListener('click', () => {
+          this.openHighscores();
+        });
         document.getElementById('btn-go-menu').addEventListener('click', () => {
-          document.getElementById('modal-gameover').classList.add('hidden');
-          document.getElementById('modal-splash').classList.remove('hidden');
+          this.quitToMenu();
+        });
+        document.getElementById('btn-go-submit').addEventListener('click', () => {
+          this.submitScore();
+        });
+        document.getElementById('btn-close-highscores').addEventListener('click', () => {
+          document.getElementById('modal-highscores').classList.add('hidden');
+        });
+        document.getElementById('btn-hs-back').addEventListener('click', () => {
+          document.getElementById('modal-highscores').classList.add('hidden');
         });
 
         // Touch Control Dock
@@ -1601,32 +1872,142 @@
 
       initKeyBindings() {
         window.addEventListener('keydown', (e) => {
+          if (this.rebind && this.rebind.device === 'kb') {
+            e.preventDefault();
+            if (e.code === 'Escape' || e.key === 'Escape') {
+              this.rebind = null;
+              this.renderControlsUI();
+              return;
+            }
+            const { player, action } = this.rebind;
+            const oldCode = this.controls.kb[player][action];
+            for (const p of ['p1', 'p2']) {
+              for (const act of Object.keys(this.controls.kb[p])) {
+                if ((p !== player || act !== action) && this.controls.kb[p][act] === e.code) {
+                  this.controls.kb[p][act] = oldCode;
+                }
+              }
+            }
+            this.controls.kb[player][action] = e.code;
+            this.saveControls();
+            this.rebind = null;
+            this.renderControlsUI();
+            return;
+          }
+
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+          if ((e.key === 'Escape' || e.code === 'KeyP') && this.isRunning && !this.isPaused) {
+            e.preventDefault();
+            document.getElementById('btn-pause-game').click();
+            return;
+          }
+
           if (!this.isRunning || this.isPaused) return;
 
-          // P1 controls (WASD & Space/X)
-          if (e.key === 'a' || e.key === 'A' || (this.mode === 'solo' && e.key === 'ArrowLeft')) {
-            this.p1.moveLeft();
-          } else if (e.key === 'd' || e.key === 'D' || (this.mode === 'solo' && e.key === 'ArrowRight')) {
-            this.p1.moveRight();
-          } else if (e.key === 's' || e.key === 'S' || (this.mode === 'solo' && e.key === 'ArrowDown')) {
-            this.p1.softDrop();
-          } else if (e.key === 'w' || e.key === 'W' || e.key === 'x' || (this.mode === 'solo' && e.key === 'ArrowUp')) {
-            this.p1.rotate();
-          } else if (e.key === ' ' || (this.mode === 'solo' && e.key === 'Enter')) {
-            this.p1.hardDrop();
-          } else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
-            document.getElementById('btn-pause-game').click();
+          let matched = false;
+          for (const { id } of CONTROL_ACTIONS) {
+            if (this.controls.kb.p1[id] === e.code) {
+              this.doAction(this.p1, id);
+              matched = true;
+            }
+            if (this.controls.kb.p2[id] === e.code) {
+              this.doAction(this.mode === 'versus' ? this.p2 : this.p1, id);
+              matched = true;
+            }
+          }
+          if (matched) e.preventDefault();
+        });
+      }
+
+      initGamepad() {
+        window.addEventListener('gamepadconnected', () => this.updatePadStatus());
+        window.addEventListener('gamepaddisconnected', () => this.updatePadStatus());
+        requestAnimationFrame((t) => this.pollGamepads(t));
+      }
+
+      pollGamepads(t) {
+        const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+
+        if (this.rebind && this.rebind.device === 'pad') {
+          let captured = null;
+          for (const pad of pads) {
+            const prev = this.padPrev[pad.index] || [];
+            const now = pad.buttons.map((b) => Boolean(b && (b.pressed || b.value > 0.5)));
+            if (captured === null) {
+              const idx = now.findIndex((pressed, i) => pressed && !prev[i]);
+              if (idx !== -1) captured = idx;
+            }
+            this.padPrev[pad.index] = now;
+          }
+          if (captured !== null) {
+            const { action } = this.rebind;
+            const oldBtn = this.controls.pad[action];
+            for (const act of Object.keys(this.controls.pad)) {
+              if (act !== action && this.controls.pad[act] === captured) {
+                this.controls.pad[act] = oldBtn;
+              }
+            }
+            this.controls.pad[action] = captured;
+            this.saveControls();
+            this.rebind = null;
+            this.renderControlsUI();
+          }
+          requestAnimationFrame((nt) => this.pollGamepads(nt));
+          return;
+        }
+
+        pads.forEach((pad, slot) => {
+          const prev = this.padPrev[pad.index] || [];
+          const now = pad.buttons.map((b) => Boolean(b && (b.pressed || b.value > 0.5)));
+          const pauseBtn = this.controls.pad.pause;
+          if (now[pauseBtn] && !prev[pauseBtn]) {
+            if (this.isRunning && !this.isPaused) {
+              document.getElementById('btn-pause-game').click();
+            } else if (!document.getElementById('modal-pause').classList.contains('hidden')) {
+              document.getElementById('btn-resume-game').click();
+            }
           }
 
-          // P2 local split-screen controls (Arrow keys)
-          if (this.mode === 'versus') {
-            if (e.key === 'ArrowLeft') this.p2.moveLeft();
-            else if (e.key === 'ArrowRight') this.p2.moveRight();
-            else if (e.key === 'ArrowDown') this.p2.softDrop();
-            else if (e.key === 'ArrowUp') this.p2.rotate();
-            else if (e.key === 'Enter') this.p2.hardDrop();
+          if (this.isRunning && !this.isPaused) {
+            const targetBoard = slot === 0 ? this.p1 : (slot === 1 && this.mode === 'versus' ? this.p2 : null);
+            if (targetBoard) {
+              const rotBtn = this.controls.pad.rotate;
+              if (now[rotBtn] && !prev[rotBtn]) this.doAction(targetBoard, 'rotate');
+
+              const dropBtn = this.controls.pad.hardDrop;
+              if (now[dropBtn] && !prev[dropBtn]) this.doAction(targetBoard, 'hardDrop');
+
+              const ax0 = pad.axes && pad.axes.length > 0 ? pad.axes[0] : 0;
+              const ax1 = pad.axes && pad.axes.length > 1 ? pad.axes[1] : 0;
+              const heldActions = {
+                left: Boolean(now[this.controls.pad.left] || ax0 < -0.5),
+                right: Boolean(now[this.controls.pad.right] || ax0 > 0.5),
+                softDrop: Boolean(now[this.controls.pad.softDrop] || ax1 > 0.5)
+              };
+
+              if (!this.padRepeat[pad.index]) this.padRepeat[pad.index] = {};
+              for (const act of ['left', 'right', 'softDrop']) {
+                const state = this.padRepeat[pad.index][act];
+                if (heldActions[act]) {
+                  if (!state) {
+                    this.doAction(targetBoard, act);
+                    this.padRepeat[pad.index][act] = { nextAt: t + 170 };
+                  } else if (t >= state.nextAt) {
+                    this.doAction(targetBoard, act);
+                    state.nextAt = t + 55;
+                  }
+                } else {
+                  delete this.padRepeat[pad.index][act];
+                }
+              }
+            }
           }
+
+          this.padPrev[pad.index] = now;
         });
+
+        requestAnimationFrame((nt) => this.pollGamepads(nt));
       }
 
       /* =====================================================================
@@ -1718,6 +2099,11 @@
           badge.className = 'px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/50 text-[10px] font-mono-code font-bold text-emerald-300';
         }
 
+        const isPhoneW = window.matchMedia('(max-width: 767px)').matches;
+        document.getElementById('p1-container').style.flexGrow = (mode === 'online' && isPhoneW) ? '3' : '';
+        p2Container.style.flexGrow = (mode === 'online' && isPhoneW) ? '2' : '';
+        document.getElementById('boards-wrapper').style.gap = (isPhoneW && mode !== 'solo') ? '6px' : '';
+
         setTimeout(() => {
           this.p1.resize();
           this.p2.resize();
@@ -1729,6 +2115,11 @@
         document.getElementById('modal-splash').classList.add('hidden');
         this.isRunning = true;
         this.isPaused = false;
+        this.settingsPausedGame = false;
+        this.runId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+          ? window.crypto.randomUUID()
+          : 'run-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+        this.scoreSubmitted = false;
         this.lastTime = performance.now();
 
         this.p1.resetGrid();
@@ -1869,7 +2260,156 @@
         document.getElementById('go-highest-chain').innerText = `${this.p1.highestChain}x`;
         document.getElementById('go-total-score').innerText = this.p1.score.toLocaleString();
 
+        const submitBox = document.getElementById('go-submit');
+        const submitBtn = document.getElementById('btn-go-submit');
+        const submitMsg = document.getElementById('go-submit-msg');
+        const nameInput = document.getElementById('go-name');
+        let storedName = '';
+        try { storedName = localStorage.getItem('cc_player_name') || ''; } catch (e) {}
+        if (nameInput && !nameInput.value && storedName) nameInput.value = storedName;
+
+        if (this.mode === 'solo' && this.p1.score > 0) {
+          submitBox.classList.remove('hidden');
+          submitBtn.disabled = false;
+          submitMsg.textContent = '';
+          submitMsg.className = 'text-[11px] mt-1 font-mono-code min-h-[1rem]';
+          this.saveLocalScore({
+            name: storedName || 'You',
+            score: Math.floor(this.p1.score),
+            meta: { molecules: this.p1.synthesizedCount, chain: this.p1.highestChain },
+            date: new Date().toISOString()
+          });
+        } else {
+          submitBox.classList.add('hidden');
+        }
+
         modal.classList.remove('hidden');
+      }
+
+      getLocalScores() {
+        try {
+          const raw = localStorage.getItem('cc_local_scores_v1');
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      saveLocalScore(entry) {
+        try {
+          const list = this.getLocalScores();
+          list.push(entry);
+          list.sort((a, b) => (b.score || 0) - (a.score || 0));
+          localStorage.setItem('cc_local_scores_v1', JSON.stringify(list.slice(0, 10)));
+        } catch (e) {}
+      }
+
+      renderHighscores(rows, source) {
+        const list = document.getElementById('hs-list');
+        list.innerHTML = '';
+        const rankColors = ['text-amber-300', 'text-slate-200', 'text-amber-600'];
+        rows.slice(0, 10).forEach((row, idx) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800';
+
+          const left = document.createElement('div');
+          left.className = 'min-w-0';
+
+          const topLine = document.createElement('div');
+          topLine.className = 'flex items-center gap-2';
+
+          const rank = document.createElement('span');
+          rank.className = 'font-bold w-6 shrink-0 ' + (rankColors[idx] || 'text-slate-400');
+          rank.textContent = `#${idx + 1}`;
+
+          const name = document.createElement('span');
+          name.className = 'text-white font-bold truncate';
+          name.textContent = row.name || (source === 'local' ? 'You' : 'Chemist');
+
+          topLine.appendChild(rank);
+          topLine.appendChild(name);
+
+          const meta = row.meta || {};
+          const subLine = document.createElement('div');
+          subLine.className = 'text-[10px] text-slate-400 pl-8';
+          subLine.textContent = `${meta.molecules ?? '–'} molecules · ${meta.chain ?? 1}x chain`;
+
+          left.appendChild(topLine);
+          left.appendChild(subLine);
+
+          const scoreEl = document.createElement('div');
+          scoreEl.className = 'font-bold text-amber-300 shrink-0';
+          scoreEl.textContent = Number(row.score || 0).toLocaleString();
+
+          li.appendChild(left);
+          li.appendChild(scoreEl);
+          list.appendChild(li);
+        });
+      }
+
+      async openHighscores() {
+        const modal = document.getElementById('modal-highscores');
+        const statusEl = document.getElementById('hs-status');
+        const listEl = document.getElementById('hs-list');
+        modal.classList.remove('hidden');
+        statusEl.textContent = 'Loading global board…';
+        listEl.innerHTML = '';
+
+        try {
+          if (!window.ArcadeScores) throw 0;
+          const rows = await ArcadeScores.top(SCORE_GAME_ID, { board: 'main', limit: 10 });
+          this.renderHighscores(rows, 'global');
+          statusEl.textContent = rows.length ? '' : 'No scores yet — be the first!';
+        } catch (e) {
+          const localRows = this.getLocalScores();
+          this.renderHighscores(localRows, 'local');
+          statusEl.textContent = 'Global board offline — showing this device’s best.';
+        }
+      }
+
+      async submitScore() {
+        if (this.scoreSubmitted) return;
+        const nameInput = document.getElementById('go-name');
+        const btn = document.getElementById('btn-go-submit');
+        const msg = document.getElementById('go-submit-msg');
+        const name = (nameInput.value || '').trim();
+
+        if (name.length < 3 || name.length > 16) {
+          msg.className = 'text-[11px] mt-1 font-mono-code min-h-[1rem] text-rose-400';
+          msg.textContent = (window.ArcadeScores && ArcadeScores.message('length')) || 'Names must be 3–16 characters.';
+          return;
+        }
+
+        try { localStorage.setItem('cc_player_name', name); } catch (e) {}
+        btn.disabled = true;
+        msg.className = 'text-[11px] mt-1 font-mono-code min-h-[1rem] text-slate-400';
+        msg.textContent = 'Submitting…';
+
+        const res = window.ArcadeScores
+          ? await ArcadeScores.submit(SCORE_GAME_ID, {
+              runId: this.runId,
+              name,
+              score: Math.floor(this.p1.score),
+              board: 'main',
+              meta: {
+                molecules: Math.min(100000, this.p1.synthesizedCount),
+                chain: Math.max(1, Math.min(99, this.p1.highestChain))
+              }
+            })
+          : { ok: false, error: 'offline' };
+
+        if (res.ok) {
+          msg.className = 'text-[11px] mt-1 font-mono-code min-h-[1rem] text-emerald-400';
+          msg.textContent = `Posted! Global rank #${res.rank ?? '–'}`;
+          this.scoreSubmitted = true;
+        } else {
+          msg.className = 'text-[11px] mt-1 font-mono-code min-h-[1rem] text-rose-400';
+          msg.textContent = window.ArcadeScores
+            ? ArcadeScores.message(res.error)
+            : 'Global scoreboard offline — saved on this device.';
+          if (res.error !== 'duplicate') btn.disabled = false;
+        }
       }
 
       initFX() {
