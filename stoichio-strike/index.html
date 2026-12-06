@@ -317,6 +317,17 @@
           </button>
         </div>
 
+        <!-- Fullscreen Toggle -->
+        <div id="row-fullscreen" class="flex items-center justify-between pt-1">
+          <div>
+            <div class="font-bold text-slate-200">Fullscreen Mode</div>
+            <div class="text-[10px] text-slate-400">Expand reactor to fill screen</div>
+          </div>
+          <button id="btn-toggle-fullscreen" type="button" aria-pressed="false" class="w-12 h-6 bg-slate-800 rounded-full p-0.5 transition-colors duration-200 flex items-center">
+            <div id="fullscreen-thumb" class="w-5 h-5 bg-slate-400 rounded-full transition-transform duration-200 transform translate-x-0"></div>
+          </button>
+        </div>
+
         <!-- Exit to Hub link -->
         <div class="pt-3 border-t border-slate-800">
           <button id="btn-exit-hub" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-900/50 rounded-xl text-xs font-hud font-bold uppercase transition flex items-center justify-center gap-1.5">
@@ -660,6 +671,26 @@
           if (audio.hapticsEnabled) audio.vibrate(25);
         });
 
+        // Fullscreen Toggle
+        const rowFullscreen = document.getElementById('row-fullscreen');
+        const btnFullscreen = document.getElementById('btn-toggle-fullscreen');
+        const rootEl = document.documentElement;
+        const canFullscreen = !!(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen);
+        if (!canFullscreen) {
+          rowFullscreen.classList.add('hidden');
+        } else {
+          const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+          btnFullscreen.addEventListener('click', () => {
+            const p = isFs()
+              ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+              : (rootEl.requestFullscreen || rootEl.webkitRequestFullscreen).call(rootEl);
+            if (p && p.catch) p.catch(() => {});
+          });
+          document.addEventListener('fullscreenchange', () => this.updateFullscreenUI());
+          document.addEventListener('webkitfullscreenchange', () => this.updateFullscreenUI());
+          this.updateFullscreenUI();
+        }
+
         // Next stage button
         document.getElementById('btn-next-stage').addEventListener('click', () => {
           document.getElementById('modal-cleared').classList.add('hidden');
@@ -713,6 +744,21 @@
         } else {
           btnHaptics.className = 'w-12 h-6 bg-slate-800 rounded-full p-0.5 transition-colors duration-200 flex items-center';
           thumbHaptics.className = 'w-5 h-5 bg-slate-400 rounded-full transition-transform duration-200 transform translate-x-0';
+        }
+      }
+
+      updateFullscreenUI() {
+        const btnFullscreen = document.getElementById('btn-toggle-fullscreen');
+        const thumbFullscreen = document.getElementById('fullscreen-thumb');
+        if (!btnFullscreen || !thumbFullscreen) return;
+        const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        btnFullscreen.setAttribute('aria-pressed', String(active));
+        if (active) {
+          btnFullscreen.className = 'w-12 h-6 bg-cyan-600 rounded-full p-0.5 transition-colors duration-200 flex items-center';
+          thumbFullscreen.className = 'w-5 h-5 bg-white rounded-full transition-transform duration-200 transform translate-x-6';
+        } else {
+          btnFullscreen.className = 'w-12 h-6 bg-slate-800 rounded-full p-0.5 transition-colors duration-200 flex items-center';
+          thumbFullscreen.className = 'w-5 h-5 bg-slate-400 rounded-full transition-transform duration-200 transform translate-x-0';
         }
       }
 
