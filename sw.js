@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alchemix-arcade-v33';
+const CACHE_NAME = 'alchemix-arcade-v34';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -23,7 +23,8 @@ const PRECACHE_ASSETS = [
   '/hess-loop/cartridge.svg',
   '/stoichio-strike/cartridge.svg',
   '/covalent-cascade/cartridge.svg',
-  '/the-siphon-district-hydrology/cartridge.svg'
+  '/the-siphon-district-hydrology/cartridge.svg',
+  '/hazmat-hero/cartridge.svg'
 ];
 
 self.addEventListener('install', (event) => {
