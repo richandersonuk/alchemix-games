@@ -268,6 +268,11 @@
           <h3 class="font-hud font-black text-emerald-300 text-xs mb-1">3. Ignite to Progress ⚡</h3>
           <p class="text-slate-300">Once all elements show green checkmarks (<span class="text-emerald-400">✓</span>), hit <strong>IGNITE REACTION</strong> to fire the reactor and advance!</p>
         </div>
+
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-amber-500/40">
+          <h3 class="font-hud font-black text-amber-300 text-xs mb-1">4. WJEC Exam Checkpoints 📝</h3>
+          <p class="text-slate-300">Every <strong>5 stages</strong>, unlock a progressive WJEC-style exam question! Type the missing coefficients into the blank boxes for bonus points.</p>
+        </div>
       </div>
 
       <button id="btn-guide-back" class="mt-4 w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce">
@@ -400,6 +405,46 @@
     </div>
   </div>
 
+  <!-- ================= WJEC EXAM CHECKPOINT MODAL ================= -->
+  <div id="modal-exam-question" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-xl">
+    <div class="max-w-lg w-full bg-slate-950 border-2 border-amber-500/80 rounded-3xl p-5 sm:p-6 text-slate-100 shadow-2xl relative">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📝</span>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-hud font-black text-xs sm:text-sm text-amber-300 uppercase tracking-wider">WJEC Exam Checkpoint</h2>
+              <span id="exam-checkpoint-num" class="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">1/4</span>
+            </div>
+            <div id="exam-board-badge" class="text-[10px] text-slate-400 font-mono-code mt-0.5">WJEC GCSE Chemistry [2 Marks]</div>
+          </div>
+        </div>
+        <span class="text-[10px] sm:text-xs font-mono-code font-bold bg-amber-500/20 text-amber-300 border border-amber-500/50 px-2 py-0.5 rounded-full shrink-0">
+          +3,000 PTS
+        </span>
+      </div>
+
+      <p id="exam-prompt" class="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
+        Complete the balanced chemical equation by entering the missing coefficient(s).
+      </p>
+
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 mb-4 font-mono-code text-sm sm:text-base flex items-center justify-center gap-1.5 flex-wrap text-white">
+        <div id="exam-equation-container" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+      </div>
+
+      <div id="exam-feedback" class="hidden text-xs font-mono-code p-2.5 rounded-xl mb-4 border"></div>
+
+      <div class="flex gap-3">
+        <button id="btn-submit-exam" class="flex-1 py-3 bg-gradient-to-r from-amber-400 to-emerald-400 hover:from-amber-300 hover:to-emerald-300 text-slate-950 font-hud font-black rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition tap-bounce">
+          Submit Answer
+        </button>
+        <button id="btn-exam-continue" class="hidden flex-1 py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-hud font-black rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition tap-bounce">
+          Continue ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= JAVASCRIPT ENGINE ================= -->
   <script>
     /* =====================================================================
@@ -495,126 +540,364 @@
        2. REACTION STAGES DATABASE (20 GCSE / KS3-4 REACTIONS)
        ===================================================================== */
     const REACTIONS = [
+      // --- TIER 1: Foundation & Diatomic Splitting (Stages 1-5) ---
       {
         id: 1,
         title: "Water Splitting (Electrolysis)",
         equation: "H₂O → H₂ + O₂",
-        reactants: [{ formula: "H₂O", name: "Water", elements: { H: 2, O: 1 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }],
+        reactants: [{ formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } }],
         products: [
-          { formula: "H₂", name: "Hydrogen", elements: { H: 2 }, atoms: [{ e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] },
-          { formula: "O₂", name: "Oxygen", elements: { O: 2 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+          { formula: "H₂", name: "Hydrogen", elements: { H: 2 } },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 } }
         ],
         solution: { reactants: [2], products: [2, 1] },
         hint: "Start with Oxygen: there are 2 on the right, so you need 2 H₂O on the left!"
       },
       {
         id: 2,
-        title: "Methane Combustion",
-        equation: "CH₄ + O₂ → CO₂ + H₂O",
-        reactants: [
-          { formula: "CH₄", name: "Methane", elements: { C: 1, H: 4 }, atoms: [{ e: "C", c: "#94a3b8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] },
-          { formula: "O₂", name: "Oxygen", elements: { O: 2 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
-        ],
-        products: [
-          { formula: "CO₂", name: "Carbon Dioxide", elements: { C: 1, O: 2 }, atoms: [{ e: "C", c: "#94a3b8" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] },
-          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }
-        ],
-        solution: { reactants: [1, 2], products: [1, 2] },
-        hint: "Balance Carbon first (1:1), then Hydrogen (4 on left → 2 H₂O), then Oxygen."
-      },
-      {
-        id: 3,
-        title: "Haber Ammonia Synthesis",
-        equation: "N₂ + H₂ → NH₃",
-        reactants: [
-          { formula: "N₂", name: "Nitrogen", elements: { N: 2 }, atoms: [{ e: "N", c: "#3b82f6" }, { e: "N", c: "#3b82f6" }] },
-          { formula: "H₂", name: "Hydrogen", elements: { H: 2 }, atoms: [{ e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }
-        ],
-        products: [
-          { formula: "NH₃", name: "Ammonia", elements: { N: 1, H: 3 }, atoms: [{ e: "N", c: "#3b82f6" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }
-        ],
-        solution: { reactants: [1, 3], products: [2] },
-        hint: "2 Nitrogen atoms in N₂ means you need 2 NH₃ molecules. How many H₂ does that require?"
-      },
-      {
-        id: 4,
         title: "Hydrochloric Acid Neutralisation",
         equation: "HCl + NaOH → NaCl + H₂O",
         reactants: [
-          { formula: "HCl", name: "Hydrochloric Acid", elements: { H: 1, Cl: 1 }, atoms: [{ e: "H", c: "#38bdf8" }, { e: "Cl", c: "#10b981" }] },
-          { formula: "NaOH", name: "Sodium Hydroxide", elements: { Na: 1, O: 1, H: 1 }, atoms: [{ e: "Na", c: "#a855f7" }, { e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }] }
+          { formula: "HCl", name: "Hydrochloric Acid", elements: { H: 1, Cl: 1 } },
+          { formula: "NaOH", name: "Sodium Hydroxide", elements: { Na: 1, O: 1, H: 1 } }
         ],
         products: [
-          { formula: "NaCl", name: "Table Salt", elements: { Na: 1, Cl: 1 }, atoms: [{ e: "Na", c: "#a855f7" }, { e: "Cl", c: "#10b981" }] },
-          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }
+          { formula: "NaCl", name: "Table Salt", elements: { Na: 1, Cl: 1 } },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } }
         ],
         solution: { reactants: [1, 1], products: [1, 1] },
         hint: "Count each element carefully; it might already be balanced in a 1:1:1:1 ratio!"
       },
       {
-        id: 5,
+        id: 3,
         title: "Magnesium Ribbon Flare",
         equation: "Mg + O₂ → MgO",
         reactants: [
-          { formula: "Mg", name: "Magnesium", elements: { Mg: 1 }, atoms: [{ e: "Mg", c: "#e2e8f0" }] },
-          { formula: "O₂", name: "Oxygen", elements: { O: 2 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+          { formula: "Mg", name: "Magnesium", elements: { Mg: 1 } },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 } }
         ],
         products: [
-          { formula: "MgO", name: "Magnesium Oxide", elements: { Mg: 1, O: 1 }, atoms: [{ e: "Mg", c: "#e2e8f0" }, { e: "O", c: "#ef4444" }] }
+          { formula: "MgO", name: "Magnesium Oxide", elements: { Mg: 1, O: 1 } }
         ],
         solution: { reactants: [2, 1], products: [2] },
         hint: "O₂ brings 2 Oxygen atoms, so you will get 2 MgO units."
       },
       {
-        id: 6,
-        title: "Thermite Displacement",
-        equation: "Al + Fe₂O₃ → Al₂O₃ + Fe",
+        id: 4,
+        title: "Hydrogen Combustion",
+        equation: "H₂ + O₂ → H₂O",
         reactants: [
-          { formula: "Al", name: "Aluminium", elements: { Al: 1 }, atoms: [{ e: "Al", c: "#cbd5e1" }] },
-          { formula: "Fe₂O₃", name: "Iron(III) Oxide", elements: { Fe: 2, O: 3 }, atoms: [{ e: "Fe", c: "#f97316" }, { e: "Fe", c: "#f97316" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+          { formula: "H₂", name: "Hydrogen", elements: { H: 2 } },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 } }
         ],
         products: [
-          { formula: "Al₂O₃", name: "Aluminium Oxide", elements: { Al: 2, O: 3 }, atoms: [{ e: "Al", c: "#cbd5e1" }, { e: "Al", c: "#cbd5e1" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] },
-          { formula: "Fe", name: "Molten Iron", elements: { Fe: 1 }, atoms: [{ e: "Fe", c: "#f97316" }] }
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } }
         ],
-        solution: { reactants: [2, 1], products: [1, 2] },
-        hint: "Oxygen is balanced at 3. You need 2 Aluminium on the left and 2 Iron on the right."
+        solution: { reactants: [2, 1], products: [2] },
+        hint: "Oxygen exists as O₂. Pair 2 H₂ molecules with 1 O₂ to form 2 H₂O."
+      },
+      {
+        id: 5,
+        title: "Carbon Monoxide Oxidation",
+        equation: "CO + O₂ → CO₂",
+        reactants: [
+          { formula: "CO", name: "Carbon Monoxide", elements: { C: 1, O: 1 } },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 } }
+        ],
+        products: [
+          { formula: "CO₂", name: "Carbon Dioxide", elements: { C: 1, O: 2 } }
+        ],
+        solution: { reactants: [2, 1], products: [2] },
+        hint: "Count total oxygens carefully: 2 CO + 1 O₂ gives 4 O atoms, balancing 2 CO₂."
+      },
+
+      // --- TIER 2: Synthesis & Group Reactions (Stages 6-10) ---
+      {
+        id: 6,
+        title: "Haber Ammonia Synthesis",
+        equation: "N₂ + H₂ → NH₃",
+        reactants: [
+          { formula: "N₂", name: "Nitrogen", elements: { N: 2 } },
+          { formula: "H₂", name: "Hydrogen", elements: { H: 2 } }
+        ],
+        products: [
+          { formula: "NH₃", name: "Ammonia", elements: { N: 1, H: 3 } }
+        ],
+        solution: { reactants: [1, 3], products: [2] },
+        hint: "2 Nitrogen atoms in N₂ means you need 2 NH₃ molecules. How many H₂ does that require?"
       },
       {
         id: 7,
         title: "Hydrogen Peroxide Decomposition",
         equation: "H₂O₂ → H₂O + O₂",
         reactants: [
-          { formula: "H₂O₂", name: "Hydrogen Peroxide", elements: { H: 2, O: 2 }, atoms: [{ e: "H", c: "#38bdf8" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }] }
+          { formula: "H₂O₂", name: "Hydrogen Peroxide", elements: { H: 2, O: 2 } }
         ],
         products: [
-          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] },
-          { formula: "O₂", name: "Oxygen Gas", elements: { O: 2 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } },
+          { formula: "O₂", name: "Oxygen Gas", elements: { O: 2 } }
         ],
         solution: { reactants: [2], products: [2, 1] },
         hint: "Try doubling H₂O₂ to give 4 Hydrogens and 4 Oxygens total."
       },
       {
         id: 8,
+        title: "Sodium + Water Reaction",
+        equation: "Na + H₂O → NaOH + H₂",
+        reactants: [
+          { formula: "Na", name: "Sodium", elements: { Na: 1 } },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } }
+        ],
+        products: [
+          { formula: "NaOH", name: "Sodium Hydroxide", elements: { Na: 1, O: 1, H: 1 } },
+          { formula: "H₂", name: "Hydrogen Gas", elements: { H: 2 } }
+        ],
+        solution: { reactants: [2, 2], products: [2, 1] },
+        hint: "Watch the odd Hydrogen in NaOH! Doubling NaOH and H₂O gives 4 H on each side."
+      },
+      {
+        id: 9,
+        title: "Iron(III) Chlorination",
+        equation: "Fe + Cl₂ → FeCl₃",
+        reactants: [
+          { formula: "Fe", name: "Iron", elements: { Fe: 1 } },
+          { formula: "Cl₂", name: "Chlorine", elements: { Cl: 2 } }
+        ],
+        products: [
+          { formula: "FeCl₃", name: "Iron(III) Chloride", elements: { Fe: 1, Cl: 3 } }
+        ],
+        solution: { reactants: [2, 3], products: [2] },
+        hint: "The least common multiple of 2 and 3 Chlorine atoms is 6: use 3 Cl₂ and 2 FeCl₃."
+      },
+      {
+        id: 10,
+        title: "Aluminium Oxidation",
+        equation: "Al + O₂ → Al₂O₃",
+        reactants: [
+          { formula: "Al", name: "Aluminium", elements: { Al: 1 } },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 } }
+        ],
+        products: [
+          { formula: "Al₂O₃", name: "Aluminium Oxide", elements: { Al: 2, O: 3 } }
+        ],
+        solution: { reactants: [4, 3], products: [2] },
+        hint: "Balance Oxygen to 6 first (3 O₂ and 2 Al₂O₃), then balance Aluminium to 4."
+      },
+
+      // --- TIER 3: Combustion, Reduction & Odd-Even Traps (Stages 11-15) ---
+      {
+        id: 11,
+        title: "Methane Combustion",
+        equation: "CH₄ + O₂ → CO₂ + H₂O",
+        reactants: [
+          { formula: "CH₄", name: "Methane", elements: { C: 1, H: 4 } },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 } }
+        ],
+        products: [
+          { formula: "CO₂", name: "Carbon Dioxide", elements: { C: 1, O: 2 } },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } }
+        ],
+        solution: { reactants: [1, 2], products: [1, 2] },
+        hint: "Balance Carbon first (1:1), then Hydrogen (4 on left → 2 H₂O), then Oxygen."
+      },
+      {
+        id: 12,
+        title: "Thermite Displacement",
+        equation: "Al + Fe₂O₃ → Al₂O₃ + Fe",
+        reactants: [
+          { formula: "Al", name: "Aluminium", elements: { Al: 1 } },
+          { formula: "Fe₂O₃", name: "Iron(III) Oxide", elements: { Fe: 2, O: 3 } }
+        ],
+        products: [
+          { formula: "Al₂O₃", name: "Aluminium Oxide", elements: { Al: 2, O: 3 } },
+          { formula: "Fe", name: "Molten Iron", elements: { Fe: 1 } }
+        ],
+        solution: { reactants: [2, 1], products: [1, 2] },
+        hint: "Oxygen is balanced at 3. You need 2 Aluminium on the left and 2 Iron on the right."
+      },
+      {
+        id: 13,
+        title: "Blast Furnace Reduction",
+        equation: "Fe₂O₃ + CO → Fe + CO₂",
+        reactants: [
+          { formula: "Fe₂O₃", name: "Iron(III) Oxide", elements: { Fe: 2, O: 3 } },
+          { formula: "CO", name: "Carbon Monoxide", elements: { C: 1, O: 1 } }
+        ],
+        products: [
+          { formula: "Fe", name: "Molten Iron", elements: { Fe: 1 } },
+          { formula: "CO₂", name: "Carbon Dioxide", elements: { C: 1, O: 2 } }
+        ],
+        solution: { reactants: [1, 3], products: [2, 3] },
+        hint: "3 CO molecules strip the 3 Oxygens from Fe₂O₃ to form 3 CO₂ and 2 Fe."
+      },
+      {
+        id: 14,
+        title: "Propane Combustion",
+        equation: "C₃H₈ + O₂ → CO₂ + H₂O",
+        reactants: [
+          { formula: "C₃H₈", name: "Propane", elements: { C: 3, H: 8 } },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 } }
+        ],
+        products: [
+          { formula: "CO₂", name: "Carbon Dioxide", elements: { C: 1, O: 2 } },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } }
+        ],
+        solution: { reactants: [1, 5], products: [3, 4] },
+        hint: "3 Carbons → 3 CO₂, 8 Hydrogens → 4 H₂O. Total O on right = 10, so 5 O₂!"
+      },
+      {
+        id: 15,
+        title: "Ethane Combustion",
+        equation: "C₂H₆ + O₂ → CO₂ + H₂O",
+        reactants: [
+          { formula: "C₂H₆", name: "Ethane", elements: { C: 2, H: 6 } },
+          { formula: "O₂", name: "Oxygen", elements: { O: 2 } }
+        ],
+        products: [
+          { formula: "CO₂", name: "Carbon Dioxide", elements: { C: 1, O: 2 } },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } }
+        ],
+        solution: { reactants: [2, 7], products: [4, 6] },
+        hint: "1 C₂H₆ needs 3.5 O₂ (7 O atoms). Double everything to get whole numbers!"
+      },
+
+      // --- TIER 4: Higher Tier & Polyatomics (Stages 16-20) ---
+      {
+        id: 16,
         title: "Photosynthesis Biosynthesis",
         equation: "CO₂ + H₂O → C₆H₁₂O₆ + O₂",
         reactants: [
-          { formula: "CO₂", name: "Carbon Dioxide", elements: { C: 1, O: 2 }, atoms: [{ e: "C", c: "#94a3b8" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] },
-          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }] }
+          { formula: "CO₂", name: "Carbon Dioxide", elements: { C: 1, O: 2 } },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } }
         ],
         products: [
-          { formula: "C₆H₁₂O₆", name: "Glucose", elements: { C: 6, H: 12, O: 6 }, atoms: [
-            { e: "C", c: "#94a3b8" }, { e: "C", c: "#94a3b8" }, { e: "C", c: "#94a3b8" }, { e: "C", c: "#94a3b8" }, { e: "C", c: "#94a3b8" }, { e: "C", c: "#94a3b8" },
-            { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" },
-            { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" }, { e: "H", c: "#38bdf8" },
-            { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }
-          ] },
-          { formula: "O₂", name: "Oxygen Gas", elements: { O: 2 }, atoms: [{ e: "O", c: "#ef4444" }, { e: "O", c: "#ef4444" }] }
+          { formula: "C₆H₁₂O₆", name: "Glucose", elements: { C: 6, H: 12, O: 6 } },
+          { formula: "O₂", name: "Oxygen Gas", elements: { O: 2 } }
         ],
         solution: { reactants: [6, 6], products: [1, 6] },
         hint: "Famous 6-6-1-6 ratio! Balance Carbon with 6 CO₂, then Hydrogen with 6 H₂O."
+      },
+      {
+        id: 17,
+        title: "Calcium Hydroxide Neutralisation",
+        equation: "Ca(OH)₂ + HCl → CaCl₂ + H₂O",
+        reactants: [
+          { formula: "Ca(OH)₂", name: "Calcium Hydroxide", elements: { Ca: 1, O: 2, H: 2 } },
+          { formula: "HCl", name: "Hydrochloric Acid", elements: { H: 1, Cl: 1 } }
+        ],
+        products: [
+          { formula: "CaCl₂", name: "Calcium Chloride", elements: { Ca: 1, Cl: 2 } },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } }
+        ],
+        solution: { reactants: [1, 2], products: [1, 2] },
+        hint: "2 Chlorines in CaCl₂ require 2 HCl, which produces 2 H₂O."
+      },
+      {
+        id: 18,
+        title: "Copper + Nitric Acid",
+        equation: "Cu + HNO₃ → Cu(NO₃)₂ + NO₂ + H₂O",
+        reactants: [
+          { formula: "Cu", name: "Copper", elements: { Cu: 1 } },
+          { formula: "HNO₃", name: "Nitric Acid", elements: { H: 1, N: 1, O: 3 } }
+        ],
+        products: [
+          { formula: "Cu(NO₃)₂", name: "Copper(II) Nitrate", elements: { Cu: 1, N: 2, O: 6 } },
+          { formula: "NO₂", name: "Nitrogen Dioxide", elements: { N: 1, O: 2 } },
+          { formula: "H₂O", name: "Water", elements: { H: 2, O: 1 } }
+        ],
+        solution: { reactants: [1, 4], products: [1, 2, 2] },
+        hint: "Try 4 HNO₃ on the left: that gives 2 H₂O and leaves 2 extra N for 2 NO₂."
+      },
+      {
+        id: 19,
+        title: "Lead Nitrate Thermal Breakdown",
+        equation: "Pb(NO₃)₂ → PbO + NO₂ + O₂",
+        reactants: [
+          { formula: "Pb(NO₃)₂", name: "Lead(II) Nitrate", elements: { Pb: 1, N: 2, O: 6 } }
+        ],
+        products: [
+          { formula: "PbO", name: "Lead(II) Oxide", elements: { Pb: 1, O: 1 } },
+          { formula: "NO₂", name: "Nitrogen Dioxide", elements: { N: 1, O: 2 } },
+          { formula: "O₂", name: "Oxygen Gas", elements: { O: 2 } }
+        ],
+        solution: { reactants: [2], products: [2, 4, 1] },
+        hint: "1 Pb(NO₃)₂ gives an odd number of O in PbO. Double Pb(NO₃)₂ → 2 PbO + 4 NO₂ + O₂."
+      },
+      {
+        id: 20,
+        title: "Aluminium + Sulfuric Acid",
+        equation: "Al + H₂SO₄ → Al₂(SO₄)₃ + H₂",
+        reactants: [
+          { formula: "Al", name: "Aluminium", elements: { Al: 1 } },
+          { formula: "H₂SO₄", name: "Sulfuric Acid", elements: { H: 2, S: 1, O: 4 } }
+        ],
+        products: [
+          { formula: "Al₂(SO₄)₃", name: "Aluminium Sulfate", elements: { Al: 2, S: 3, O: 12 } },
+          { formula: "H₂", name: "Hydrogen Gas", elements: { H: 2 } }
+        ],
+        solution: { reactants: [2, 3], products: [1, 3] },
+        hint: "Al₂(SO₄)₃ needs 2 Al and 3 sulfate (SO₄) groups from 3 H₂SO₄, releasing 3 H₂."
       }
     ];
+
+    /* =====================================================================
+       2B. WJEC EXAM-STYLE CHECKPOINTS (AFTER EVERY 5 STAGES)
+       ===================================================================== */
+    const EXAM_CHECKPOINTS = {
+      5: {
+        num: "1/4",
+        marks: 2,
+        board: "WJEC GCSE Chemistry • Unit 1 Foundation/Higher [2 Marks]",
+        prompt: "Sodium reacts vigorously with chlorine gas to produce sodium chloride. Complete the balanced symbol equation by entering the missing coefficients.",
+        parts: [
+          { type: 'input', key: 'c1', answer: '2' },
+          { type: 'text', value: 'Na  +  Cl₂  ➔  ' },
+          { type: 'input', key: 'c2', answer: '2' },
+          { type: 'text', value: 'NaCl' }
+        ],
+        solutionText: "2Na + Cl₂ ➔ 2NaCl"
+      },
+      10: {
+        num: "2/4",
+        marks: 2,
+        board: "WJEC GCSE Chemistry • Unit 1 Higher Tier [2 Marks]",
+        prompt: "Sodium hydroxide solution neutralises dilute sulfuric acid to form sodium sulfate and water. Complete the balanced symbol equation.",
+        parts: [
+          { type: 'input', key: 'c1', answer: '2' },
+          { type: 'text', value: 'NaOH  +  H₂SO₄  ➔  Na₂SO₄  +  ' },
+          { type: 'input', key: 'c2', answer: '2' },
+          { type: 'text', value: 'H₂O' }
+        ],
+        solutionText: "2NaOH + H₂SO₄ ➔ Na₂SO₄ + 2H₂O"
+      },
+      15: {
+        num: "3/4",
+        marks: 2,
+        board: "WJEC GCSE Chemistry • Unit 2 Higher Tier [2 Marks]",
+        prompt: "Butane (C₄H₁₀) undergoes complete combustion in excess oxygen. Balance the equation by entering the missing coefficients.",
+        parts: [
+          { type: 'text', value: '2C₄H₁₀  +  ' },
+          { type: 'input', key: 'c1', answer: '13' },
+          { type: 'text', value: 'O₂  ➔  ' },
+          { type: 'input', key: 'c2', answer: '8' },
+          { type: 'text', value: 'CO₂  +  10H₂O' }
+        ],
+        solutionText: "2C₄H₁₀ + 13O₂ ➔ 8CO₂ + 10H₂O"
+      },
+      20: {
+        num: "4/4",
+        marks: 3,
+        board: "WJEC GCSE Chemistry • Unit 2 Higher Tier [3 Marks]",
+        prompt: "Aluminium hydroxide reacts with sulfuric acid to produce aluminium sulfate and water. Balance this Higher Tier polyatomic equation.",
+        parts: [
+          { type: 'input', key: 'c1', answer: '2' },
+          { type: 'text', value: 'Al(OH)₃  +  ' },
+          { type: 'input', key: 'c2', answer: '3' },
+          { type: 'text', value: 'H₂SO₄  ➔  Al₂(SO₄)₃  +  6H₂O' }
+        ],
+        solutionText: "2Al(OH)₃ + 3H₂SO₄ ➔ Al₂(SO₄)₃ + 6H₂O"
+      }
+    };
 
     /* =====================================================================
        3. GAME CONTROLLER ENGINE
@@ -696,10 +979,40 @@
           this.updateFullscreenUI();
         }
 
-        // Next stage button
+        // Next stage button (triggers WJEC exam checkpoint after every 5 stages)
         document.getElementById('btn-next-stage').addEventListener('click', () => {
           document.getElementById('modal-cleared').classList.add('hidden');
+          const completedStageNum = this.currentReaction.id;
+          if (EXAM_CHECKPOINTS[completedStageNum]) {
+            this.showExamCheckpoint(completedStageNum);
+          } else {
+            this.nextStage();
+          }
+        });
+
+        // WJEC Exam Checkpoint events
+        document.getElementById('btn-submit-exam').addEventListener('click', () => {
+          this.validateExamAnswer();
+        });
+        document.getElementById('btn-exam-continue').addEventListener('click', () => {
+          document.getElementById('modal-exam-question').classList.add('hidden');
+          if (this.currentReaction.id === REACTIONS.length) {
+            this.showToast('All 20 Stages & WJEC Checkpoints Mastered! Looping Reactor...', 'emerald');
+          }
           this.nextStage();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          const examModal = document.getElementById('modal-exam-question');
+          if (examModal && !examModal.classList.contains('hidden') && e.key === 'Enter') {
+            e.preventDefault();
+            const continueBtn = document.getElementById('btn-exam-continue');
+            if (!continueBtn.classList.contains('hidden')) {
+              continueBtn.click();
+            } else {
+              document.getElementById('btn-submit-exam').click();
+            }
+          }
         });
 
         // Reset button
@@ -1221,6 +1534,369 @@
               </svg>
             `;
 
+          case 'CO':
+            // Carbon Monoxide: C≡O
+            return `
+              <svg width="54" height="34" viewBox="0 0 54 34">
+                <line x1="16" y1="12" x2="38" y2="12" stroke="#94a3b8" stroke-width="2"/>
+                <line x1="16" y1="16" x2="38" y2="16" stroke="#94a3b8" stroke-width="2"/>
+                <line x1="16" y1="20" x2="38" y2="20" stroke="#94a3b8" stroke-width="2"/>
+                <circle cx="16" cy="16" r="10.5" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="16" y="20" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">C</text>
+                <circle cx="38" cy="16" r="10" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="38" y="20" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+              </svg>
+            `;
+
+          case 'Cl₂':
+            // Chlorine gas: Cl-Cl
+            return `
+              <svg width="56" height="34" viewBox="0 0 56 34">
+                <line x1="16" y1="17" x2="40" y2="17" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="16" cy="17" r="11" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+                <text x="16" y="20.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">Cl</text>
+                <circle cx="40" cy="17" r="11" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+                <text x="40" y="20.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">Cl</text>
+              </svg>
+            `;
+
+          case 'Na':
+            return `
+              <svg width="34" height="34" viewBox="0 0 34 34">
+                <circle cx="17" cy="17" r="11" fill="#a855f7" stroke="#c084fc" stroke-width="1.5"/>
+                <text x="17" y="20.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">Na</text>
+              </svg>
+            `;
+
+          case 'FeCl₃':
+            // Iron(III) Chloride: trigonal planar Fe with 3 Cl
+            return `
+              <svg width="72" height="58" viewBox="0 0 72 58" class="overflow-visible">
+                <line x1="36" y1="28" x2="36" y2="10" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <line x1="36" y1="28" x2="15" y2="44" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <line x1="36" y1="28" x2="57" y2="44" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <circle cx="36" cy="28" r="10.5" fill="#f97316" stroke="#fb923c" stroke-width="1.5"/>
+                <text x="36" y="31.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">Fe</text>
+                <circle cx="36" cy="10" r="8.5" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+                <text x="36" y="13" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">Cl</text>
+                <circle cx="15" cy="44" r="8.5" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+                <text x="15" y="47" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">Cl</text>
+                <circle cx="57" cy="44" r="8.5" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+                <text x="57" y="47" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">Cl</text>
+              </svg>
+            `;
+
+          case 'C₂H₆':
+            // Ethane: 2 C, 6 H
+            return `
+              <svg width="86" height="54" viewBox="0 0 86 54" class="overflow-visible">
+                <line x1="31" y1="27" x2="55" y2="27" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="31" y1="27" x2="31" y2="10" stroke="#64748b" stroke-width="2"/>
+                <line x1="31" y1="27" x2="31" y2="44" stroke="#64748b" stroke-width="2"/>
+                <line x1="31" y1="27" x2="13" y2="27" stroke="#64748b" stroke-width="2"/>
+                <line x1="55" y1="27" x2="55" y2="10" stroke="#64748b" stroke-width="2"/>
+                <line x1="55" y1="27" x2="55" y2="44" stroke="#64748b" stroke-width="2"/>
+                <line x1="55" y1="27" x2="73" y2="27" stroke="#64748b" stroke-width="2"/>
+                <circle cx="31" cy="27" r="9" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="31" y="30" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">C</text>
+                <circle cx="55" cy="27" r="9" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="55" y="30" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">C</text>
+                <circle cx="31" cy="10" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="31" y="12.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="31" cy="44" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="31" y="46.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="13" cy="27" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="13" y="29.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="55" cy="10" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="55" y="12.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="55" cy="44" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="55" y="46.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="73" cy="27" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="73" y="29.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+              </svg>
+            `;
+
+          case 'C₃H₈':
+            // Propane: 3 C, 8 H
+            return `
+              <svg width="110" height="54" viewBox="0 0 110 54" class="overflow-visible">
+                <line x1="31" y1="27" x2="55" y2="27" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="55" y1="27" x2="79" y2="27" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="31" y1="27" x2="31" y2="10" stroke="#64748b" stroke-width="2"/>
+                <line x1="31" y1="27" x2="31" y2="44" stroke="#64748b" stroke-width="2"/>
+                <line x1="31" y1="27" x2="13" y2="27" stroke="#64748b" stroke-width="2"/>
+                <line x1="55" y1="27" x2="55" y2="10" stroke="#64748b" stroke-width="2"/>
+                <line x1="55" y1="27" x2="55" y2="44" stroke="#64748b" stroke-width="2"/>
+                <line x1="79" y1="27" x2="79" y2="10" stroke="#64748b" stroke-width="2"/>
+                <line x1="79" y1="27" x2="79" y2="44" stroke="#64748b" stroke-width="2"/>
+                <line x1="79" y1="27" x2="97" y2="27" stroke="#64748b" stroke-width="2"/>
+                <circle cx="31" cy="27" r="9" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="31" y="30" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">C</text>
+                <circle cx="55" cy="27" r="9" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="55" y="30" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">C</text>
+                <circle cx="79" cy="27" r="9" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="79" y="30" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">C</text>
+                <circle cx="31" cy="10" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="31" y="12.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="31" cy="44" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="31" y="46.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="13" cy="27" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="13" y="29.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="55" cy="10" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="55" y="12.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="55" cy="44" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="55" y="46.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="79" cy="10" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="79" y="12.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="79" cy="44" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="79" y="46.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="97" cy="27" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="97" y="29.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+              </svg>
+            `;
+
+          case 'Ca(OH)₂':
+            // H-O ·· Ca ·· O-H
+            return `
+              <svg width="108" height="36" viewBox="0 0 108 36">
+                <line x1="12" y1="18" x2="31" y2="18" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="31" y1="18" x2="54" y2="18" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <line x1="54" y1="18" x2="77" y2="18" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <line x1="77" y1="18" x2="96" y2="18" stroke="#64748b" stroke-width="2.5"/>
+                <circle cx="12" cy="18" r="6.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="12" y="20.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="31" cy="18" r="9" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="31" y="21" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="54" cy="18" r="10.5" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="54" y="21.5" font-size="8" font-weight="900" fill="#0f172a" text-anchor="middle">Ca</text>
+                <circle cx="77" cy="18" r="9" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="77" y="21" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="96" cy="18" r="6.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="96" y="20.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+              </svg>
+            `;
+
+          case 'CaCl₂':
+            // Cl ·· Ca ·· Cl
+            return `
+              <svg width="78" height="36" viewBox="0 0 78 36">
+                <line x1="15" y1="18" x2="39" y2="18" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <line x1="39" y1="18" x2="63" y2="18" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <circle cx="15" cy="18" r="9.5" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+                <text x="15" y="21.5" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">Cl</text>
+                <circle cx="39" cy="18" r="10.5" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="39" y="21.5" font-size="8" font-weight="900" fill="#0f172a" text-anchor="middle">Ca</text>
+                <circle cx="63" cy="18" r="9.5" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+                <text x="63" y="21.5" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">Cl</text>
+              </svg>
+            `;
+
+          case 'Cu':
+            return `
+              <svg width="34" height="34" viewBox="0 0 34 34">
+                <circle cx="17" cy="17" r="11" fill="#d97706" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="17" y="20.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">Cu</text>
+              </svg>
+            `;
+
+          case 'HNO₃':
+            // H-O-N(=O)2
+            return `
+              <svg width="76" height="54" viewBox="0 0 76 54">
+                <line x1="12" y1="27" x2="30" y2="27" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="30" y1="27" x2="50" y2="27" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="50" y1="27" x2="62" y2="12" stroke="#94a3b8" stroke-width="2.5"/>
+                <line x1="50" y1="27" x2="62" y2="42" stroke="#64748b" stroke-width="2.5"/>
+                <circle cx="12" cy="27" r="6.5" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="12" y="29.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="30" cy="27" r="8.5" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="30" y="30" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="50" cy="27" r="9" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="50" y="30" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">N</text>
+                <circle cx="62" cy="12" r="8" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="62" y="15" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="62" cy="42" r="8" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="62" y="45" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+              </svg>
+            `;
+
+          case 'NO₂':
+            // Bent O=N-O
+            return `
+              <svg width="68" height="42" viewBox="0 0 68 42">
+                <line x1="34" y1="16" x2="16" y2="30" stroke="#94a3b8" stroke-width="2.5"/>
+                <line x1="34" y1="16" x2="52" y2="30" stroke="#94a3b8" stroke-width="2.5"/>
+                <circle cx="34" cy="16" r="10" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="34" y="19.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">N</text>
+                <circle cx="16" cy="30" r="9" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="16" y="33" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="52" cy="30" r="9" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="52" y="33" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+              </svg>
+            `;
+
+          case 'Cu(NO₃)₂':
+            // NO3 ·· Cu ·· NO3 (1 Cu, 2 N, 6 O)
+            return `
+              <svg width="136" height="58" viewBox="0 0 136 58" class="overflow-visible">
+                <line x1="46" y1="29" x2="68" y2="29" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <line x1="68" y1="29" x2="90" y2="29" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <line x1="46" y1="29" x2="29" y2="29" stroke="#64748b" stroke-width="2"/>
+                <line x1="29" y1="29" x2="15" y2="14" stroke="#64748b" stroke-width="2"/>
+                <line x1="29" y1="29" x2="15" y2="44" stroke="#64748b" stroke-width="2"/>
+                <line x1="90" y1="29" x2="107" y2="29" stroke="#64748b" stroke-width="2"/>
+                <line x1="107" y1="29" x2="121" y2="14" stroke="#64748b" stroke-width="2"/>
+                <line x1="107" y1="29" x2="121" y2="44" stroke="#64748b" stroke-width="2"/>
+                <circle cx="68" cy="29" r="10" fill="#d97706" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="68" y="32" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">Cu</text>
+                <circle cx="29" cy="29" r="8.5" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="29" y="32" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">N</text>
+                <circle cx="107" cy="29" r="8.5" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="107" y="32" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">N</text>
+                <circle cx="46" cy="29" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="46" y="31.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="15" cy="14" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="15" y="16.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="15" cy="44" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="15" y="46.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="90" cy="29" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="90" y="31.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="121" cy="14" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="121" y="16.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="121" cy="44" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="121" y="46.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+              </svg>
+            `;
+
+          case 'Pb(NO₃)₂':
+            // NO3 ·· Pb ·· NO3 (1 Pb, 2 N, 6 O)
+            return `
+              <svg width="136" height="58" viewBox="0 0 136 58" class="overflow-visible">
+                <line x1="46" y1="29" x2="68" y2="29" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <line x1="68" y1="29" x2="90" y2="29" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <line x1="46" y1="29" x2="29" y2="29" stroke="#64748b" stroke-width="2"/>
+                <line x1="29" y1="29" x2="15" y2="14" stroke="#64748b" stroke-width="2"/>
+                <line x1="29" y1="29" x2="15" y2="44" stroke="#64748b" stroke-width="2"/>
+                <line x1="90" y1="29" x2="107" y2="29" stroke="#64748b" stroke-width="2"/>
+                <line x1="107" y1="29" x2="121" y2="14" stroke="#64748b" stroke-width="2"/>
+                <line x1="107" y1="29" x2="121" y2="44" stroke="#64748b" stroke-width="2"/>
+                <circle cx="68" cy="29" r="10.5" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="68" y="32" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">Pb</text>
+                <circle cx="29" cy="29" r="8.5" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="29" y="32" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">N</text>
+                <circle cx="107" cy="29" r="8.5" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="107" y="32" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">N</text>
+                <circle cx="46" cy="29" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="46" y="31.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="15" cy="14" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="15" y="16.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="15" cy="44" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="15" y="46.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="90" cy="29" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="90" y="31.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="121" cy="14" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="121" y="16.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="121" cy="44" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="121" y="46.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+              </svg>
+            `;
+
+          case 'PbO':
+            return `
+              <svg width="54" height="34" viewBox="0 0 54 34">
+                <line x1="16" y1="17" x2="38" y2="17" stroke="#64748b" stroke-width="2" stroke-dasharray="3 3"/>
+                <circle cx="16" cy="17" r="10.5" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="16" y="20.5" font-size="8" font-weight="900" fill="#fff" text-anchor="middle">Pb</text>
+                <circle cx="38" cy="17" r="10" fill="#ef4444" stroke="#f87171" stroke-width="1.5"/>
+                <text x="38" y="20.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+              </svg>
+            `;
+
+          case 'H₂SO₄':
+            // H-O-S(=O)2-O-H (2 H, 1 S, 4 O)
+            return `
+              <svg width="96" height="58" viewBox="0 0 96 58">
+                <line x1="12" y1="29" x2="29" y2="29" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="29" y1="29" x2="48" y2="29" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="48" y1="29" x2="67" y2="29" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="67" y1="29" x2="84" y2="29" stroke="#64748b" stroke-width="2.5"/>
+                <line x1="48" y1="29" x2="48" y2="11" stroke="#94a3b8" stroke-width="2.5"/>
+                <line x1="48" y1="29" x2="48" y2="47" stroke="#94a3b8" stroke-width="2.5"/>
+                <circle cx="48" cy="29" r="9.5" fill="#eab308" stroke="#fde047" stroke-width="1.5"/>
+                <text x="48" y="32" font-size="8.5" font-weight="900" fill="#0f172a" text-anchor="middle">S</text>
+                <circle cx="48" cy="11" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="48" y="13.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="48" cy="47" r="7.5" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="48" y="49.5" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="29" cy="29" r="8" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="29" y="32" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="67" cy="29" r="8" fill="#ef4444" stroke="#f87171" stroke-width="1.2"/>
+                <text x="67" y="32" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="12" cy="29" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="12" y="31.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+                <circle cx="84" cy="29" r="6" fill="#06b6d4" stroke="#67e8f9" stroke-width="1"/>
+                <text x="84" y="31.5" font-size="6.5" font-weight="900" fill="#fff" text-anchor="middle">H</text>
+              </svg>
+            `;
+
+          case 'Al₂(SO₄)₃':
+            // 2 Al and 3 SO4 groups (2 Al, 3 S, 12 O)
+            return `
+              <svg width="166" height="84" viewBox="0 0 166 84" class="overflow-visible">
+                <!-- Bonds -->
+                <line x1="28" y1="42" x2="54" y2="20" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+                <line x1="28" y1="42" x2="54" y2="42" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+                <line x1="28" y1="42" x2="54" y2="64" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+                <line x1="138" y1="42" x2="112" y2="20" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+                <line x1="138" y1="42" x2="112" y2="42" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+                <line x1="138" y1="42" x2="112" y2="64" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+                <!-- SO4 #1 (top, y=14) -->
+                <line x1="68" y1="14" x2="98" y2="14" stroke="#64748b" stroke-width="1.6"/>
+                <line x1="83" y1="5" x2="83" y2="23" stroke="#64748b" stroke-width="1.6"/>
+                <circle cx="83" cy="14" r="7" fill="#eab308" stroke="#fde047" stroke-width="1.2"/>
+                <text x="83" y="16.5" font-size="6.5" font-weight="900" fill="#0f172a" text-anchor="middle">S</text>
+                <circle cx="68" cy="14" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="68" y="16" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="98" cy="14" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="98" y="16" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="83" cy="4" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="83" y="6" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="83" cy="24" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="83" y="26" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <!-- SO4 #2 (mid, y=42) -->
+                <line x1="68" y1="42" x2="98" y2="42" stroke="#64748b" stroke-width="1.6"/>
+                <line x1="83" y1="33" x2="83" y2="51" stroke="#64748b" stroke-width="1.6"/>
+                <circle cx="83" cy="42" r="7" fill="#eab308" stroke="#fde047" stroke-width="1.2"/>
+                <text x="83" y="44.5" font-size="6.5" font-weight="900" fill="#0f172a" text-anchor="middle">S</text>
+                <circle cx="68" cy="42" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="68" y="44" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="98" cy="42" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="98" y="44" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="83" cy="32" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="83" y="34" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="83" cy="52" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="83" y="54" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <!-- SO4 #3 (bot, y=70) -->
+                <line x1="68" y1="70" x2="98" y2="70" stroke="#64748b" stroke-width="1.6"/>
+                <line x1="83" y1="61" x2="83" y2="79" stroke="#64748b" stroke-width="1.6"/>
+                <circle cx="83" cy="70" r="7" fill="#eab308" stroke="#fde047" stroke-width="1.2"/>
+                <text x="83" y="72.5" font-size="6.5" font-weight="900" fill="#0f172a" text-anchor="middle">S</text>
+                <circle cx="68" cy="70" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="68" y="72" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="98" cy="70" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="98" y="72" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="83" cy="60" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="83" y="62" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <circle cx="83" cy="80" r="5.5" fill="#ef4444" stroke="#f87171" stroke-width="1"/>
+                <text x="83" y="82" font-size="5.5" font-weight="900" fill="#fff" text-anchor="middle">O</text>
+                <!-- 2 Aluminiums -->
+                <circle cx="28" cy="42" r="10" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="28" y="45" font-size="8" font-weight="900" fill="#0f172a" text-anchor="middle">Al</text>
+                <circle cx="138" cy="42" r="10" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="138" y="45" font-size="8" font-weight="900" fill="#0f172a" text-anchor="middle">Al</text>
+              </svg>
+            `;
+
           default:
             // Fallback cleanly grouped bond capsule
             return `
@@ -1388,6 +2064,90 @@
       nextStage() {
         this.loadStage(this.stageIdx + 1);
         this.showToast(`Stage ${this.currentReaction.id}: ${this.currentReaction.title}`, 'cyan');
+      }
+
+      showExamCheckpoint(stageNum) {
+        const q = EXAM_CHECKPOINTS[stageNum];
+        if (!q) {
+          this.nextStage();
+          return;
+        }
+        this.currentExam = q;
+
+        document.getElementById('exam-checkpoint-num').innerText = q.num;
+        document.getElementById('exam-board-badge').innerText = q.board;
+        document.getElementById('exam-prompt').innerText = q.prompt;
+
+        const container = document.getElementById('exam-equation-container');
+        container.innerHTML = '';
+
+        q.parts.forEach(part => {
+          if (part.type === 'text') {
+            const span = document.createElement('span');
+            span.className = 'font-bold font-mono-code text-cyan-200';
+            span.innerText = part.value;
+            container.appendChild(span);
+          } else if (part.type === 'input') {
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.min = '1';
+            input.max = '30';
+            input.inputMode = 'numeric';
+            input.dataset.key = part.key;
+            input.className = 'w-12 h-10 bg-slate-950 border-2 border-amber-400 text-amber-300 font-hud font-black text-center text-lg rounded-xl focus:outline-none focus:border-cyan-400';
+            container.appendChild(input);
+          }
+        });
+
+        const feedback = document.getElementById('exam-feedback');
+        feedback.className = 'hidden';
+        feedback.innerHTML = '';
+        document.getElementById('btn-submit-exam').classList.remove('hidden');
+        document.getElementById('btn-exam-continue').classList.add('hidden');
+
+        document.getElementById('modal-exam-question').classList.remove('hidden');
+        const firstInput = container.querySelector('input');
+        if (firstInput) setTimeout(() => firstInput.focus(), 100);
+      }
+
+      validateExamAnswer() {
+        const container = document.getElementById('exam-equation-container');
+        const inputs = container.querySelectorAll('input');
+        let allCorrect = true;
+
+        inputs.forEach(inp => {
+          const key = inp.dataset.key;
+          const target = this.currentExam.parts.find(p => p.key === key);
+          if (!target || inp.value.trim() !== target.answer) {
+            allCorrect = false;
+            inp.classList.remove('border-amber-400', 'border-emerald-500', 'bg-emerald-950/40');
+            inp.classList.add('border-rose-500', 'bg-rose-950/40');
+          } else {
+            inp.classList.remove('border-amber-400', 'border-rose-500', 'bg-rose-950/40');
+            inp.classList.add('border-emerald-500', 'bg-emerald-950/40');
+          }
+        });
+
+        const feedback = document.getElementById('exam-feedback');
+        feedback.classList.remove('hidden');
+
+        if (allCorrect) {
+          audio.playIgniteDetonation();
+          this.triggerShockwave();
+          this.score += 3000;
+          const marks = this.currentExam.marks || 2;
+
+          feedback.className = 'text-xs font-mono-code p-2.5 rounded-xl mb-4 border bg-emerald-950/90 border-emerald-500 text-emerald-200';
+          feedback.innerHTML = `<strong>FULL MARKS! [✓ ${marks}/${marks}]</strong> Balanced equation: <span class="text-amber-300 font-bold">${this.currentExam.solutionText}</span>`;
+
+          document.getElementById('btn-submit-exam').classList.add('hidden');
+          document.getElementById('btn-exam-continue').classList.remove('hidden');
+        } else {
+          audio.playTone(180, 'sawtooth', 0.2, 0.3);
+          audio.vibrate([60, 40, 60]);
+          feedback.className = 'text-xs font-mono-code p-2.5 rounded-xl mb-4 border bg-rose-950/90 border-rose-500 text-rose-200';
+          feedback.innerHTML = `<strong>INCORRECT.</strong> Check the atom counts on both sides and try again.`;
+        }
       }
 
       showToast(msg, type = 'cyan') {
