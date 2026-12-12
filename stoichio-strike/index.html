@@ -318,7 +318,7 @@
   </header>
 
   <!-- ================= MAIN REACTION CORE ================= -->
-  <main class="flex-1 overflow-y-auto px-3 sm:px-6 md:px-8 py-3.5 max-w-4xl mx-auto w-full flex flex-col gap-3.5 custom-scrollbar">
+  <main class="flex-1 overflow-y-auto px-3 sm:px-6 md:px-8 py-3 lg:py-3.5 max-w-7xl mx-auto w-full flex flex-col gap-3.5 custom-scrollbar">
 
     <!-- Active Chemical Equation Display Strip -->
     <section class="lab-glass shrink-0 rounded-2xl p-3 sm:p-4 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -333,49 +333,63 @@
       </div>
     </section>
 
-    <!-- REACTANTS CHAMBER -->
-    <section class="molecule-capsule chamber-reactants shrink-0 rounded-2xl p-3 sm:p-4">
-      <div class="flex items-center justify-between mb-2.5 gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-7 h-7 rounded-lg bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center shrink-0">
-            <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-cyan-300"></i>
+    <!-- RESPONSIVE CHAMBERS GRID (Stacked on Mobile/Tablet, Side-by-Side Reactor Console on Desktop) -->
+    <div class="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-stretch gap-3.5 lg:gap-4 shrink-0 lg:shrink lg:flex-1 lg:min-h-0">
+
+      <!-- REACTANTS CHAMBER -->
+      <section class="molecule-capsule chamber-reactants shrink-0 lg:shrink rounded-2xl p-3 sm:p-4 flex flex-col lg:min-h-0">
+        <div class="flex items-center justify-between mb-2.5 gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center shrink-0">
+              <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-cyan-300"></i>
+            </div>
+            <h2 class="font-hud font-bold text-xs sm:text-sm text-cyan-200 uppercase tracking-wider truncate">Reactants Chamber</h2>
           </div>
-          <h2 class="font-hud font-bold text-xs sm:text-sm text-cyan-200 uppercase tracking-wider truncate">Reactants Chamber</h2>
+          <span class="text-[10px] font-mono-code font-bold text-cyan-200/90 bg-cyan-950/50 px-2.5 py-0.5 rounded-full border border-cyan-500/30 shrink-0 whitespace-nowrap">
+            <span id="reactants-atom-count">0</span> Atoms
+          </span>
         </div>
-        <span class="text-[10px] font-mono-code font-bold text-cyan-200/90 bg-cyan-950/50 px-2.5 py-0.5 rounded-full border border-cyan-500/30 shrink-0 whitespace-nowrap">
-          <span id="reactants-atom-count">0</span> Atoms
-        </span>
+
+        <div id="reactants-list" class="space-y-2.5 lg:flex-1 lg:overflow-y-auto lg:pr-1 custom-scrollbar">
+          <!-- Reactant molecule rows populated dynamically -->
+        </div>
+      </section>
+
+      <!-- DESKTOP REACTION CONDUIT ARROW -->
+      <div class="hidden lg:flex flex-col items-center justify-center gap-2 px-0.5 select-none pointer-events-none" aria-hidden="true">
+        <div class="w-[2px] flex-1 bg-gradient-to-b from-transparent via-cyan-400/45 to-cyan-400/75 rounded-full"></div>
+        <div class="w-10 h-10 rounded-2xl bg-[#071122] border border-cyan-400/45 shadow-[0_0_20px_rgba(34,211,238,0.28)] flex items-center justify-center text-cyan-300">
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </div>
+        <div class="w-[2px] flex-1 bg-gradient-to-t from-transparent via-emerald-400/45 to-emerald-400/75 rounded-full"></div>
       </div>
 
-      <div id="reactants-list" class="space-y-2.5">
-        <!-- Reactant molecule rows populated dynamically -->
-      </div>
-    </section>
-
-    <!-- PRODUCTS CHAMBER -->
-    <section class="molecule-capsule chamber-products shrink-0 rounded-2xl p-3 sm:p-4">
-      <div class="flex items-center justify-between mb-2.5 gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center shrink-0">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i>
+      <!-- PRODUCTS CHAMBER -->
+      <section class="molecule-capsule chamber-products shrink-0 lg:shrink rounded-2xl p-3 sm:p-4 flex flex-col lg:min-h-0">
+        <div class="flex items-center justify-between mb-2.5 gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i>
+            </div>
+            <h2 class="font-hud font-bold text-xs sm:text-sm text-emerald-200 uppercase tracking-wider truncate">Products Chamber</h2>
           </div>
-          <h2 class="font-hud font-bold text-xs sm:text-sm text-emerald-200 uppercase tracking-wider truncate">Products Chamber</h2>
+          <span class="text-[10px] font-mono-code font-bold text-emerald-200/90 bg-emerald-950/50 px-2.5 py-0.5 rounded-full border border-emerald-500/30 shrink-0 whitespace-nowrap">
+            <span id="products-atom-count">0</span> Atoms
+          </span>
         </div>
-        <span class="text-[10px] font-mono-code font-bold text-emerald-200/90 bg-emerald-950/50 px-2.5 py-0.5 rounded-full border border-emerald-500/30 shrink-0 whitespace-nowrap">
-          <span id="products-atom-count">0</span> Atoms
-        </span>
-      </div>
 
-      <div id="products-list" class="space-y-2.5">
-        <!-- Product molecule rows populated dynamically -->
-      </div>
-    </section>
+        <div id="products-list" class="space-y-2.5 lg:flex-1 lg:overflow-y-auto lg:pr-1 custom-scrollbar">
+          <!-- Product molecule rows populated dynamically -->
+        </div>
+      </section>
+
+    </div>
 
   </main>
 
   <!-- ================= BOTTOM ACTION DOCK (Always Visible, Sticky Above Safari/Chrome Bars) ================= -->
   <footer class="safe-bottom-pad sticky bottom-0 z-30 lab-glass-bar border-t px-3 sm:px-6 md:px-8 pt-2.5">
-    <div class="max-w-4xl mx-auto flex items-center gap-2.5 md:gap-4">
+    <div class="max-w-7xl mx-auto flex items-center gap-2.5 md:gap-4">
       <button id="btn-reset" class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-500 text-slate-300 flex items-center justify-center transition tap-bounce shadow-lg shrink-0" title="Reset Coefficients (R)">
         <i data-lucide="rotate-ccw" class="w-4 h-4 md:w-5 md:h-5"></i>
       </button>
