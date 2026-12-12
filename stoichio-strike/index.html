@@ -18,21 +18,23 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.45) rgba(5, 10, 20, 0.65);
     }
     html {
-      background-color: #0b0f17 !important;
+      background-color: #050a14 !important;
       color-scheme: dark;
+      height: 100%;
     }
     body {
       font-family: 'Exo 2', sans-serif;
       user-select: none;
       -webkit-user-select: none;
-      background-color: #0b0f17 !important;
-      background: radial-gradient(circle at 50% 15%, #151e2e 0%, #0d131f 50%, #080b12 100%) !important;
+      background-color: #050a14 !important;
       color: #f1f5f9;
-      overflow-x: hidden;
+      overflow: hidden;
       touch-action: manipulation;
-      min-height: 100dvh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
     }
@@ -49,42 +51,211 @@
       font-family: 'Fira Code', monospace;
     }
     .crt-grid {
-      background-color: #0b0f17 !important;
-      background-image: linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-                        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px) !important;
-      background-size: 24px 24px !important;
+      background-color: #050a14;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -5%, rgba(6, 182, 212, 0.16), transparent 65%),
+        radial-gradient(ellipse 65% 45% at 92% 95%, rgba(16, 185, 129, 0.12), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 8% 85%, rgba(245, 158, 11, 0.07), transparent 55%),
+        linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      background-position: center top, right bottom, left bottom, 0 0, 0 0;
+    }
+    .lab-glass-bar {
+      background: linear-gradient(180deg, rgba(8, 14, 28, 0.92) 0%, rgba(5, 10, 20, 0.96) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-color: rgba(56, 189, 248, 0.18);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .lab-glass {
+      background: linear-gradient(160deg, rgba(14, 23, 42, 0.92) 0%, rgba(7, 12, 24, 0.96) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     }
     .molecule-capsule {
-      background: linear-gradient(155deg, rgba(17, 24, 39, 0.92) 0%, rgba(11, 15, 25, 0.98) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.85);
+      background: linear-gradient(160deg, rgba(13, 22, 40, 0.9) 0%, rgba(7, 12, 23, 0.96) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .chamber-reactants {
+      border-top: 2px solid rgba(34, 211, 238, 0.55);
+    }
+    .chamber-products {
+      border-top: 2px solid rgba(52, 211, 153, 0.55);
+    }
+    .molecule-row {
+      background: linear-gradient(165deg, rgba(15, 25, 45, 0.82) 0%, rgba(8, 13, 26, 0.94) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .molecule-row:hover {
+      border-color: rgba(56, 189, 248, 0.34);
+    }
+    .atom-bay {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.07) 0%, transparent 70%),
+        rgba(4, 8, 17, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.72);
+    }
+    .mol-tile {
+      background: linear-gradient(155deg, rgba(18, 30, 52, 0.78) 0%, rgba(9, 15, 29, 0.92) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      animation: molPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mol-tile svg {
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+    }
+    @keyframes molPop {
+      0% { opacity: 0; transform: scale(0.86); }
+      100% { opacity: 1; transform: scale(1); }
     }
     .glow-cyan {
-      box-shadow: 0 0 25px rgba(6, 182, 212, 0.35);
+      box-shadow: 0 0 28px rgba(6, 182, 212, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
     .glow-amber {
-      box-shadow: 0 0 25px rgba(245, 158, 11, 0.45);
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
     .glow-rose {
-      box-shadow: 0 0 25px rgba(244, 63, 94, 0.45);
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .tap-bounce:active {
       transform: scale(0.96);
     }
+    .parity-unbalanced {
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      background: rgba(76, 5, 25, 0.55);
+      color: #fda4af;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .parity-balanced {
+      border: 1px solid rgba(52, 211, 153, 0.72);
+      background: rgba(6, 78, 59, 0.68);
+      color: #6ee7b7;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .btn-ignite-standby {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(9, 14, 28, 0.98));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .btn-ignite-standby:hover {
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #fef3c7;
+    }
+    .btn-ignite-ready {
+      background: linear-gradient(90deg, #34d399 0%, #22d3ee 50%, #fbbf24 100%);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #020617;
+      box-shadow: 0 10px 28px -4px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-ignite-ready:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Custom Themed Scrollbars */
+    ::-webkit-scrollbar,
     .custom-scrollbar::-webkit-scrollbar {
-      display: none;
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track,
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(5, 10, 20, 0.65);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb,
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.65), rgba(16, 185, 129, 0.65));
+      border-radius: 999px;
+      border: 1px solid rgba(5, 10, 20, 0.45);
+    }
+    ::-webkit-scrollbar-thumb:horizontal,
+    .custom-scrollbar::-webkit-scrollbar-thumb:horizontal {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.65), rgba(16, 185, 129, 0.65));
+    }
+    ::-webkit-scrollbar-thumb:hover,
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #38bdf8, #34d399);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
     }
     .custom-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.5) rgba(5, 10, 20, 0.65);
     }
+
+    /* Reactor Range Sliders */
+    input[type="range"].reactor-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.35), rgba(16, 185, 129, 0.35));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      outline: none;
+    }
+    input[type="range"].reactor-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      border: 2px solid #050a14;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+      cursor: pointer;
+    }
+    input[type="range"].reactor-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      border: 2px solid #050a14;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+      cursor: pointer;
+    }
+
     @keyframes pulseGlow {
-      0%, 100% { opacity: 0.8; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.02); }
+      0%, 100% { opacity: 0.92; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.015); }
     }
     .pulse-ready {
-      animation: pulseGlow 2s ease-in-out infinite;
+      animation: pulseGlow 1.9s ease-in-out infinite;
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-18deg); }
+      60%, 100% { transform: translateX(240%) skewX(-18deg); }
+    }
+    .btn-hero-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-hero-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      transform: translateX(-140%) skewX(-18deg);
+      animation: shimmerSweep 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes emblemFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .emblem-float {
+      animation: emblemFloat 3.6s ease-in-out infinite;
     }
     @keyframes screenShake {
       0%, 100% { transform: translate(0, 0); }
@@ -98,7 +269,7 @@
     }
   </style>
 </head>
-<body class="crt-grid select-none relative bg-[#0b0f17]">
+<body class="crt-grid select-none relative">
 
   <!-- Particle Shockwave Canvas -->
   <canvas id="fx-canvas" class="fixed inset-0 z-30 pointer-events-none w-full h-full"></canvas>
@@ -107,60 +278,71 @@
   <div id="toast-container" class="fixed top-20 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ================= TOP REACTOR HUD (Responsive & Notch Protected) ================= -->
-  <header class="safe-top-pad bg-[#0b0f17]/95 border-b border-slate-800/80 px-3 sm:px-6 md:px-8 pb-2.5 flex items-center justify-between z-30 backdrop-blur-md shrink-0">
+  <header class="safe-top-pad lab-glass-bar border-b px-3 sm:px-6 md:px-8 pb-3 flex items-center justify-between gap-2 z-30 shrink-0 relative">
     <!-- Left Navigation & Chamber Info -->
-    <div class="flex items-center gap-2 sm:gap-3">
-      <div class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 id="stage-title" class="font-hud text-xs sm:text-sm md:text-base font-black text-white tracking-wide uppercase">Water Splitting</h1>
-        </div>
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+      <div class="relative flex items-center justify-center shrink-0">
+        <span class="w-3 h-3 rounded-full bg-cyan-400/35 animate-ping absolute"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.85)] relative"></span>
+      </div>
+      <div class="min-w-0">
+        <h1 id="stage-title" class="font-hud text-xs sm:text-sm md:text-base font-black text-white tracking-wide uppercase truncate">Water Splitting</h1>
         <div class="text-[10px] sm:text-xs font-mono-code font-bold text-slate-400 flex items-center gap-2">
-          <span>STG <span id="hud-stage-num" class="text-cyan-400">1</span>/20</span>
-          <span>•</span>
-          <span class="text-amber-400 flex items-center gap-0.5"><span id="hud-combo">0</span>x ⚡</span>
+          <span class="whitespace-nowrap">STG <span id="hud-stage-num" class="text-cyan-400">1</span>/20</span>
+          <span class="text-slate-600">•</span>
+          <span class="text-amber-400 flex items-center gap-0.5 whitespace-nowrap"><span id="hud-combo">0</span>x ⚡</span>
         </div>
       </div>
     </div>
 
     <!-- Center Reactor Parity Badge -->
-    <div id="parity-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-rose-500/50 bg-rose-950/40 text-rose-300 text-[10px] sm:text-xs font-hud font-bold tracking-wider uppercase transition-all duration-300">
-      <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-      <span id="parity-text">Mass Unbalanced</span>
+    <div id="parity-pill" class="parity-unbalanced shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[9.5px] sm:text-xs font-hud font-bold tracking-wider uppercase">
+      <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)]"></span>
+      <span id="parity-text">Unbalanced</span>
     </div>
 
     <!-- Right Controls (Leaderboard, Settings) -->
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <button id="btn-leaderboard" class="p-2 sm:p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-400 transition tap-bounce shadow-md" title="Ranks">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-leaderboard" class="p-2 sm:p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-amber-500/35 hover:border-amber-400/70 text-amber-400 transition tap-bounce shadow-md" title="Ranks">
         <i data-lucide="trophy" class="w-4 h-4"></i>
       </button>
-      <button id="btn-settings" class="p-2 sm:p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition tap-bounce shadow-md" title="Settings">
+      <button id="btn-settings" class="p-2 sm:p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-500/50 text-slate-300 hover:text-cyan-200 transition tap-bounce shadow-md" title="Settings">
         <i data-lucide="settings" class="w-4 h-4"></i>
       </button>
+    </div>
+
+    <!-- Stage Progress Track -->
+    <div class="absolute bottom-0 left-0 right-0 h-[2px] bg-slate-800/70">
+      <div id="hud-stage-progress" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 transition-all duration-500 shadow-[0_0_8px_rgba(34,211,238,0.65)]" style="width: 5%"></div>
     </div>
   </header>
 
   <!-- ================= MAIN REACTION CORE ================= -->
-  <main class="flex-1 overflow-y-auto px-3 sm:px-6 md:px-8 py-3 max-w-4xl mx-auto w-full flex flex-col gap-3 custom-scrollbar">
+  <main class="flex-1 overflow-y-auto px-3 sm:px-6 md:px-8 py-3.5 max-w-4xl mx-auto w-full flex flex-col gap-3.5 custom-scrollbar">
 
     <!-- Active Chemical Equation Display Strip -->
-    <section class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-2.5 sm:p-3 shadow-xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div id="equation-display" class="font-hud font-extrabold text-sm sm:text-base md:text-lg text-white tracking-wide text-center sm:text-left flex-1 flex flex-wrap items-center justify-center sm:justify-start gap-1">
-        <!-- Injected via JavaScript -->
+    <section class="lab-glass shrink-0 rounded-2xl p-3 sm:p-4 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="min-w-0 flex-1 flex flex-col items-center sm:items-start gap-1">
+        <span class="text-[9px] font-mono-code font-bold uppercase tracking-[0.2em] text-cyan-400/80">Live Stoichiometry Equation</span>
+        <div id="equation-display" class="font-hud font-extrabold text-sm sm:text-base md:text-lg text-white tracking-wide text-center sm:text-left flex flex-wrap items-center justify-center sm:justify-start gap-1.5 break-words max-w-full">
+          <!-- Injected via JavaScript -->
+        </div>
       </div>
-      <div id="element-tallies" class="flex flex-wrap items-center justify-center gap-1.5 shrink-0">
+      <div id="element-tallies" class="flex flex-wrap items-center justify-center sm:justify-end gap-1.5 shrink-0">
         <!-- Element balance badges (e.g. H: 4 = 4 ✓) -->
       </div>
     </section>
 
-    <!-- REACTANTS CHAMBER (Slimmed Bays) -->
-    <section class="molecule-capsule rounded-2xl p-3 sm:p-4 relative">
-      <div class="flex items-center justify-between mb-2">
-        <div class="flex items-center gap-2">
-          <i data-lucide="flask-conical" class="w-4 h-4 text-cyan-400"></i>
-          <h2 class="font-hud font-bold text-xs sm:text-sm text-cyan-300 uppercase tracking-wider">Reactants Chamber</h2>
+    <!-- REACTANTS CHAMBER -->
+    <section class="molecule-capsule chamber-reactants shrink-0 rounded-2xl p-3 sm:p-4">
+      <div class="flex items-center justify-between mb-2.5 gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center shrink-0">
+            <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-cyan-300"></i>
+          </div>
+          <h2 class="font-hud font-bold text-xs sm:text-sm text-cyan-200 uppercase tracking-wider truncate">Reactants Chamber</h2>
         </div>
-        <span class="text-[10px] font-mono-code font-bold text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded-full border border-slate-800">
+        <span class="text-[10px] font-mono-code font-bold text-cyan-200/90 bg-cyan-950/50 px-2.5 py-0.5 rounded-full border border-cyan-500/30 shrink-0 whitespace-nowrap">
           <span id="reactants-atom-count">0</span> Atoms
         </span>
       </div>
@@ -170,14 +352,16 @@
       </div>
     </section>
 
-    <!-- PRODUCTS CHAMBER (Slimmed Bays) -->
-    <section class="molecule-capsule rounded-2xl p-3 sm:p-4 relative">
-      <div class="flex items-center justify-between mb-2">
-        <div class="flex items-center gap-2">
-          <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
-          <h2 class="font-hud font-bold text-xs sm:text-sm text-emerald-300 uppercase tracking-wider">Products Chamber</h2>
+    <!-- PRODUCTS CHAMBER -->
+    <section class="molecule-capsule chamber-products shrink-0 rounded-2xl p-3 sm:p-4">
+      <div class="flex items-center justify-between mb-2.5 gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i>
+          </div>
+          <h2 class="font-hud font-bold text-xs sm:text-sm text-emerald-200 uppercase tracking-wider truncate">Products Chamber</h2>
         </div>
-        <span class="text-[10px] font-mono-code font-bold text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded-full border border-slate-800">
+        <span class="text-[10px] font-mono-code font-bold text-emerald-200/90 bg-emerald-950/50 px-2.5 py-0.5 rounded-full border border-emerald-500/30 shrink-0 whitespace-nowrap">
           <span id="products-atom-count">0</span> Atoms
         </span>
       </div>
@@ -190,185 +374,272 @@
   </main>
 
   <!-- ================= BOTTOM ACTION DOCK (Always Visible, Sticky Above Safari/Chrome Bars) ================= -->
-  <footer class="safe-bottom-pad sticky bottom-0 z-30 bg-[#0b0f17]/95 border-t border-slate-800/80 backdrop-blur-lg px-3 sm:px-6 md:px-8 pt-2">
+  <footer class="safe-bottom-pad sticky bottom-0 z-30 lab-glass-bar border-t px-3 sm:px-6 md:px-8 pt-2.5">
     <div class="max-w-4xl mx-auto flex items-center gap-2.5 md:gap-4">
-      <button id="btn-reset" class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center transition tap-bounce shadow-lg shrink-0" title="Reset Coefficients (R)">
+      <button id="btn-reset" class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-500 text-slate-300 flex items-center justify-center transition tap-bounce shadow-lg shrink-0" title="Reset Coefficients (R)">
         <i data-lucide="rotate-ccw" class="w-4 h-4 md:w-5 md:h-5"></i>
       </button>
 
-      <button id="btn-ignite" class="flex-1 h-11 sm:h-12 md:h-14 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-cyan-500 hover:from-amber-400 hover:to-cyan-400 text-slate-950 font-hud font-black text-xs sm:text-sm md:text-base tracking-wider uppercase transition tap-bounce shadow-2xl flex items-center justify-center gap-2 cursor-pointer border border-amber-400">
-        <i data-lucide="zap" class="w-4 h-4 md:w-5 md:h-5"></i>
-        <span id="btn-ignite-text">IGNITE REACTION ⚡</span>
+      <button id="btn-ignite" class="btn-ignite-standby flex-1 h-11 sm:h-12 md:h-14 rounded-2xl font-hud font-black text-xs sm:text-sm md:text-base tracking-wider uppercase transition-transform duration-150 tap-bounce flex items-center justify-center gap-2 cursor-pointer">
+        <i data-lucide="zap" class="w-4 h-4 md:w-5 md:h-5 shrink-0"></i>
+        <span id="btn-ignite-text" class="truncate">IGNITE REACTION ⚡</span>
       </button>
 
-      <button id="btn-hint" class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-800 text-cyan-300 flex items-center justify-center transition tap-bounce shadow-lg shrink-0" title="Get Chemical Hint (H)">
+      <button id="btn-hint" class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 flex items-center justify-center transition tap-bounce shadow-lg shrink-0" title="Get Chemical Hint (H)">
         <i data-lucide="help-circle" class="w-4 h-4 md:w-5 md:h-5"></i>
       </button>
     </div>
   </footer>
 
   <!-- ================= SPLASH SCREEN MODAL ================= -->
-  <div id="modal-splash" class="fixed inset-0 z-50 bg-[#080b12]/98 flex items-center justify-center p-4 backdrop-blur-xl">
-    <div class="max-w-md w-full bg-slate-950/95 border-2 border-cyan-500/80 rounded-3xl p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden">
-      
-      <div class="inline-flex p-4 rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-700 text-white mb-3 shadow-xl text-3xl">
-        ⚡🔬
+  <div id="modal-splash" class="fixed inset-0 z-50 bg-[#040812]/95 flex items-center justify-center p-4 backdrop-blur-xl overflow-hidden">
+    <!-- Subtle Atmospheric Molecular Backdrop -->
+    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="splash-halo" cx="50%" cy="45%" r="45%">
+          <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.35" />
+          <stop offset="55%" stop-color="#10b981" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#050a14" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="400" cy="270" r="240" fill="url(#splash-halo)" />
+      <circle cx="400" cy="270" r="195" fill="none" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="6 8" />
+      <circle cx="400" cy="270" r="265" fill="none" stroke="#10b981" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 10" />
+      <polygon points="120,110 155,130 155,170 120,190 85,170 85,130" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" />
+      <polygon points="680,410 715,430 715,470 680,490 645,470 645,430" fill="none" stroke="#f59e0b" stroke-opacity="0.22" stroke-width="1.2" />
+    </svg>
+
+    <div class="max-w-md w-full lab-glass rounded-3xl p-6 sm:p-8 text-center relative overflow-y-auto max-h-[92dvh] custom-scrollbar border-t-2 border-t-cyan-400/70">
+      <!-- Top Specular Glow -->
+      <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-40 rounded-full bg-cyan-500/20 blur-3xl"></div>
+
+      <!-- Custom Ignition Reactor SVG Emblem -->
+      <div class="flex justify-center mb-4">
+        <div class="relative inline-flex items-center justify-center emblem-float">
+          <div class="w-24 h-24 rounded-3xl bg-[#040914] border border-cyan-500/35 shadow-[0_0_32px_rgba(6,182,212,0.28),inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center p-2">
+            <svg viewBox="0 0 96 96" class="w-full h-full overflow-visible" aria-hidden="true">
+              <defs>
+                <radialGradient id="ss-emblem-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.45" />
+                  <stop offset="55%" stop-color="#06b6d4" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#040914" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="48" cy="48" r="38" fill="url(#ss-emblem-glow)" />
+              <circle cx="48" cy="48" r="32" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="6 4" />
+              <circle cx="48" cy="48" r="24" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1" />
+              <!-- Left H2 Diatomic -->
+              <line x1="14" y1="48" x2="25" y2="48" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx="12" cy="48" r="5.5" fill="#082f49" stroke="#38bdf8" stroke-width="1.8" />
+              <circle cx="26" cy="48" r="5.5" fill="#082f49" stroke="#38bdf8" stroke-width="1.8" />
+              <!-- Center Ignition Bolt -->
+              <polygon points="52,25 39,49 47,49 44,71 58,45 49,45" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2" stroke-linejoin="round" />
+              <!-- Right H2O Molecule -->
+              <line x1="76" y1="42" x2="67" y2="53" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="76" y1="42" x2="85" y2="53" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="76" cy="41" r="6" fill="#450a0a" stroke="#f43f5e" stroke-width="1.8" />
+              <circle cx="67" cy="54" r="4.2" fill="#082f49" stroke="#38bdf8" stroke-width="1.6" />
+              <circle cx="85" cy="54" r="4.2" fill="#082f49" stroke="#38bdf8" stroke-width="1.6" />
+            </svg>
+          </div>
+        </div>
       </div>
 
-      <h1 class="text-xl sm:text-2xl font-black font-hud text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-300 to-rose-400 tracking-wider mb-2">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/35 text-[10px] font-mono-code font-bold text-cyan-300 tracking-[0.18em] uppercase mb-2.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span>ALX-16 • Ignition Reactor</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-black font-hud text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-200 to-emerald-300 tracking-wider mb-2 drop-shadow-sm">
         STOICHIO-STRIKE
       </h1>
-      <p class="text-[11px] font-mono-code font-bold text-cyan-400 mb-3 tracking-widest uppercase">Ignition Reactor // GCSE Chemistry</p>
+      <p class="text-[11px] font-mono-code font-semibold text-slate-400 mb-4 tracking-wider uppercase">GCSE Chemistry // Conservation of Mass</p>
 
-      <p class="text-xs text-slate-300 leading-relaxed mb-5">
-        Master the Law of Conservation of Mass! Adjust reactant and product stoichiometry coefficients to achieve parity, then ignite the reactor core through 20 challenging chemical stages!
+      <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mb-4">
+        Balance reactant and product stoichiometry coefficients to achieve exact atomic parity, then ignite the reactor core across 20 chemical stages.
       </p>
 
-      <div class="space-y-3">
-        <button id="btn-start-game" class="w-full py-3.5 bg-gradient-to-r from-amber-400 via-cyan-400 to-rose-400 hover:from-amber-300 hover:to-cyan-300 text-slate-950 font-hud font-black rounded-2xl text-sm uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
-          <span>🚀 Initialize Reactor</span>
+      <!-- Quick Telemetry Feature Chips -->
+      <div class="grid grid-cols-3 gap-2 mb-5 text-[10px] font-mono-code font-bold">
+        <div class="rounded-xl bg-slate-900/80 border border-cyan-500/25 py-2 px-1.5 text-cyan-300">
+          <div class="text-xs font-hud font-black text-white">20</div>
+          <div class="text-[9px] text-slate-400 uppercase tracking-wider">Reactions</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-amber-500/25 py-2 px-1.5 text-amber-300">
+          <div class="text-xs font-hud font-black text-white">4</div>
+          <div class="text-[9px] text-slate-400 uppercase tracking-wider">WJEC Exams</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-emerald-500/25 py-2 px-1.5 text-emerald-300">
+          <div class="text-xs font-hud font-black text-white">LIVE</div>
+          <div class="text-[9px] text-slate-400 uppercase tracking-wider">Mass Parity</div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btn-start-game" class="btn-hero-shimmer w-full py-3.5 bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400 hover:from-emerald-300 hover:to-amber-300 text-slate-950 font-hud font-black rounded-2xl text-sm uppercase tracking-wider shadow-[0_10px_28px_-6px_rgba(6,182,212,0.55)] tap-bounce transition flex items-center justify-center gap-2 border border-white/25 cursor-pointer">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span>Initialize Reactor</span>
         </button>
-        <button id="btn-how-to-play" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 rounded-2xl text-xs font-bold transition">
-          📖 Reactor Handbook & Rules
+        <button id="btn-how-to-play" class="w-full py-2.5 bg-slate-900/85 hover:bg-slate-800 text-cyan-200 border border-slate-700/80 hover:border-cyan-500/50 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="book-open" class="w-4 h-4 text-cyan-400"></i>
+          <span>Reactor Handbook &amp; Rules</span>
         </button>
       </div>
 
-      <div class="mt-5 pt-3 border-t border-slate-800 text-[10px] text-slate-500 font-mono-code flex justify-between items-center">
-        <span>The Alchemix Arcade Hub</span>
-        <span>Ages 11-16 Chemistry</span>
+      <div class="mt-5 pt-3 border-t border-slate-800/80 text-[10px] text-slate-500 font-mono-code flex justify-between items-center gap-2">
+        <span class="truncate">The Alchemix Arcade Hub</span>
+        <span class="shrink-0">Ages 11–16 Chemistry</span>
       </div>
     </div>
   </div>
 
   <!-- ================= HOW TO PLAY MODAL ================= -->
   <div id="modal-guide" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
-    <div class="max-w-md w-full bg-slate-950 border-2 border-cyan-500 rounded-3xl p-6 text-slate-200 shadow-2xl overflow-y-auto max-h-[85vh] custom-scrollbar">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">⚖️</span>
-          <h2 class="font-hud font-extrabold text-white text-sm uppercase">Stoichiometry Rules</h2>
+    <div class="max-w-md w-full lab-glass border-t-2 border-t-cyan-400/80 rounded-3xl p-5 sm:p-6 text-slate-200 overflow-y-auto max-h-[88dvh] custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center shrink-0">
+            <i data-lucide="scale" class="w-4 h-4 text-cyan-300"></i>
+          </div>
+          <h2 class="font-hud font-extrabold text-white text-sm uppercase truncate">Stoichiometry Rules</h2>
         </div>
-        <button id="btn-close-guide" class="text-slate-400 hover:text-white p-1 rounded-lg">
+        <button id="btn-close-guide" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800/70 transition shrink-0">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="space-y-3 text-xs leading-relaxed">
-        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
-          <h3 class="font-hud font-black text-amber-300 text-xs mb-1">1. Conservation of Mass ⚛️</h3>
-          <p class="text-slate-300">Atoms cannot be created or destroyed. The number of atoms of each element on the Reactants side <strong>MUST equal</strong> the Products side!</p>
+        <div class="molecule-row p-3.5 rounded-2xl">
+          <h3 class="font-hud font-black text-amber-300 text-xs mb-1 flex items-center gap-1.5">
+            <i data-lucide="atom" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>1. Conservation of Mass</span>
+          </h3>
+          <p class="text-slate-300">Atoms cannot be created or destroyed. The number of atoms of each element on the Reactants side <strong class="text-white">MUST equal</strong> the Products side.</p>
         </div>
 
-        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
-          <h3 class="font-hud font-black text-cyan-300 text-xs mb-1">2. Only Change Coefficients 🔢</h3>
-          <p class="text-slate-300">Use the <strong>+</strong> and <strong>-</strong> buttons to alter mole ratios. You cannot change subscripts (e.g. H₂O stays H₂O)!</p>
+        <div class="molecule-row p-3.5 rounded-2xl">
+          <h3 class="font-hud font-black text-cyan-300 text-xs mb-1 flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>2. Only Change Coefficients</span>
+          </h3>
+          <p class="text-slate-300">Use the <strong class="text-white">+</strong> and <strong class="text-white">−</strong> buttons to alter mole ratios. Subscripts inside formulas (like H₂O) never change.</p>
         </div>
 
-        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
-          <h3 class="font-hud font-black text-emerald-300 text-xs mb-1">3. Ignite to Progress ⚡</h3>
-          <p class="text-slate-300">Once all elements show green checkmarks (<span class="text-emerald-400">✓</span>), hit <strong>IGNITE REACTION</strong> to fire the reactor and advance!</p>
+        <div class="molecule-row p-3.5 rounded-2xl">
+          <h3 class="font-hud font-black text-emerald-300 text-xs mb-1 flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>3. Ignite to Progress</span>
+          </h3>
+          <p class="text-slate-300">Once every element badge turns green (<span class="text-emerald-400 font-bold">✓</span>), hit <strong class="text-white">IGNITE REACTION</strong> to fire the reactor and advance.</p>
         </div>
 
-        <div class="bg-slate-900/60 p-3 rounded-2xl border border-amber-500/40">
-          <h3 class="font-hud font-black text-amber-300 text-xs mb-1">4. WJEC Exam Checkpoints 📝</h3>
-          <p class="text-slate-300">Every <strong>5 stages</strong>, unlock a progressive WJEC-style exam question! Type the missing coefficients into the blank boxes for bonus points.</p>
+        <div class="molecule-row p-3.5 rounded-2xl border-amber-500/35">
+          <h3 class="font-hud font-black text-amber-300 text-xs mb-1 flex items-center gap-1.5">
+            <i data-lucide="clipboard-check" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>4. WJEC Exam Checkpoints</span>
+          </h3>
+          <p class="text-slate-300">Every <strong class="text-white">5 stages</strong>, unlock a progressive WJEC-style exam question! Enter the missing coefficients for bonus points.</p>
         </div>
       </div>
 
-      <button id="btn-guide-back" class="mt-4 w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce">
+      <button id="btn-guide-back" class="mt-4 w-full py-3 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce shadow-lg cursor-pointer">
         Understood, Let's Balance!
       </button>
     </div>
   </div>
 
   <!-- ================= SETTINGS MODAL ================= -->
-  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-md">
-    <div class="max-w-sm w-full bg-slate-950 border border-slate-700 rounded-2xl p-6 text-slate-200 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-        <div class="flex items-center gap-2">
-          <i data-lucide="sliders" class="w-5 h-5 text-cyan-400"></i>
-          <h2 class="font-hud font-bold text-white text-sm uppercase">Reactor Settings</h2>
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
+    <div class="max-w-sm w-full lab-glass border-t-2 border-t-cyan-400/70 rounded-3xl p-5 sm:p-6 text-slate-200 max-h-[88dvh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center shrink-0">
+            <i data-lucide="sliders" class="w-4 h-4 text-cyan-300"></i>
+          </div>
+          <h2 class="font-hud font-bold text-white text-sm uppercase truncate">Reactor Settings</h2>
         </div>
-        <button id="btn-close-settings" class="text-slate-400 hover:text-white p-1 rounded-lg">
+        <button id="btn-close-settings" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800/70 transition shrink-0">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="space-y-4 text-xs">
-        <div>
-          <div class="flex justify-between font-semibold mb-1">
+        <div class="molecule-row rounded-2xl p-3">
+          <div class="flex justify-between font-semibold mb-2">
             <span>Synthesizer Music (BGM)</span>
             <span id="label-bgm-vol" class="font-mono-code text-cyan-400">70%</span>
           </div>
-          <input id="slider-bgm" type="range" min="0" max="100" value="70" class="w-full accent-cyan-500 cursor-pointer">
+          <input id="slider-bgm" type="range" min="0" max="100" value="70" class="w-full reactor-slider cursor-pointer">
         </div>
 
-        <div>
-          <div class="flex justify-between font-semibold mb-1">
+        <div class="molecule-row rounded-2xl p-3">
+          <div class="flex justify-between font-semibold mb-2">
             <span>Sound Effects (SFX)</span>
             <span id="label-sfx-vol" class="font-mono-code text-cyan-400">80%</span>
           </div>
-          <input id="slider-sfx" type="range" min="0" max="100" value="80" class="w-full accent-cyan-500 cursor-pointer">
+          <input id="slider-sfx" type="range" min="0" max="100" value="80" class="w-full reactor-slider cursor-pointer">
         </div>
 
         <!-- Haptics Toggle -->
-        <div class="flex items-center justify-between pt-1">
-          <div>
+        <div class="flex items-center justify-between pt-1 gap-3">
+          <div class="min-w-0">
             <div class="font-bold text-slate-200">Haptic Feedback</div>
-            <div class="text-[10px] text-slate-400">Tactile buzz on tap & balance</div>
+            <div class="text-[10px] text-slate-400">Tactile buzz on tap &amp; balance</div>
           </div>
-          <button id="btn-toggle-haptics" class="w-12 h-6 bg-cyan-600 rounded-full p-0.5 transition-colors duration-200 flex items-center">
+          <button id="btn-toggle-haptics" class="w-12 h-6 bg-cyan-600 rounded-full p-0.5 transition-colors duration-200 flex items-center shrink-0">
             <div id="haptics-thumb" class="w-5 h-5 bg-white rounded-full transition-transform duration-200 transform translate-x-6"></div>
           </button>
         </div>
 
         <!-- Fullscreen Toggle -->
-        <div id="row-fullscreen" class="flex items-center justify-between pt-1">
-          <div>
+        <div id="row-fullscreen" class="flex items-center justify-between pt-1 gap-3">
+          <div class="min-w-0">
             <div class="font-bold text-slate-200">Fullscreen Mode</div>
             <div class="text-[10px] text-slate-400">Expand reactor to fill screen</div>
           </div>
-          <button id="btn-toggle-fullscreen" type="button" aria-pressed="false" class="w-12 h-6 bg-slate-800 rounded-full p-0.5 transition-colors duration-200 flex items-center">
+          <button id="btn-toggle-fullscreen" type="button" aria-pressed="false" class="w-12 h-6 bg-slate-800 rounded-full p-0.5 transition-colors duration-200 flex items-center shrink-0">
             <div id="fullscreen-thumb" class="w-5 h-5 bg-slate-400 rounded-full transition-transform duration-200 transform translate-x-0"></div>
           </button>
         </div>
 
         <!-- Exit to Hub link -->
-        <div class="pt-3 border-t border-slate-800">
-          <button id="btn-exit-hub" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-900/50 rounded-xl text-xs font-hud font-bold uppercase transition flex items-center justify-center gap-1.5">
+        <div class="pt-3 border-t border-slate-800/80">
+          <button id="btn-exit-hub" class="w-full py-2.5 bg-slate-900/90 hover:bg-slate-800 text-rose-300 border border-rose-500/35 hover:border-rose-400/60 rounded-xl text-xs font-hud font-bold uppercase transition flex items-center justify-center gap-1.5 cursor-pointer">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
             <span>Exit to Alchemix Hub</span>
           </button>
         </div>
       </div>
 
-      <button id="btn-save-settings" class="mt-5 w-full py-2.5 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-hud font-black rounded-xl text-xs uppercase tracking-wider transition">
-        Save & Return
+      <button id="btn-save-settings" class="mt-4 w-full py-3 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-hud font-black rounded-xl text-xs uppercase tracking-wider transition tap-bounce cursor-pointer">
+        Save &amp; Return
       </button>
     </div>
   </div>
 
   <!-- ================= LEADERBOARD MODAL ================= -->
   <div id="modal-leaderboard" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
-    <div class="max-w-md w-full bg-slate-950 border-2 border-amber-500 rounded-3xl p-6 text-slate-200 shadow-2xl max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 shrink-0">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🏆</span>
-          <h2 class="font-hud font-extrabold text-amber-300 text-sm uppercase">Ignition Leaderboard</h2>
+    <div class="max-w-md w-full lab-glass border-t-2 border-t-amber-400/80 rounded-3xl p-5 sm:p-6 text-slate-200 max-h-[85dvh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-3 shrink-0 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center shrink-0">
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-300"></i>
+          </div>
+          <h2 class="font-hud font-extrabold text-amber-300 text-sm uppercase truncate">Ignition Leaderboard</h2>
         </div>
-        <button id="btn-close-leaderboard" class="text-slate-400 hover:text-white p-1 rounded-lg">
+        <button id="btn-close-leaderboard" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800/70 transition shrink-0">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="flex-1 overflow-y-auto custom-scrollbar pr-1">
         <table class="w-full text-left font-mono-code text-xs">
-          <thead class="text-amber-400 border-b border-slate-800">
+          <thead class="text-amber-300/90 border-b border-slate-800/80 text-[10px] uppercase tracking-wider">
             <tr>
-              <th class="py-1 px-1">#</th>
-              <th class="py-1 px-2">Chemist</th>
-              <th class="py-1 px-2">Stage</th>
-              <th class="py-1 px-2 text-right">Score</th>
+              <th class="py-2 px-1.5">#</th>
+              <th class="py-2 px-2">Chemist</th>
+              <th class="py-2 px-2">Stage</th>
+              <th class="py-2 px-2 text-right">Score</th>
             </tr>
           </thead>
           <tbody id="leaderboard-body" class="divide-y divide-slate-800/60"></tbody>
@@ -379,12 +650,14 @@
 
   <!-- ================= STAGE CLEARED MODAL ================= -->
   <div id="modal-cleared" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
-    <div class="max-w-sm w-full bg-slate-950 border-2 border-cyan-400 rounded-3xl p-6 text-center text-slate-100 shadow-2xl relative glow-cyan">
-      <div class="text-4xl mb-2">⚡💥</div>
+    <div class="max-w-sm w-full lab-glass border-t-2 border-t-emerald-400 rounded-3xl p-6 text-center text-slate-100 relative glow-cyan max-h-[88dvh] overflow-y-auto custom-scrollbar">
+      <div class="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-400/50 items-center justify-center mb-3 shadow-lg">
+        <i data-lucide="zap" class="w-7 h-7 text-amber-300"></i>
+      </div>
       <h2 class="font-hud font-black text-base text-cyan-300 uppercase tracking-wider mb-1">REACTION IGNITED!</h2>
       <p id="cleared-subtitle" class="text-xs text-slate-300 mb-4">Mass perfectly conserved.</p>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 mb-4 font-mono-code text-xs space-y-1 text-left">
+      <div class="atom-bay rounded-2xl p-3.5 mb-4 font-mono-code text-xs space-y-1.5 text-left">
         <div class="flex justify-between">
           <span class="text-slate-400">Stage Bonus:</span>
           <span class="text-cyan-400 font-bold">+1,000</span>
@@ -393,13 +666,13 @@
           <span class="text-slate-400">Parity Precision:</span>
           <span id="cleared-precision" class="text-emerald-400 font-bold">+500</span>
         </div>
-        <div class="border-t border-slate-800 pt-1 flex justify-between font-bold text-sm">
-          <span class="text-amber-400">TOTAL SCORE:</span>
-          <span id="cleared-total" class="text-amber-400">1,500</span>
+        <div class="border-t border-slate-800/80 pt-1.5 flex justify-between font-bold text-sm">
+          <span class="text-amber-300">TOTAL SCORE:</span>
+          <span id="cleared-total" class="text-amber-300">1,500</span>
         </div>
       </div>
 
-      <button id="btn-next-stage" class="w-full py-3 bg-gradient-to-r from-cyan-400 to-amber-400 hover:from-cyan-300 hover:to-amber-300 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce">
+      <button id="btn-next-stage" class="btn-hero-shimmer w-full py-3.5 bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400 hover:from-emerald-300 hover:to-amber-300 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider transition tap-bounce shadow-lg cursor-pointer">
         Next Reaction ➔
       </button>
     </div>
@@ -407,38 +680,40 @@
 
   <!-- ================= WJEC EXAM CHECKPOINT MODAL ================= -->
   <div id="modal-exam-question" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-xl">
-    <div class="max-w-lg w-full bg-slate-950 border-2 border-amber-500/80 rounded-3xl p-5 sm:p-6 text-slate-100 shadow-2xl relative">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 gap-2">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl">📝</span>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-hud font-black text-xs sm:text-sm text-amber-300 uppercase tracking-wider">WJEC Exam Checkpoint</h2>
-              <span id="exam-checkpoint-num" class="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">1/4</span>
+    <div class="max-w-lg w-full lab-glass border-t-2 border-t-amber-400 rounded-3xl p-5 sm:p-6 text-slate-100 relative max-h-[88dvh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-3 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
+            <i data-lucide="clipboard-check" class="w-4 h-4 text-amber-300"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-hud font-black text-xs sm:text-sm text-amber-300 uppercase tracking-wider truncate">WJEC Exam Checkpoint</h2>
+              <span id="exam-checkpoint-num" class="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0">1/4</span>
             </div>
-            <div id="exam-board-badge" class="text-[10px] text-slate-400 font-mono-code mt-0.5">WJEC GCSE Chemistry [2 Marks]</div>
+            <div id="exam-board-badge" class="text-[10px] text-slate-400 font-mono-code mt-0.5 leading-snug break-words">WJEC GCSE Chemistry [2 Marks]</div>
           </div>
         </div>
-        <span class="text-[10px] sm:text-xs font-mono-code font-bold bg-amber-500/20 text-amber-300 border border-amber-500/50 px-2 py-0.5 rounded-full shrink-0">
+        <span class="text-[10px] sm:text-xs font-mono-code font-bold bg-amber-500/20 text-amber-300 border border-amber-500/50 px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap">
           +3,000 PTS
         </span>
       </div>
 
-      <p id="exam-prompt" class="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
+      <p id="exam-prompt" class="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed break-words">
         Complete the balanced chemical equation by entering the missing coefficient(s).
       </p>
 
-      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 mb-4 font-mono-code text-sm sm:text-base flex items-center justify-center gap-1.5 flex-wrap text-white">
-        <div id="exam-equation-container" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+      <div class="atom-bay rounded-2xl p-4 mb-4 font-mono-code text-sm sm:text-base flex items-center justify-center gap-1.5 flex-wrap text-white">
+        <div id="exam-equation-container" class="flex items-center gap-1.5 flex-wrap justify-center max-w-full break-words"></div>
       </div>
 
       <div id="exam-feedback" class="hidden text-xs font-mono-code p-2.5 rounded-xl mb-4 border"></div>
 
       <div class="flex gap-3">
-        <button id="btn-submit-exam" class="flex-1 py-3 bg-gradient-to-r from-amber-400 to-emerald-400 hover:from-amber-300 hover:to-emerald-300 text-slate-950 font-hud font-black rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition tap-bounce">
+        <button id="btn-submit-exam" class="flex-1 py-3 bg-gradient-to-r from-amber-400 to-emerald-400 hover:from-amber-300 hover:to-emerald-300 text-slate-950 font-hud font-black rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition tap-bounce cursor-pointer">
           Submit Answer
         </button>
-        <button id="btn-exam-continue" class="hidden flex-1 py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-hud font-black rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition tap-bounce">
+        <button id="btn-exam-continue" class="hidden flex-1 py-3 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-hud font-black rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition tap-bounce cursor-pointer">
           Continue ➔
         </button>
       </div>
@@ -1088,6 +1363,10 @@
 
         document.getElementById('stage-title').innerText = this.currentReaction.title;
         document.getElementById('hud-stage-num').innerText = this.currentReaction.id;
+        const progressEl = document.getElementById('hud-stage-progress');
+        if (progressEl) {
+          progressEl.style.width = `${((this.stageIdx + 1) / REACTIONS.length) * 100}%`;
+        }
 
         this.renderChambers();
         this.updateParity();
@@ -1128,45 +1407,55 @@
 
       createMoleculeRow(mol, coeff, onChange) {
         const div = document.createElement('div');
-        div.className = 'bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-2';
+        div.className = 'molecule-row rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2';
 
         const topRow = document.createElement('div');
-        topRow.className = 'flex items-center justify-between';
+        topRow.className = 'flex items-center justify-between gap-2';
 
         const nameTag = document.createElement('div');
-        nameTag.className = 'flex items-center gap-2';
+        nameTag.className = 'flex items-baseline gap-2 min-w-0';
         nameTag.innerHTML = `
-          <span class="font-hud font-black text-sm text-cyan-300">${mol.formula}</span>
-          <span class="text-[10px] text-slate-400 font-mono-code">${mol.name}</span>
+          <span class="font-hud font-black text-sm sm:text-base text-cyan-300 shrink-0">${mol.formula}</span>
+          <span class="text-[11px] text-slate-400 font-mono-code truncate">${mol.name}</span>
         `;
 
         const stepper = document.createElement('div');
-        stepper.className = 'flex items-center gap-2 bg-slate-950 px-2 py-1 rounded-xl border border-slate-800';
+        stepper.className = 'flex items-center gap-1.5 bg-[#050a14]/90 px-1.5 py-1 rounded-xl border border-slate-700/70 shadow-inner shrink-0';
 
         const btnMinus = document.createElement('button');
-        btnMinus.className = 'w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold flex items-center justify-center tap-bounce text-sm';
+        btnMinus.className = 'w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-200 border border-slate-700/70 text-slate-200 font-bold flex items-center justify-center tap-bounce text-sm transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed';
         btnMinus.innerText = '−';
+
+        const coeffVal = document.createElement('span');
+        coeffVal.className = 'font-hud font-black text-amber-300 w-6 text-center text-sm';
+        coeffVal.innerText = coeff;
+
+        const btnPlus = document.createElement('button');
+        btnPlus.className = 'w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-cyan-500/20 hover:text-cyan-200 border border-slate-700/70 text-slate-200 font-bold flex items-center justify-center tap-bounce text-sm transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed';
+        btnPlus.innerText = '+';
+
+        const syncStepperState = (val) => {
+          btnMinus.disabled = val <= 1;
+          btnPlus.disabled = val >= 10;
+        };
+        syncStepperState(coeff);
+
         btnMinus.addEventListener('click', () => {
           if (coeff > 1) {
             coeff--;
             coeffVal.innerText = coeff;
+            syncStepperState(coeff);
             audio.playDecrement();
             onChange(coeff);
             this.updateAtomBay(atomBay, mol, coeff);
           }
         });
 
-        const coeffVal = document.createElement('span');
-        coeffVal.className = 'font-hud font-black text-amber-300 w-5 text-center text-sm';
-        coeffVal.innerText = coeff;
-
-        const btnPlus = document.createElement('button');
-        btnPlus.className = 'w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold flex items-center justify-center tap-bounce text-sm';
-        btnPlus.innerText = '+';
         btnPlus.addEventListener('click', () => {
           if (coeff < 10) {
             coeff++;
             coeffVal.innerText = coeff;
+            syncStepperState(coeff);
             audio.playIncrement();
             onChange(coeff);
             this.updateAtomBay(atomBay, mol, coeff);
@@ -1182,7 +1471,7 @@
 
         // Intact Molecule Display Bay with covalent bond structures
         const atomBay = document.createElement('div');
-        atomBay.className = 'min-h-[58px] py-1.5 px-3 bg-slate-950/90 rounded-xl border border-slate-800/80 flex items-center gap-4 overflow-x-auto custom-scrollbar';
+        atomBay.className = 'atom-bay min-h-[60px] py-2 px-3 rounded-xl flex items-center gap-3 overflow-x-auto custom-scrollbar';
         this.updateAtomBay(atomBay, mol, coeff);
 
         div.appendChild(topRow);
@@ -1194,7 +1483,7 @@
         container.innerHTML = '';
         for (let i = 0; i < coeff; i++) {
           const molWrapper = document.createElement('div');
-          molWrapper.className = 'inline-flex items-center justify-center shrink-0 p-1 bg-slate-900/60 rounded-xl border border-slate-800/70 shadow-sm';
+          molWrapper.className = 'mol-tile inline-flex items-center justify-center shrink-0 px-2 py-1.5 rounded-xl';
           molWrapper.innerHTML = this.renderMoleculeSVG(mol.formula);
           container.appendChild(molWrapper);
         }
@@ -1962,28 +2251,38 @@
         document.getElementById('reactants-atom-count').innerText = totalRAtoms;
         document.getElementById('products-atom-count').innerText = totalPAtoms;
 
-        // Equation string update
-        const rParts = this.currentReaction.reactants.map((m, i) => `${this.reactantsCoeffs[i]}${m.formula}`);
-        const pParts = this.currentReaction.products.map((m, i) => `${this.productsCoeffs[i]}${m.formula}`);
+        // Equation string update with distinct coefficient styling
+        const formatSide = (molecules, coeffs, formulaColor) =>
+          molecules.map((m, i) => `
+            <span class="inline-flex items-baseline gap-0.5">
+              <span class="inline-flex items-center justify-center min-w-[1.25rem] px-1 py-0.2 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs sm:text-sm font-black">${coeffs[i]}</span>
+              <span class="${formulaColor}">${m.formula}</span>
+            </span>
+          `).join('<span class="text-slate-500 mx-0.5">+</span>');
+
+        const rHtml = formatSide(this.currentReaction.reactants, this.reactantsCoeffs, 'text-cyan-200');
+        const pHtml = formatSide(this.currentReaction.products, this.productsCoeffs, 'text-emerald-200');
         document.getElementById('equation-display').innerHTML = `
-          <span class="text-amber-300">${rParts.join(' + ')}</span>
+          ${rHtml}
           <span class="text-cyan-400 mx-1.5 font-bold">➔</span>
-          <span class="text-emerald-300">${pParts.join(' + ')}</span>
+          ${pHtml}
         `;
 
-        // Parity Pill status
+        // Parity Pill & Ignite Button state
         const pill = document.getElementById('parity-pill');
-        const pillText = document.getElementById('parity-text');
         const btnIgnite = document.getElementById('btn-ignite');
+        const btnIgniteText = document.getElementById('btn-ignite-text');
 
         if (isBalanced) {
-          pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-500/60 bg-emerald-950/60 text-emerald-300 text-[10px] sm:text-xs font-hud font-bold tracking-wider uppercase pulse-ready shadow-lg';
-          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>MASS BALANCED</span>`;
-          btnIgnite.classList.add('pulse-ready');
+          pill.className = 'parity-balanced pulse-ready shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[9.5px] sm:text-xs font-hud font-bold tracking-wider uppercase';
+          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></span><span id="parity-text">Mass Balanced</span>`;
+          btnIgnite.className = 'btn-ignite-ready btn-hero-shimmer pulse-ready flex-1 h-11 sm:h-12 md:h-14 rounded-2xl font-hud font-black text-xs sm:text-sm md:text-base tracking-wider uppercase transition-transform duration-150 tap-bounce flex items-center justify-center gap-2 cursor-pointer';
+          if (btnIgniteText) btnIgniteText.textContent = 'IGNITE REACTION ⚡';
         } else {
-          pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-rose-500/50 bg-rose-950/40 text-rose-300 text-[10px] sm:text-xs font-hud font-bold tracking-wider uppercase';
-          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>MASS UNBALANCED</span>`;
-          btnIgnite.classList.remove('pulse-ready');
+          pill.className = 'parity-unbalanced shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[9.5px] sm:text-xs font-hud font-bold tracking-wider uppercase';
+          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)]"></span><span id="parity-text">Unbalanced</span>`;
+          btnIgnite.className = 'btn-ignite-standby flex-1 h-11 sm:h-12 md:h-14 rounded-2xl font-hud font-black text-xs sm:text-sm md:text-base tracking-wider uppercase transition-transform duration-150 tap-bounce flex items-center justify-center gap-2 cursor-pointer';
+          if (btnIgniteText) btnIgniteText.textContent = 'IGNITE REACTION ⚡';
         }
 
         return isBalanced;
@@ -2025,23 +2324,42 @@
 
         const particles = [];
         const colors = ['#f59e0b', '#06b6d4', '#10b981', '#f43f5e', '#ffffff'];
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        let ringRadius = 18;
+        let ringAlpha = 0.85;
 
-        for (let i = 0; i < 75; i++) {
+        for (let i = 0; i < 85; i++) {
           particles.push({
-            x: canvas.width / 2,
-            y: canvas.height / 2,
-            vx: (Math.random() - 0.5) * 16,
-            vy: (Math.random() - 0.5) * 16,
+            x: cx,
+            y: cy,
+            vx: (Math.random() - 0.5) * 18,
+            vy: (Math.random() - 0.5) * 18,
             radius: Math.random() * 4 + 2,
             color: colors[Math.floor(Math.random() * colors.length)],
             life: 1.0,
-            decay: Math.random() * 0.03 + 0.02
+            decay: Math.random() * 0.03 + 0.018
           });
         }
 
         const animateFX = () => {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           let alive = false;
+
+          if (ringAlpha > 0.02) {
+            alive = true;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 3;
+            ctx.globalAlpha = ringAlpha;
+            ctx.stroke();
+            ctx.restore();
+            ringRadius += 14;
+            ringAlpha *= 0.88;
+          }
+
           particles.forEach(p => {
             p.x += p.vx;
             p.y += p.vy;
@@ -2179,13 +2497,21 @@
           { name: "ElectronPro", stage: "10/20", score: 15200 }
         ];
         mockRanks.forEach((r, i) => {
+          const rank = i + 1;
+          const badgeClass = rank === 1
+            ? 'bg-amber-400/20 text-amber-300 border-amber-400/50'
+            : rank === 2
+              ? 'bg-slate-300/15 text-slate-200 border-slate-400/40'
+              : rank === 3
+                ? 'bg-orange-500/20 text-orange-300 border-orange-400/40'
+                : 'bg-slate-800/70 text-slate-400 border-slate-700/60';
           const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-900/50 transition';
+          tr.className = 'hover:bg-slate-900/60 transition';
           tr.innerHTML = `
-            <td class="py-2 px-1 text-slate-400 font-bold">${i + 1}</td>
-            <td class="py-2 px-2 text-cyan-200 font-bold">${r.name}</td>
-            <td class="py-2 px-2 text-slate-400">${r.stage}</td>
-            <td class="py-2 px-2 text-right text-amber-300 font-bold">${r.score.toLocaleString()}</td>
+            <td class="py-2.5 px-1.5"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg border text-[10px] font-hud font-black ${badgeClass}">${rank}</span></td>
+            <td class="py-2.5 px-2 text-cyan-200 font-bold">${r.name}</td>
+            <td class="py-2.5 px-2 text-slate-400">${r.stage}</td>
+            <td class="py-2.5 px-2 text-right text-amber-300 font-bold">${r.score.toLocaleString()}</td>
           `;
           tbody.appendChild(tr);
         });

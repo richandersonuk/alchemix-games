@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alchemix-arcade-v37';
+const CACHE_NAME = 'alchemix-arcade-v38';
 
 const PRECACHE_ASSETS = [
   '/',
