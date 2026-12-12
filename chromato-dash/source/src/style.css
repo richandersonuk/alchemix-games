@@ -23,6 +23,28 @@ html {
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.48) rgba(7, 13, 26, 0.72);
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(7, 13, 26, 0.72);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.65), rgba(16, 185, 129, 0.55));
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.9), rgba(16, 185, 129, 0.8));
 }
 
 html,
@@ -669,15 +691,7 @@ body {
   gap: 0.5625rem;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
   z-index: 1;
-}
-
-.splash-card::-webkit-scrollbar,
-.modal-card::-webkit-scrollbar,
-.summary-card::-webkit-scrollbar {
-  display: none;
 }
 
 .splash-top-chips,
