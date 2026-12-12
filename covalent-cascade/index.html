@@ -456,10 +456,10 @@
         <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800 space-y-1">
           <h3 class="font-hud font-black text-amber-300 text-xs mb-1">Target Molecules</h3>
           <p class="text-slate-300">• <strong>Diatomics (400–450)</strong>: H<sub>2</sub>, O<sub>2</sub>, N<sub>2</sub>, Cl<sub>2</sub>, HCl</p>
-          <p class="text-slate-300">• <strong>Triatomics (650–850)</strong>: H<sub>2</sub>O, Cl<sub>2</sub>O, HOCl, O<sub>3</sub>, N<sub>2</sub>O, NO<sub>2</sub>, HCN, CO<sub>2</sub></p>
-          <p class="text-slate-300">• <strong>4–5 Atom (950–1400)</strong>: NH<sub>3</sub>, NCl<sub>3</sub>, N<sub>2</sub>H<sub>2</sub>, CH<sub>2</sub>O, COCl<sub>2</sub>, H<sub>2</sub>O<sub>2</sub>, HNO<sub>2</sub>, C<sub>2</sub>H<sub>2</sub>, CH<sub>4</sub>, CCl<sub>4</sub>, CH<sub>3</sub>Cl–CHCl<sub>3</sub></p>
-          <p class="text-slate-300">• <strong>6–8 Atom Chains (1700–2600)</strong>: C<sub>2</sub>H<sub>4</sub>, C<sub>2</sub>Cl<sub>4</sub>, N<sub>2</sub>H<sub>4</sub>, CH<sub>3</sub>OH, C<sub>2</sub>H<sub>6</sub></p>
-          <p class="text-slate-300">• <strong>C<sub>60</sub> (Buckminsterfullerene)</strong>: Connect 6+ Carbons to clear <strong>all Carbon atoms</strong> on the board!</p>
+          <p class="text-slate-300">• <strong>Triatomics (650–850)</strong>: H<sub>2</sub>O, Cl<sub>2</sub>O, HOCl, O<sub>3</sub>, N<sub>2</sub>O, NO<sub>2</sub>, HCN, ClCN, CO<sub>2</sub></p>
+          <p class="text-slate-300">• <strong>4–5 Atom (950–1450)</strong>: NH<sub>3</sub>, NH<sub>2</sub>Cl, NHCl<sub>2</sub>, NCl<sub>3</sub>, N<sub>2</sub>H<sub>2</sub>, CH<sub>2</sub>O, COCl<sub>2</sub>, H<sub>2</sub>O<sub>2</sub>, HNO<sub>2</sub>, HNO<sub>3</sub>, HCOOH, NH<sub>2</sub>OH, C<sub>2</sub>H<sub>2</sub>, CH<sub>4</sub>, CH<sub>3</sub>Cl, CH<sub>2</sub>Cl<sub>2</sub>, CHCl<sub>3</sub>, CCl<sub>4</sub></p>
+          <p class="text-slate-300">• <strong>6–12 Atom (1700–4200)</strong>: C<sub>2</sub>H<sub>4</sub>, C<sub>2</sub>Cl<sub>4</sub>, N<sub>2</sub>H<sub>4</sub>, CH<sub>3</sub>OH, C<sub>2</sub>H<sub>6</sub>, C<sub>2</sub>Cl<sub>6</sub>, C<sub>6</sub>H<sub>6</sub> (Benzene)</p>
+          <p class="text-slate-300">• <strong>C<sub>60</sub> (Buckminsterfullerene)</strong>: Connect <strong>60 Carbons</strong> to form C<sub>60</sub> and clear all 60 connected Carbons!</p>
         </div>
 
         <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
@@ -881,12 +881,16 @@
     const MOLECULE_RECIPES = [
       // 8-atom
       { kind: 'link', size: 8, title: 'C₂H₆ (Ethane)', baseScore: 2600, centerA: 'C', reqA: { H: 3 }, centerB: 'C', reqB: { H: 3 } },
+      { kind: 'link', size: 8, title: 'C₂Cl₆ (Hexachloroethane)', baseScore: 2600, centerA: 'C', reqA: { Cl: 3 }, centerB: 'C', reqB: { Cl: 3 } },
       // 6-atom
       { kind: 'link', size: 6, title: 'CH₃OH (Methanol)', baseScore: 1850, centerA: 'C', reqA: { H: 3 }, centerB: 'O', reqB: { H: 1 } },
       { kind: 'link', size: 6, title: 'N₂H₄ (Hydrazine)', baseScore: 1750, centerA: 'N', reqA: { H: 2 }, centerB: 'N', reqB: { H: 2 } },
       { kind: 'link', size: 6, title: 'C₂H₄ (Ethene)', baseScore: 1700, centerA: 'C', reqA: { H: 2 }, centerB: 'C', reqB: { H: 2 } },
       { kind: 'link', size: 6, title: 'C₂Cl₄ (Tetrachloroethene)', baseScore: 1700, centerA: 'C', reqA: { Cl: 2 }, centerB: 'C', reqB: { Cl: 2 } },
       // 5-atom
+      { kind: 'link', size: 5, title: 'HNO₃ (Nitric Acid)', baseScore: 1450, centerA: 'N', reqA: { O: 2 }, centerB: 'O', reqB: { H: 1 } },
+      { kind: 'link', size: 5, title: 'HCOOH (Formic Acid)', baseScore: 1450, centerA: 'C', reqA: { H: 1, O: 1 }, centerB: 'O', reqB: { H: 1 } },
+      { kind: 'link', size: 5, title: 'NH₂OH (Hydroxylamine)', baseScore: 1400, centerA: 'N', reqA: { H: 2 }, centerB: 'O', reqB: { H: 1 } },
       { kind: 'star', size: 5, title: 'CH₄ (Methane)', baseScore: 1400, center: 'C', req: { H: 4 } },
       { kind: 'star', size: 5, title: 'CCl₄ (Carbon Tetrachloride)', baseScore: 1400, center: 'C', req: { Cl: 4 } },
       { kind: 'star', size: 5, title: 'CH₃Cl (Chloromethane)', baseScore: 1350, center: 'C', req: { H: 3, Cl: 1 } },
@@ -900,10 +904,13 @@
       { kind: 'star', size: 4, title: 'COCl₂ (Phosgene)', baseScore: 1000, center: 'C', req: { O: 1, Cl: 2 } },
       { kind: 'link', size: 4, title: 'N₂H₂ (Diazene)', baseScore: 950, centerA: 'N', reqA: { H: 1 }, centerB: 'N', reqB: { H: 1 } },
       { kind: 'star', size: 4, title: 'NH₃ (Ammonia)', baseScore: 950, center: 'N', req: { H: 3 } },
+      { kind: 'star', size: 4, title: 'NH₂Cl (Monochloramine)', baseScore: 950, center: 'N', req: { H: 2, Cl: 1 } },
+      { kind: 'star', size: 4, title: 'NHCl₂ (Dichloramine)', baseScore: 950, center: 'N', req: { H: 1, Cl: 2 } },
       { kind: 'star', size: 4, title: 'NCl₃ (Nitrogen Trichloride)', baseScore: 950, center: 'N', req: { Cl: 3 } },
       // 3-atom
       { kind: 'star', size: 3, title: 'CO₂ (Carbon Dioxide)', baseScore: 850, center: 'C', req: { O: 2 } },
       { kind: 'star', size: 3, title: 'HCN (Hydrogen Cyanide)', baseScore: 800, center: 'C', req: { H: 1, N: 1 } },
+      { kind: 'star', size: 3, title: 'ClCN (Cyanogen Chloride)', baseScore: 800, center: 'C', req: { Cl: 1, N: 1 } },
       { kind: 'star', size: 3, title: 'NO₂ (Nitrogen Dioxide)', baseScore: 800, center: 'N', req: { O: 2 } },
       { kind: 'star', size: 3, title: 'N₂O (Nitrous Oxide)', baseScore: 800, center: 'N', req: { N: 1, O: 1 } },
       { kind: 'star', size: 3, title: 'O₃ (Ozone)', baseScore: 750, center: 'O', req: { O: 2 } },
@@ -1295,49 +1302,123 @@
           return picked;
         };
 
-        // 0. C60 (Buckminsterfullerene): 6+ connected C atoms clears ALL Carbons on the board
+        // 0. C60 (Buckminsterfullerene): 60 connected C atoms clears ONLY those connected 60 Carbons
         const visitedC = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
-        let hasC60Cluster = false;
-        for (let r = 0; r < ROWS && !hasC60Cluster; r++) {
-          for (let c = 0; c < COLS && !hasC60Cluster; c++) {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
             const startAtom = getCell(r, c);
             if (!startAtom || claimed[r][c] || visitedC[r][c] || startAtom.symbol !== 'C') continue;
-            const queue = [{ r, c }];
+            const queue = [{ r, c, atom: startAtom }];
+            const comp = [];
             visitedC[r][c] = true;
-            let count = 0;
             while (queue.length > 0) {
               const cur = queue.shift();
-              count++;
+              comp.push(cur);
               for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
                 const nr = cur.r + dr;
                 const nc = cur.c + dc;
                 const na = getCell(nr, nc);
                 if (na && !claimed[nr][nc] && !visitedC[nr][nc] && na.symbol === 'C') {
                   visitedC[nr][nc] = true;
-                  queue.push({ r: nr, c: nc });
+                  queue.push({ r: nr, c: nc, atom: na });
                 }
               }
             }
-            if (count >= 6) hasC60Cluster = true;
-          }
-        }
-        if (hasC60Cluster) {
-          const allCarbons = [];
-          for (let r = 0; r < ROWS; r++) {
-            for (let c = 0; c < COLS; c++) {
-              const atom = getCell(r, c);
-              if (atom && !claimed[r][c] && atom.symbol === 'C') {
-                claimed[r][c] = true;
-                allCarbons.push({ x: c, y: r, atom });
-              }
+            if (comp.length >= 60) {
+              const chosen = comp.slice(0, 60);
+              chosen.forEach(p => { claimed[p.r][p.c] = true; });
+              cleared.push({
+                title: 'C₆₀ (Buckminsterfullerene)!',
+                baseScore: 15000,
+                cells: chosen.map(p => ({ x: p.c, y: p.r, atom: p.atom }))
+              });
             }
           }
-          if (allCarbons.length > 0) {
-            cleared.push({
-              title: 'C₆₀ (Buckminsterfullerene)!',
-              baseScore: 2400 + allCarbons.length * 100,
-              cells: allCarbons
-            });
+        }
+
+        // 0B. C6H6 (Benzene, 12 atoms): 6 connected C atoms, each with a distinct adjacent H atom
+        const matchBenzeneHydrogens = (sixCarbons) => {
+          const hOptions = sixCarbons.map(cp =>
+            getUnclaimedNeighbors(cp.r, cp.c).filter(n => n.atom.symbol === 'H')
+          );
+          if (hOptions.some(opts => opts.length === 0)) return null;
+          const usedH = new Set();
+          const chosenH = new Array(6);
+          const assign = (idx) => {
+            if (idx === 6) return true;
+            for (const h of hOptions[idx]) {
+              const key = `${h.r},${h.c}`;
+              if (usedH.has(key)) continue;
+              usedH.add(key);
+              chosenH[idx] = h;
+              if (assign(idx + 1)) return true;
+              usedH.delete(key);
+            }
+            return false;
+          };
+          return assign(0) ? chosenH : null;
+        };
+
+        const tryClaimBenzene = (sixCarbons) => {
+          if (sixCarbons.some(cp => !cp.atom || claimed[cp.r][cp.c] || cp.atom.symbol !== 'C')) return false;
+          const chosenH = matchBenzeneHydrogens(sixCarbons);
+          if (!chosenH) return false;
+          const cells = [
+            ...sixCarbons.map(p => ({ x: p.c, y: p.r, atom: p.atom })),
+            ...chosenH.map(p => ({ x: p.c, y: p.r, atom: p.atom }))
+          ];
+          cells.forEach(cl => { claimed[cl.y][cl.x] = true; });
+          cleared.push({ title: 'C₆H₆ (Benzene)!', baseScore: 4200, cells });
+          return true;
+        };
+
+        // Pass 1: canonical 2x3 and 3x2 rings
+        for (let r = 0; r <= ROWS - 2; r++) {
+          for (let c = 0; c <= COLS - 3; c++) {
+            const six = [
+              { r, c, atom: getCell(r, c) }, { r, c: c + 1, atom: getCell(r, c + 1) }, { r, c: c + 2, atom: getCell(r, c + 2) },
+              { r: r + 1, c, atom: getCell(r + 1, c) }, { r: r + 1, c: c + 1, atom: getCell(r + 1, c + 1) }, { r: r + 1, c: c + 2, atom: getCell(r + 1, c + 2) }
+            ];
+            tryClaimBenzene(six);
+          }
+        }
+        for (let r = 0; r <= ROWS - 3; r++) {
+          for (let c = 0; c <= COLS - 2; c++) {
+            const six = [
+              { r, c, atom: getCell(r, c) }, { r, c: c + 1, atom: getCell(r, c + 1) },
+              { r: r + 1, c, atom: getCell(r + 1, c) }, { r: r + 1, c: c + 1, atom: getCell(r + 1, c + 1) },
+              { r: r + 2, c, atom: getCell(r + 2, c) }, { r: r + 2, c: c + 1, atom: getCell(r + 2, c + 1) }
+            ];
+            tryClaimBenzene(six);
+          }
+        }
+
+        // Pass 2: general connected 6-C clusters with H neighbors
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const startAtom = getCell(r, c);
+            if (!startAtom || claimed[r][c] || startAtom.symbol !== 'C') continue;
+            if (!getUnclaimedNeighbors(r, c).some(n => n.atom.symbol === 'H')) continue;
+            const seen = new Set([`${r},${c}`]);
+            const queue = [{ r, c, atom: startAtom }];
+            const six = [];
+            while (queue.length > 0 && six.length < 6) {
+              const cur = queue.shift();
+              six.push(cur);
+              if (six.length === 6) break;
+              for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+                const nr = cur.r + dr;
+                const nc = cur.c + dc;
+                const key = `${nr},${nc}`;
+                const na = getCell(nr, nc);
+                if (na && !claimed[nr][nc] && !seen.has(key) && na.symbol === 'C' &&
+                    getUnclaimedNeighbors(nr, nc).some(n => n.atom.symbol === 'H')) {
+                  seen.add(key);
+                  queue.push({ r: nr, c: nc, atom: na });
+                }
+              }
+            }
+            if (six.length === 6) tryClaimBenzene(six);
           }
         }
 
