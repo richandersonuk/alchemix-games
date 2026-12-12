@@ -163,6 +163,7 @@
             <span class="w-4 h-4 rounded-full bg-cyan-500 inline-flex items-center justify-center text-[9px] font-black text-white">H</span>
             <span class="w-4 h-4 rounded-full bg-rose-500 inline-flex items-center justify-center text-[9px] font-black text-white">O</span>
           </span>
+          <span id="hud-level" class="px-1.5 py-0.5 rounded bg-slate-900/90 border border-slate-700/80 text-[10px] font-mono-code font-bold text-amber-300">LV 1</span>
         </div>
       </div>
     </div>
@@ -866,6 +867,8 @@
        ===================================================================== */
     const COLS = 10;
     const ROWS = 18;
+    const BASE_DROP_INTERVAL = 900; // ms at Level 1
+    const MIN_DROP_INTERVAL = 180;  // ms speed cap
 
     const ATOMS = {
       H: { symbol: 'H', name: 'Hydrogen', valence: 1, color: '#06b6d4', glow: '#67e8f9', text: '#ffffff' },
@@ -954,7 +957,9 @@
         this.currentCapsule = null;
         this.nextCapsule = null;
         this.dropTimer = 0;
-        this.dropInterval = 900; // ms
+        this.elapsedMs = 0;
+        this.level = 1;
+        this.dropInterval = BASE_DROP_INTERVAL;
         this.score = 0;
         this.synthesizedCount = 0;
         this.highestChain = 1;
@@ -984,6 +989,10 @@
         this.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
         this.currentCapsule = null;
         this.nextCapsule = this.randomPair();
+        this.dropTimer = 0;
+        this.elapsedMs = 0;
+        this.level = 1;
+        this.dropInterval = BASE_DROP_INTERVAL;
         this.score = 0;
         this.synthesizedCount = 0;
         this.highestChain = 1;
@@ -992,6 +1001,12 @@
         this.dropStreaks = [];
         this.shockwaves = [];
         this.clearingAnims = [];
+      }
+
+      updateSpeed() {
+        const progress = (this.synthesizedCount / 5) + (this.elapsedMs / 40000);
+        this.level = 1 + Math.floor(progress);
+        this.dropInterval = Math.max(MIN_DROP_INTERVAL, Math.round(BASE_DROP_INTERVAL * Math.pow(0.90, progress)));
       }
 
       resize() {
@@ -1245,6 +1260,7 @@
 
           this.score += pointsGained;
           if (chain > this.highestChain) this.highestChain = chain;
+          this.updateSpeed();
 
           audio.playReactionBlast(chain);
 
@@ -1571,6 +1587,9 @@
         }
 
         if (!this.currentCapsule || this.isProcessingCascades) return;
+
+        this.elapsedMs += dt;
+        this.updateSpeed();
 
         this.dropTimer += dt;
         if (this.dropTimer >= this.dropInterval) {
@@ -2921,6 +2940,8 @@
             .map(a => `<span class="w-4 h-4 rounded-full inline-flex items-center justify-center text-[9px] font-black text-white shadow-sm" style="background:${a.color}">${a.symbol}</span>`)
             .join('');
         }
+        const levelEl = document.getElementById('hud-level');
+        if (levelEl) levelEl.textContent = `LV ${this.p1.level}`;
       }
 
       loop(timestamp) {
