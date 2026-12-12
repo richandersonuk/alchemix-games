@@ -83,6 +83,60 @@
       -webkit-user-select: none;
       user-select: none;
     }
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.04); }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(240%) skewX(-18deg); }
+    }
+    .animate-float-orb {
+      animation: floatOrb 6s ease-in-out infinite;
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 4.5s ease-in-out infinite;
+    }
+    .lab-glass {
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.92) 0%, rgba(7, 11, 20, 0.97) 100%);
+      box-shadow: 0 24px 60px -15px rgba(2, 6, 23, 0.9), inset 0 1px 0 rgba(148, 163, 184, 0.14);
+    }
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 28px -8px rgba(6, 182, 212, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      animation: shimmerSweep 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .mode-btn {
+      transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .mode-btn:hover {
+      transform: translateY(-1px);
+    }
+    .atom-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-family: 'Fira Code', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.85);
+    }
   </style>
 </head>
 <body class="crt-grid text-slate-100 flex flex-col h-full w-full relative">
@@ -94,20 +148,20 @@
   <div id="toast-container" class="fixed top-14 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ================= TOP HEADER HUD ================= -->
-  <header class="safe-top-pad bg-[#070b14]/95 border-b border-slate-800/80 px-3 sm:px-6 pb-2 flex items-center justify-between z-30 backdrop-blur-md shrink-0">
+  <header class="safe-top-pad bg-[#070b14]/85 border-b border-cyan-500/20 px-3 sm:px-6 pb-2 flex items-center justify-between z-30 backdrop-blur-xl shrink-0 shadow-[0_6px_24px_rgba(2,6,23,0.65)]">
     <!-- Mode & Logo -->
     <div class="flex items-center gap-2 sm:gap-3">
-      <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></div>
+      <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] animate-ping"></div>
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="font-hud text-xs sm:text-sm font-black text-white tracking-wider uppercase">COVALENT CASCADE</h1>
+          <h1 class="font-hud text-xs sm:text-sm font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-100 to-cyan-300 tracking-wider uppercase">COVALENT CASCADE</h1>
           <span id="badge-mode" class="px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-500/50 text-[10px] font-mono-code font-bold text-cyan-300">SOLO LAB</span>
         </div>
-        <div class="text-[10px] font-mono-code text-slate-400 flex items-center gap-2">
-          <span>NEXT:</span>
-          <span id="next-preview" class="inline-flex items-center gap-1 font-bold text-white bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
-            <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span>
-            <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+        <div class="text-[10px] font-mono-code text-slate-400 flex items-center gap-2 mt-0.5">
+          <span class="tracking-wider">NEXT</span>
+          <span id="next-preview" class="inline-flex items-center gap-1.5 font-bold text-white bg-slate-900/90 px-2 py-0.5 rounded-full border border-slate-700/80 shadow-inner">
+            <span class="w-4 h-4 rounded-full bg-cyan-500 inline-flex items-center justify-center text-[9px] font-black text-white">H</span>
+            <span class="w-4 h-4 rounded-full bg-rose-500 inline-flex items-center justify-center text-[9px] font-black text-white">O</span>
           </span>
         </div>
       </div>
@@ -175,7 +229,7 @@
         </div>
 
         <!-- P1 Canvas Holder -->
-        <div id="p1-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-cyan-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(6,182,212,0.15)] min-h-0 min-w-0">
+        <div id="p1-canvas-holder" class="relative flex-1 w-full bg-[#050a14] rounded-2xl border-2 border-cyan-500/45 overflow-hidden flex items-center justify-center shadow-[0_0_32px_rgba(6,182,212,0.18),inset_0_0_24px_rgba(6,182,212,0.08)] min-h-0 min-w-0">
           <canvas id="p1-canvas" class="block"></canvas>
         </div>
       </div>
@@ -192,7 +246,7 @@
         </div>
 
         <!-- P2 Canvas Holder -->
-        <div id="p2-canvas-holder" class="relative flex-1 w-full bg-slate-950 rounded-2xl border-2 border-purple-800/80 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(168,85,247,0.15)] min-h-0 min-w-0">
+        <div id="p2-canvas-holder" class="relative flex-1 w-full bg-[#050a14] rounded-2xl border-2 border-purple-500/45 overflow-hidden flex items-center justify-center shadow-[0_0_32px_rgba(168,85,247,0.18),inset_0_0_24px_rgba(168,85,247,0.08)] min-h-0 min-w-0">
           <canvas id="p2-canvas" class="block"></canvas>
         </div>
       </div>
@@ -230,55 +284,151 @@
   </main>
 
   <!-- ================= SPLASH & MODE SELECT MODAL ================= -->
-  <div id="modal-splash" class="fixed inset-0 z-50 bg-[#070b14]/98 flex items-center justify-center p-4 backdrop-blur-xl">
-    <div class="max-w-md w-full bg-slate-950/95 border-2 border-cyan-500/80 rounded-3xl p-6 text-center shadow-2xl relative overflow-hidden">
-      
-      <div class="inline-flex p-3 rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-700 text-white mb-3 shadow-xl text-3xl">
-        🧪⚡
+  <div id="modal-splash" class="fixed inset-0 z-50 bg-[#050912] flex items-center justify-center p-3 sm:p-5 overflow-hidden">
+    <!-- Layered Atmospheric Radial Backdrops & Molecular Lattice -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-28 -left-24 w-96 h-96 rounded-full bg-cyan-500/15 blur-3xl animate-float-orb"></div>
+      <div class="absolute -bottom-32 -right-24 w-[28rem] h-[28rem] rounded-full bg-violet-600/15 blur-3xl animate-float-orb" style="animation-delay: -3s;"></div>
+      <div class="absolute top-1/3 right-1/4 w-56 h-56 rounded-full bg-amber-500/8 blur-3xl"></div>
+      <svg class="absolute inset-0 w-full h-full opacity-[0.07]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="cc-hex-lattice" width="80" height="92" patternUnits="userSpaceOnUse">
+            <polygon points="40,2 78,24 78,68 40,90 2,68 2,24" fill="none" stroke="#38bdf8" stroke-width="1" />
+            <circle cx="40" cy="2" r="2.2" fill="#38bdf8" />
+            <circle cx="78" cy="24" r="2.2" fill="#818cf8" />
+            <circle cx="2" cy="68" r="2.2" fill="#22d3ee" />
+          </pattern>
+        </defs>
+        <rect width="800" height="800" fill="url(#cc-hex-lattice)" />
+        <circle cx="400" cy="400" r="250" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="6 8" class="animate-pulse-ring" />
+        <circle cx="400" cy="400" r="340" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-dasharray="3 10" />
+      </svg>
+    </div>
+
+    <div class="relative lab-glass max-w-lg w-full border border-cyan-400/35 rounded-3xl p-5 sm:p-7 text-center max-h-[92vh] overflow-y-auto custom-scrollbar">
+      <!-- Top Status Pill -->
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-cyan-500/30 text-[10px] font-mono-code font-bold tracking-[0.18em] text-cyan-300 uppercase mb-3">
+        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] animate-ping"></span>
+        <span>The Alchemix Arcade · Reactor 17</span>
       </div>
 
-      <h1 class="text-xl sm:text-2xl font-black font-hud text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-300 to-rose-400 tracking-wider mb-1">
+      <!-- Custom Inline SVG Covalent Emblem -->
+      <div class="flex justify-center mb-2.5">
+        <div class="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full bg-cyan-500/20 blur-xl animate-pulse"></div>
+          <svg viewBox="0 0 88 88" class="w-full h-full drop-shadow-[0_0_16px_rgba(34,211,238,0.35)]" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="44,4 78,24 78,64 44,84 10,64 10,24" fill="#091224" stroke="url(#cc-emblem-ring)" stroke-width="2" />
+            <defs>
+              <linearGradient id="cc-emblem-ring" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="50%" stop-color="#a855f7" />
+                <stop offset="100%" stop-color="#f59e0b" />
+              </linearGradient>
+            </defs>
+            <!-- Covalent Bonds -->
+            <line x1="44" y1="44" x2="44" y2="21" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round" />
+            <line x1="44" y1="44" x2="24" y2="56" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round" />
+            <line x1="44" y1="44" x2="64" y2="56" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round" />
+            <!-- Terminal Atoms -->
+            <circle cx="44" cy="20" r="7.5" fill="#06b6d4" stroke="#a5f3fc" stroke-width="1.5" />
+            <text x="44" y="22.8" text-anchor="middle" fill="#ffffff" font-family="Orbitron, monospace" font-weight="900" font-size="8">H</text>
+            <circle cx="23" cy="57" r="7.5" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5" />
+            <text x="23" y="59.8" text-anchor="middle" fill="#ffffff" font-family="Orbitron, monospace" font-weight="900" font-size="8">O</text>
+            <circle cx="65" cy="57" r="7.5" fill="#10b981" stroke="#6ee7b7" stroke-width="1.5" />
+            <text x="65" y="59.8" text-anchor="middle" fill="#ffffff" font-family="Orbitron, monospace" font-weight="900" font-size="7.5">Cl</text>
+            <!-- Central Carbon -->
+            <circle cx="44" cy="44" r="10.5" fill="#334155" stroke="#e2e8f0" stroke-width="1.8" />
+            <text x="44" y="47.5" text-anchor="middle" fill="#ffffff" font-family="Orbitron, monospace" font-weight="900" font-size="10">C</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Title & Subtitle -->
+      <h1 class="text-2xl sm:text-3xl font-black font-hud text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 tracking-wider mb-1">
         COVALENT CASCADE
       </h1>
-      <p class="text-[11px] font-mono-code font-bold text-cyan-400 mb-3 tracking-widest uppercase">Puyo Polymer // Chemistry Arena</p>
-
-      <p class="text-xs text-slate-300 leading-relaxed mb-5">
-        Drop diatomic reagent pairs. Satisfy valence bonds to synthesize stable molecules (H<sub>2</sub>O, CO<sub>2</sub>, CH<sub>4</sub>, N<sub>2</sub>, HCl, etc.) and blast cascades!
+      <p class="text-[10px] sm:text-[11px] font-mono-code font-bold text-cyan-400/90 mb-3 tracking-[0.2em] uppercase">
+        Valence Synthesis // Puyo Polymer Arena
       </p>
 
-      <!-- Game Mode Selection Buttons -->
-      <div class="space-y-2.5">
-        <button id="btn-solo-mode" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-hud font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
-          <span>🚀 Play Solo Lab (Marathon)</span>
+      <!-- Atom Valency Legend Pills -->
+      <div class="flex flex-wrap items-center justify-center gap-1.5 mb-3">
+        <span class="atom-pill text-cyan-300"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>H·1</span>
+        <span class="atom-pill text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Cl·1</span>
+        <span class="atom-pill text-rose-300"><span class="w-2 h-2 rounded-full bg-rose-500"></span>O·2</span>
+        <span class="atom-pill text-blue-300"><span class="w-2 h-2 rounded-full bg-blue-500"></span>N·3</span>
+        <span class="atom-pill text-slate-200"><span class="w-2 h-2 rounded-full bg-slate-500 border border-slate-300"></span>C·4</span>
+      </div>
+
+      <p class="text-xs text-slate-300/90 leading-relaxed mb-4 max-w-md mx-auto">
+        Drop unbonded reagent pairs, build the largest stable molecules—from O<sub>3</sub> to Ethane—and trigger chain cascades.
+      </p>
+
+      <!-- Game Mode Selection Cards -->
+      <div class="space-y-2.5 text-left">
+        <button id="btn-solo-mode" class="hero-card mode-btn w-full px-4 py-3 bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 rounded-2xl tap-bounce flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-slate-950/15 flex items-center justify-center text-lg shrink-0">🚀</span>
+            <div>
+              <div class="font-hud font-black text-xs sm:text-sm uppercase tracking-wider">Solo Lab (Marathon)</div>
+              <div class="text-[10px] font-semibold text-slate-900/80">Build molecules · climb the global board</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 shrink-0"></i>
         </button>
 
-        <button id="btn-versus-mode" class="w-full py-3 bg-slate-900 hover:bg-slate-800 border border-purple-500/60 text-purple-300 font-hud font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
-          <span>⚔️ Local 2P Split-Screen</span>
+        <button id="btn-versus-mode" class="mode-btn w-full px-4 py-2.5 bg-slate-900/85 hover:bg-slate-800/90 border border-purple-500/45 hover:border-purple-400 text-purple-200 rounded-2xl shadow-lg tap-bounce flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-purple-950/80 border border-purple-500/40 flex items-center justify-center text-base shrink-0">⚔️</span>
+            <div>
+              <div class="font-hud font-black text-xs uppercase tracking-wider text-purple-200">Local 2P Split-Screen</div>
+              <div class="text-[10px] text-purple-300/75">Shared keyboard or dual controllers</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-purple-400 shrink-0"></i>
         </button>
 
-        <button id="btn-online-mode" class="w-full py-3 bg-slate-900 hover:bg-slate-800 border border-emerald-500/60 text-emerald-300 font-hud font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
-          <span>🌐 Online Versus Duel</span>
+        <button id="btn-online-mode" class="mode-btn w-full px-4 py-2.5 bg-slate-900/85 hover:bg-slate-800/90 border border-emerald-500/45 hover:border-emerald-400 text-emerald-200 rounded-2xl shadow-lg tap-bounce flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-emerald-950/80 border border-emerald-500/40 flex items-center justify-center text-base shrink-0">🌐</span>
+            <div>
+              <div class="font-hud font-black text-xs uppercase tracking-wider text-emerald-200">Online Versus Duel</div>
+              <div class="text-[10px] text-emerald-300/75">Live room-code head-to-head arena</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-emerald-400 shrink-0"></i>
         </button>
+      </div>
 
-        <button id="btn-highscores" class="w-full py-3 bg-slate-900 hover:bg-slate-800 border border-amber-500/60 text-amber-300 font-hud font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg tap-bounce transition flex items-center justify-center gap-2">
-          <span>🏆 High Scores</span>
+      <!-- Compact Utility Row -->
+      <div class="grid grid-cols-3 gap-2 mt-3">
+        <button id="btn-highscores" class="mode-btn py-2.5 px-2 bg-slate-900/80 hover:bg-slate-800 border border-amber-500/45 hover:border-amber-400 text-amber-300 font-hud font-bold rounded-xl text-[10px] sm:text-[11px] uppercase tracking-wider tap-bounce flex items-center justify-center gap-1.5">
+          <span>🏆</span>
+          <span>High Scores</span>
         </button>
+        <button id="btn-splash-guide" class="mode-btn py-2.5 px-2 bg-slate-900/80 hover:bg-slate-800 border border-cyan-500/40 hover:border-cyan-400 text-cyan-200 font-hud font-bold rounded-xl text-[10px] sm:text-[11px] uppercase tracking-wider tap-bounce flex items-center justify-center gap-1.5">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>Handbook</span>
+        </button>
+        <button id="btn-splash-settings" class="mode-btn py-2.5 px-2 bg-slate-900/80 hover:bg-slate-800 border border-slate-700 hover:border-slate-500 text-slate-200 font-hud font-bold rounded-xl text-[10px] sm:text-[11px] uppercase tracking-wider tap-bounce flex items-center justify-center gap-1.5">
+          <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+          <span>Settings</span>
+        </button>
+      </div>
 
-        <button id="btn-menu-exit-hub" class="w-full py-2.5 bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-rose-300 font-hud font-bold rounded-2xl text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-1.5">
+      <!-- Footer Bar -->
+      <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[10px] font-mono-code">
+        <button id="btn-menu-exit-hub" class="text-slate-400 hover:text-rose-300 font-bold uppercase tracking-wider transition inline-flex items-center gap-1.5">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
           <span>Exit to Arcade Hub</span>
         </button>
-      </div>
-
-      <div class="mt-5 pt-3 border-t border-slate-800 text-[10px] text-slate-500 font-mono-code flex justify-between items-center">
-        <span>The Alchemix Arcade Hub</span>
-        <span>Keyboard / Gamepad · remap in Settings</span>
+        <span class="text-slate-500">Keyboard / Gamepad · Touch</span>
       </div>
     </div>
   </div>
 
   <!-- ================= FORMULAS GUIDE MODAL ================= -->
-  <div id="modal-guide" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
+  <div id="modal-guide" class="hidden fixed inset-0 z-[55] bg-black/85 flex items-center justify-center p-4 backdrop-blur-md">
     <div class="max-w-md w-full bg-slate-950 border-2 border-cyan-500 rounded-3xl p-6 text-slate-200 shadow-2xl overflow-y-auto max-h-[85vh] custom-scrollbar">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
         <div class="flex items-center gap-2">
@@ -292,26 +442,27 @@
 
       <div class="space-y-3 text-xs leading-relaxed">
         <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+          <h3 class="font-hud font-black text-cyan-300 text-xs mb-1">Build Rules &amp; Largest-First Scoring</h3>
+          <p class="text-slate-300">Every reagent pair drops unbonded—<strong>no pre-built diatomics drop</strong>. Touching atoms always score the <strong>largest valid molecule first</strong> (e.g., 3 oxygens score <strong>O<sub>3</sub> Ozone</strong> instead of O<sub>2</sub>).</p>
+        </div>
+
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
           <h3 class="font-hud font-black text-cyan-300 text-xs mb-1">Atom Valencies</h3>
-          <p class="text-slate-300">• <strong>H (Cyan)</strong>: 1 bond</p>
-          <p class="text-slate-300">• <strong>Cl (Emerald)</strong>: 1 bond</p>
-          <p class="text-slate-300">• <strong>O (Crimson)</strong>: 2 bonds</p>
-          <p class="text-slate-300">• <strong>N (Blue)</strong>: 3 bonds</p>
+          <p class="text-slate-300">• <strong>H (Cyan)</strong>: 1 bond &nbsp;• <strong>Cl (Emerald)</strong>: 1 bond</p>
+          <p class="text-slate-300">• <strong>O (Crimson)</strong>: 2 bonds &nbsp;• <strong>N (Blue)</strong>: 3 bonds</p>
           <p class="text-slate-300">• <strong>C (Charcoal)</strong>: 4 bonds</p>
         </div>
 
-        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
-          <h3 class="font-hud font-black text-amber-300 text-xs mb-1">Target Stable Molecules</h3>
-          <p class="text-slate-300">• <strong>H<sub>2</sub>, Cl<sub>2</sub>, O<sub>2</sub>, N<sub>2</sub></strong>: Diatomic bonds</p>
-          <p class="text-slate-300">• <strong>HCl</strong>: Hydrochloric acid</p>
-          <p class="text-slate-300">• <strong>H<sub>2</sub>O</strong>: 1 Oxygen + 2 Hydrogens</p>
-          <p class="text-slate-300">• <strong>CO<sub>2</sub></strong>: 1 Carbon + 2 Oxygens</p>
-          <p class="text-slate-300">• <strong>NH<sub>3</sub></strong>: 1 Nitrogen + 3 Hydrogens</p>
-          <p class="text-slate-300">• <strong>CH<sub>4</sub></strong>: 1 Carbon + 4 Hydrogens</p>
+        <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800 space-y-1">
+          <h3 class="font-hud font-black text-amber-300 text-xs mb-1">Target Molecules</h3>
+          <p class="text-slate-300">• <strong>Diatomics (400–450)</strong>: H<sub>2</sub>, O<sub>2</sub>, N<sub>2</sub>, Cl<sub>2</sub>, HCl</p>
+          <p class="text-slate-300">• <strong>Triatomics (650–850)</strong>: H<sub>2</sub>O, Cl<sub>2</sub>O, HOCl, O<sub>3</sub>, N<sub>2</sub>O, NO<sub>2</sub>, HCN, CO<sub>2</sub></p>
+          <p class="text-slate-300">• <strong>4–5 Atom (950–1400)</strong>: NH<sub>3</sub>, NCl<sub>3</sub>, N<sub>2</sub>H<sub>2</sub>, CH<sub>2</sub>O, COCl<sub>2</sub>, H<sub>2</sub>O<sub>2</sub>, HNO<sub>2</sub>, C<sub>2</sub>H<sub>2</sub>, CH<sub>4</sub>, CCl<sub>4</sub>, CH<sub>3</sub>Cl–CHCl<sub>3</sub></p>
+          <p class="text-slate-300">• <strong>6–8 Atom Chains (1700–2600)</strong>: C<sub>2</sub>H<sub>4</sub>, C<sub>2</sub>Cl<sub>4</sub>, N<sub>2</sub>H<sub>4</sub>, CH<sub>3</sub>OH, C<sub>2</sub>H<sub>6</sub></p>
         </div>
 
         <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
-          <h3 class="font-hud font-black text-rose-300 text-xs mb-1">Versus Battles & Cascades</h3>
+          <h3 class="font-hud font-black text-rose-300 text-xs mb-1">Versus Battles &amp; Cascades</h3>
           <p class="text-slate-300">Scoring combos and multi-chains drops <strong>Inert Helium (He) Hazard Blocks</strong> onto your opponent's board!</p>
         </div>
       </div>
@@ -376,7 +527,7 @@
   </div>
 
   <!-- ================= SETTINGS MODAL ================= -->
-  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-md">
+  <div id="modal-settings" class="hidden fixed inset-0 z-[55] bg-black/80 flex items-center justify-center p-4 backdrop-blur-md">
     <div class="max-w-md w-full bg-slate-950 border border-slate-700 rounded-2xl p-6 text-slate-200 shadow-2xl max-h-[88vh] overflow-y-auto custom-scrollbar">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
         <div class="flex items-center gap-2">
@@ -713,12 +864,51 @@
       He: { symbol: 'He', name: 'Helium Hazard', valence: 0, color: '#64748b', glow: '#475569', text: '#cbd5e1', isHazard: true }
     };
 
-    // Reagents focus on building polyatomics (CH4, CO2, NH3, H2O); rare instant diatomics
+    // Reagents never drop as viable diatomic molecules — every molecule must be built!
     const REAGENT_PAIRS = [
-      ['C', 'H'], ['C', 'O'], ['N', 'H'], ['O', 'H'], ['C', 'Cl'],
-      ['N', 'O'], ['H', 'C'], ['O', 'C'], ['H', 'N'], ['Cl', 'C'],
-      ['C', 'N'], ['O', 'N'], ['H', 'O'], ['Cl', 'O'],
-      ['H', 'H'], ['O', 'O'], ['N', 'N'], ['Cl', 'Cl'], ['H', 'Cl']
+      ['C', 'H'], ['H', 'C'],
+      ['C', 'O'], ['O', 'C'],
+      ['N', 'H'], ['H', 'N'],
+      ['O', 'H'], ['H', 'O'],
+      ['C', 'Cl'], ['Cl', 'C'],
+      ['N', 'O'], ['O', 'N'],
+      ['C', 'N'], ['N', 'C'],
+      ['Cl', 'O'], ['O', 'Cl']
+    ];
+
+    // Ordered strictly from largest atom count & highest baseScore down to smallest
+    const MOLECULE_RECIPES = [
+      // 8-atom
+      { kind: 'link', size: 8, title: 'C₂H₆ (Ethane)', baseScore: 2600, centerA: 'C', reqA: { H: 3 }, centerB: 'C', reqB: { H: 3 } },
+      // 6-atom
+      { kind: 'link', size: 6, title: 'CH₃OH (Methanol)', baseScore: 1850, centerA: 'C', reqA: { H: 3 }, centerB: 'O', reqB: { H: 1 } },
+      { kind: 'link', size: 6, title: 'N₂H₄ (Hydrazine)', baseScore: 1750, centerA: 'N', reqA: { H: 2 }, centerB: 'N', reqB: { H: 2 } },
+      { kind: 'link', size: 6, title: 'C₂H₄ (Ethene)', baseScore: 1700, centerA: 'C', reqA: { H: 2 }, centerB: 'C', reqB: { H: 2 } },
+      { kind: 'link', size: 6, title: 'C₂Cl₄ (Tetrachloroethene)', baseScore: 1700, centerA: 'C', reqA: { Cl: 2 }, centerB: 'C', reqB: { Cl: 2 } },
+      // 5-atom
+      { kind: 'star', size: 5, title: 'CH₄ (Methane)', baseScore: 1400, center: 'C', req: { H: 4 } },
+      { kind: 'star', size: 5, title: 'CCl₄ (Carbon Tetrachloride)', baseScore: 1400, center: 'C', req: { Cl: 4 } },
+      { kind: 'star', size: 5, title: 'CH₃Cl (Chloromethane)', baseScore: 1350, center: 'C', req: { H: 3, Cl: 1 } },
+      { kind: 'star', size: 5, title: 'CH₂Cl₂ (Dichloromethane)', baseScore: 1350, center: 'C', req: { H: 2, Cl: 2 } },
+      { kind: 'star', size: 5, title: 'CHCl₃ (Chloroform)', baseScore: 1350, center: 'C', req: { H: 1, Cl: 3 } },
+      // 4-atom
+      { kind: 'link', size: 4, title: 'C₂H₂ (Ethyne)', baseScore: 1050, centerA: 'C', reqA: { H: 1 }, centerB: 'C', reqB: { H: 1 } },
+      { kind: 'link', size: 4, title: 'H₂O₂ (Hydrogen Peroxide)', baseScore: 1000, centerA: 'O', reqA: { H: 1 }, centerB: 'O', reqB: { H: 1 } },
+      { kind: 'link', size: 4, title: 'HNO₂ (Nitrous Acid)', baseScore: 1000, centerA: 'N', reqA: { O: 1 }, centerB: 'O', reqB: { H: 1 } },
+      { kind: 'star', size: 4, title: 'CH₂O (Formaldehyde)', baseScore: 1000, center: 'C', req: { H: 2, O: 1 } },
+      { kind: 'star', size: 4, title: 'COCl₂ (Phosgene)', baseScore: 1000, center: 'C', req: { O: 1, Cl: 2 } },
+      { kind: 'link', size: 4, title: 'N₂H₂ (Diazene)', baseScore: 950, centerA: 'N', reqA: { H: 1 }, centerB: 'N', reqB: { H: 1 } },
+      { kind: 'star', size: 4, title: 'NH₃ (Ammonia)', baseScore: 950, center: 'N', req: { H: 3 } },
+      { kind: 'star', size: 4, title: 'NCl₃ (Nitrogen Trichloride)', baseScore: 950, center: 'N', req: { Cl: 3 } },
+      // 3-atom
+      { kind: 'star', size: 3, title: 'CO₂ (Carbon Dioxide)', baseScore: 850, center: 'C', req: { O: 2 } },
+      { kind: 'star', size: 3, title: 'HCN (Hydrogen Cyanide)', baseScore: 800, center: 'C', req: { H: 1, N: 1 } },
+      { kind: 'star', size: 3, title: 'NO₂ (Nitrogen Dioxide)', baseScore: 800, center: 'N', req: { O: 2 } },
+      { kind: 'star', size: 3, title: 'N₂O (Nitrous Oxide)', baseScore: 800, center: 'N', req: { N: 1, O: 1 } },
+      { kind: 'star', size: 3, title: 'O₃ (Ozone)', baseScore: 750, center: 'O', req: { O: 2 } },
+      { kind: 'star', size: 3, title: 'HOCl (Hypochlorous Acid)', baseScore: 700, center: 'O', req: { H: 1, Cl: 1 } },
+      { kind: 'star', size: 3, title: 'Cl₂O (Dichlorine Monoxide)', baseScore: 700, center: 'O', req: { Cl: 2 } },
+      { kind: 'star', size: 3, title: 'H₂O (Water)', baseScore: 650, center: 'O', req: { H: 2 } }
     ];
 
     const SCORE_GAME_ID = 'covalent-cascade';
@@ -1059,77 +1249,74 @@
       }
 
       /* =================================================================
-         SUB-GRAPH MOLECULE DETECTOR:
-         Accurately finds H2, Cl2, O2, N2, HCl, H2O, CO2, NH3, CH4
-         without grouping entire touching rows into a single dead block!
+         LARGEST-FIRST MOLECULE DETECTOR:
+         Scans recipes from 8 atoms down to 3 atoms, then falls back to
+         diatomics so the largest valid molecule always scores first (e.g. O3 over O2).
          ================================================================= */
       scanSynthesizedMolecules() {
         const cleared = [];
         const claimed = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
 
         const getCell = (r, c) => (r >= 0 && r < ROWS && c >= 0 && c < COLS) ? this.grid[r][c] : null;
+        const getUnclaimedNeighbors = (r, c, excludeR = -1, excludeC = -1) => [
+          { r: r - 1, c: c, atom: getCell(r - 1, c) },
+          { r: r + 1, c: c, atom: getCell(r + 1, c) },
+          { r: r, c: c - 1, atom: getCell(r, c - 1) },
+          { r: r, c: c + 1, atom: getCell(r, c + 1) }
+        ].filter(n => n.atom && !claimed[n.r][n.c] && !n.atom.isHazard && !(n.r === excludeR && n.c === excludeC));
 
-        // 1. Scan for complex polyatomic centers (C, N, O)
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            const atom = getCell(r, c);
-            if (!atom || claimed[r][c] || atom.isHazard) continue;
+        const pickRequiredNeighbors = (neighbors, req) => {
+          const picked = [];
+          for (const [sym, count] of Object.entries(req)) {
+            const matching = neighbors.filter(n => n.atom.symbol === sym);
+            if (matching.length < count) return null;
+            picked.push(...matching.slice(0, count));
+          }
+          return picked;
+        };
 
-            const neighbors = [
-              { r: r - 1, c: c, atom: getCell(r - 1, c) },
-              { r: r + 1, c: c, atom: getCell(r + 1, c) },
-              { r: r, c: c - 1, atom: getCell(r, c - 1) },
-              { r: r, c: c + 1, atom: getCell(r, c + 1) }
-            ].filter(n => n.atom && !claimed[n.r][n.c] && !n.atom.isHazard);
-
-            // A) METHANE (CH4): Carbon + 4 Hydrogens
-            if (atom.symbol === 'C') {
-              const hNeighbors = neighbors.filter(n => n.atom.symbol === 'H');
-              if (hNeighbors.length === 4) {
-                const cells = [{ x: c, y: r, atom }, ...hNeighbors.map(n => ({ x: n.c, y: n.r, atom: n.atom }))];
+        // 1. Scan multi-atom recipes from largest (8-atom) down to smallest (3-atom)
+        for (const recipe of MOLECULE_RECIPES) {
+          if (recipe.kind === 'star') {
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                const atom = getCell(r, c);
+                if (!atom || claimed[r][c] || atom.isHazard || atom.symbol !== recipe.center) continue;
+                const picked = pickRequiredNeighbors(getUnclaimedNeighbors(r, c), recipe.req);
+                if (!picked) continue;
+                const cells = [{ x: c, y: r, atom }, ...picked.map(n => ({ x: n.c, y: n.r, atom: n.atom }))];
                 cells.forEach(cl => claimed[cl.y][cl.x] = true);
-                cleared.push({ title: 'CH₄ (Methane)!', baseScore: 1200, cells });
-                continue;
-              }
-
-              // B) CARBON DIOXIDE (CO2): Carbon + 2 Oxygens
-              const oNeighbors = neighbors.filter(n => n.atom.symbol === 'O');
-              if (oNeighbors.length >= 2) {
-                const chosenO = oNeighbors.slice(0, 2);
-                const cells = [{ x: c, y: r, atom }, ...chosenO.map(n => ({ x: n.c, y: n.r, atom: n.atom }))];
-                cells.forEach(cl => claimed[cl.y][cl.x] = true);
-                cleared.push({ title: 'CO₂ (Carbon Dioxide)!', baseScore: 850, cells });
-                continue;
+                cleared.push({ title: `${recipe.title}!`, baseScore: recipe.baseScore, cells });
               }
             }
-
-            // C) AMMONIA (NH3): Nitrogen + 3 Hydrogens
-            if (atom.symbol === 'N') {
-              const hNeighbors = neighbors.filter(n => n.atom.symbol === 'H');
-              if (hNeighbors.length >= 3) {
-                const chosenH = hNeighbors.slice(0, 3);
-                const cells = [{ x: c, y: r, atom }, ...chosenH.map(n => ({ x: n.c, y: n.r, atom: n.atom }))];
-                cells.forEach(cl => claimed[cl.y][cl.x] = true);
-                cleared.push({ title: 'NH₃ (Ammonia)!', baseScore: 900, cells });
-                continue;
-              }
-            }
-
-            // D) WATER (H2O): Oxygen + 2 Hydrogens
-            if (atom.symbol === 'O') {
-              const hNeighbors = neighbors.filter(n => n.atom.symbol === 'H');
-              if (hNeighbors.length >= 2) {
-                const chosenH = hNeighbors.slice(0, 2);
-                const cells = [{ x: c, y: r, atom }, ...chosenH.map(n => ({ x: n.c, y: n.r, atom: n.atom }))];
-                cells.forEach(cl => claimed[cl.y][cl.x] = true);
-                cleared.push({ title: 'H₂O (Water)!', baseScore: 600, cells });
-                continue;
+          } else if (recipe.kind === 'link') {
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                const atomA = getCell(r, c);
+                if (!atomA || claimed[r][c] || atomA.isHazard || atomA.symbol !== recipe.centerA) continue;
+                const bCandidates = getUnclaimedNeighbors(r, c).filter(n => n.atom.symbol === recipe.centerB);
+                for (const b of bCandidates) {
+                  if (claimed[r][c] || claimed[b.r][b.c]) continue;
+                  const pickedA = pickRequiredNeighbors(getUnclaimedNeighbors(r, c, b.r, b.c), recipe.reqA);
+                  if (!pickedA) continue;
+                  const pickedB = pickRequiredNeighbors(getUnclaimedNeighbors(b.r, b.c, r, c), recipe.reqB);
+                  if (!pickedB) continue;
+                  const cells = [
+                    { x: c, y: r, atom: atomA },
+                    { x: b.c, y: b.r, atom: b.atom },
+                    ...pickedA.map(n => ({ x: n.c, y: n.r, atom: n.atom })),
+                    ...pickedB.map(n => ({ x: n.c, y: n.r, atom: n.atom }))
+                  ];
+                  cells.forEach(cl => claimed[cl.y][cl.x] = true);
+                  cleared.push({ title: `${recipe.title}!`, baseScore: recipe.baseScore, cells });
+                  break;
+                }
               }
             }
           }
         }
 
-        // 2. Scan for Diatomic Bonds (H2, Cl2, O2, N2, HCl)
+        // 2. Scan remaining unclaimed cells for Diatomic Bonds (H2, Cl2, O2, N2, HCl)
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             const a1 = getCell(r, c);
@@ -1139,13 +1326,13 @@
             if (c + 1 < COLS) {
               const a2 = getCell(r, c + 1);
               if (a2 && !claimed[r][c + 1] && !a2.isHazard) {
-                const molName = this.checkDiatomicMatch(a1.symbol, a2.symbol);
-                if (molName) {
+                const di = this.checkDiatomicMatch(a1.symbol, a2.symbol);
+                if (di) {
                   claimed[r][c] = true;
                   claimed[r][c + 1] = true;
                   cleared.push({
-                    title: `${molName}!`,
-                    baseScore: 400,
+                    title: `${di.title}!`,
+                    baseScore: di.baseScore,
                     cells: [{ x: c, y: r, atom: a1 }, { x: c + 1, y: r, atom: a2 }]
                   });
                   continue;
@@ -1157,13 +1344,13 @@
             if (r + 1 < ROWS) {
               const a2 = getCell(r + 1, c);
               if (a2 && !claimed[r + 1][c] && !a2.isHazard) {
-                const molName = this.checkDiatomicMatch(a1.symbol, a2.symbol);
-                if (molName) {
+                const di = this.checkDiatomicMatch(a1.symbol, a2.symbol);
+                if (di) {
                   claimed[r][c] = true;
                   claimed[r + 1][c] = true;
                   cleared.push({
-                    title: `${molName}!`,
-                    baseScore: 400,
+                    title: `${di.title}!`,
+                    baseScore: di.baseScore,
                     cells: [{ x: c, y: r, atom: a1 }, { x: c, y: r + 1, atom: a2 }]
                   });
                   continue;
@@ -1177,11 +1364,11 @@
       }
 
       checkDiatomicMatch(s1, s2) {
-        if (s1 === 'N' && s2 === 'N') return 'N₂ (Dinitrogen)';
-        if (s1 === 'O' && s2 === 'O') return 'O₂ (Oxygen)';
-        if (s1 === 'Cl' && s2 === 'Cl') return 'Cl₂ (Chlorine)';
-        if (s1 === 'H' && s2 === 'H') return 'H₂ (Hydrogen)';
-        if ((s1 === 'H' && s2 === 'Cl') || (s1 === 'Cl' && s2 === 'H')) return 'HCl (Hydrochloric)';
+        if (s1 === 'N' && s2 === 'N') return { title: 'N₂ (Dinitrogen)', baseScore: 450 };
+        if (s1 === 'O' && s2 === 'O') return { title: 'O₂ (Oxygen)', baseScore: 400 };
+        if (s1 === 'Cl' && s2 === 'Cl') return { title: 'Cl₂ (Chlorine)', baseScore: 400 };
+        if (s1 === 'H' && s2 === 'H') return { title: 'H₂ (Hydrogen)', baseScore: 400 };
+        if ((s1 === 'H' && s2 === 'Cl') || (s1 === 'Cl' && s2 === 'H')) return { title: 'HCl (Hydrochloric)', baseScore: 400 };
         return null;
       }
 
@@ -1794,6 +1981,9 @@
         document.getElementById('btn-guide').addEventListener('click', () => {
           document.getElementById('modal-guide').classList.remove('hidden');
         });
+        document.getElementById('btn-splash-guide').addEventListener('click', () => {
+          document.getElementById('modal-guide').classList.remove('hidden');
+        });
         document.getElementById('btn-close-guide').addEventListener('click', () => {
           document.getElementById('modal-guide').classList.add('hidden');
         });
@@ -1801,7 +1991,7 @@
           document.getElementById('modal-guide').classList.add('hidden');
         });
 
-        document.getElementById('btn-settings').addEventListener('click', () => {
+        const openSettings = () => {
           if (this.isRunning && !this.isPaused) {
             this.isPaused = true;
             this.settingsPausedGame = true;
@@ -1809,7 +1999,9 @@
           this.renderControlsUI();
           this.updatePadStatus();
           document.getElementById('modal-settings').classList.remove('hidden');
-        });
+        };
+        document.getElementById('btn-settings').addEventListener('click', openSettings);
+        document.getElementById('btn-splash-settings').addEventListener('click', openSettings);
         document.getElementById('btn-close-settings').addEventListener('click', () => {
           this.closeSettings();
         });
@@ -2487,9 +2679,11 @@
 
         const preview = document.getElementById('next-preview');
         if (this.p1.nextCapsule) {
+          const a1 = this.p1.nextCapsule.atom1;
+          const a2 = this.p1.nextCapsule.atom2;
           preview.innerHTML = `
-            <span class="w-3.5 h-3.5 rounded-full inline-block" style="background:${this.p1.nextCapsule.atom1.color}"></span>
-            <span class="w-3.5 h-3.5 rounded-full inline-block" style="background:${this.p1.nextCapsule.atom2.color}"></span>
+            <span class="w-4 h-4 rounded-full inline-flex items-center justify-center text-[9px] font-black text-white shadow-sm" style="background:${a1.color}">${a1.symbol}</span>
+            <span class="w-4 h-4 rounded-full inline-flex items-center justify-center text-[9px] font-black text-white shadow-sm" style="background:${a2.color}">${a2.symbol}</span>
           `;
         }
       }
