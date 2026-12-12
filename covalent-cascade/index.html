@@ -557,6 +557,17 @@
           <input id="slider-sfx" type="range" min="0" max="100" value="80" class="w-full accent-cyan-500 cursor-pointer">
         </div>
 
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-semibold text-slate-200">Full Screen Mode</div>
+            <div id="fullscreen-status" class="text-[10px] font-mono-code text-slate-500">Windowed</div>
+          </div>
+          <button id="btn-toggle-fullscreen" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/50 text-cyan-300 font-hud font-bold text-[11px] uppercase tracking-wider transition flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+            <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+            <span id="label-fullscreen-btn">Enter</span>
+          </button>
+        </div>
+
         <div class="pt-3 border-t border-slate-800">
           <div class="flex items-center justify-between mb-2">
             <span class="font-hud font-bold text-cyan-300 text-[11px] uppercase tracking-wider">Controls</span>
@@ -2051,6 +2062,35 @@
         }
       }
 
+      updateFullscreenUI() {
+        const btn = document.getElementById('btn-toggle-fullscreen');
+        const statusEl = document.getElementById('fullscreen-status');
+        const labelEl = document.getElementById('label-fullscreen-btn');
+        if (!btn || !statusEl || !labelEl) return;
+
+        const root = document.documentElement;
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        const supported = Boolean(
+          document.fullscreenEnabled ||
+          document.webkitFullscreenEnabled ||
+          root.requestFullscreen ||
+          root.webkitRequestFullscreen
+        );
+
+        if (!supported) {
+          btn.disabled = true;
+          statusEl.className = 'text-[10px] font-mono-code text-slate-500';
+          statusEl.textContent = 'Not supported on this browser';
+          labelEl.textContent = 'N/A';
+          return;
+        }
+
+        btn.disabled = false;
+        statusEl.className = 'text-[10px] font-mono-code ' + (isFs ? 'text-emerald-400' : 'text-slate-500');
+        statusEl.textContent = isFs ? 'Active (Full Screen)' : 'Windowed';
+        labelEl.textContent = isFs ? 'Exit' : 'Enter';
+      }
+
       quitToMenu() {
         this.isRunning = false;
         this.isPaused = false;
@@ -2164,10 +2204,42 @@
           }
           this.renderControlsUI();
           this.updatePadStatus();
+          this.updateFullscreenUI();
           document.getElementById('modal-settings').classList.remove('hidden');
         };
         document.getElementById('btn-settings').addEventListener('click', openSettings);
         document.getElementById('btn-splash-settings').addEventListener('click', openSettings);
+
+        this.updateFullscreenUI();
+        const onFullscreenChange = () => {
+          this.updateFullscreenUI();
+          setTimeout(() => {
+            this.p1.resize();
+            this.p2.resize();
+          }, 80);
+        };
+        document.addEventListener('fullscreenchange', onFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+        document.getElementById('btn-toggle-fullscreen').addEventListener('click', () => {
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          try {
+            if (isFs) {
+              const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+              if (exitFn) {
+                const res = exitFn.call(document);
+                if (res && typeof res.catch === 'function') res.catch(() => {});
+              }
+            } else {
+              const root = document.documentElement;
+              const reqFn = root.requestFullscreen || root.webkitRequestFullscreen;
+              if (reqFn) {
+                const res = reqFn.call(root);
+                if (res && typeof res.catch === 'function') res.catch(() => {});
+              }
+            }
+          } catch (e) {}
+        });
         document.getElementById('btn-close-settings').addEventListener('click', () => {
           this.closeSettings();
         });
