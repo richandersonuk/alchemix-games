@@ -6,12 +6,18 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#070d1a" />
+    <meta name="theme-color" content="#050912" />
     <title>Chromato-Dash: The Rf Escape | Alchemix Games</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
-    <script type="module" crossorigin src="./assets/index-BGAsnH-0.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Cm2wibzD.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800;900&family=Fira+Code:wght@500;700&family=Orbitron:wght@600;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-DU9Y59Vr.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BbZiYxG7.css">
   </head>
   <body>
     <div id="app-shell">
@@ -79,7 +85,12 @@
 
       <!-- Hero Splash Screen -->
       <section id="splash-overlay" class="overlay-screen" aria-label="Chromato-Dash Splash Screen">
-        <div id="splash-bubbles" aria-hidden="true"></div>
+        <div class="splash-backdrop" aria-hidden="true">
+          <div class="splash-glow splash-glow-cyan"></div>
+          <div class="splash-glow splash-glow-pink"></div>
+          <div id="splash-bubbles"></div>
+        </div>
+
         <div class="splash-card">
           <div class="splash-top-chips">
             <span class="brand-chip">GCSE · KS3 · AS PREP</span>
@@ -87,35 +98,44 @@
           </div>
 
           <div class="splash-emblem-wrap">
-            <svg class="splash-logo" viewBox="0 0 80 80" aria-hidden="true">
+            <div class="splash-emblem-halo" aria-hidden="true"></div>
+            <svg class="splash-logo" viewBox="0 0 88 88" aria-hidden="true">
               <defs>
-                <linearGradient id="cd-liq" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
-                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0.75" />
+                <linearGradient id="cd-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#ec4899" />
+                  <stop offset="100%" stop-color="#facc15" />
+                </linearGradient>
+                <linearGradient id="cd-liq" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0.85" />
                 </linearGradient>
               </defs>
-              <rect x="10" y="6" width="60" height="68" rx="12" fill="#0d182d" stroke="#38bdf8" stroke-width="2" />
-              <rect x="22" y="12" width="36" height="54" rx="4" fill="#f8f5ec" />
-              <path d="M22 25 Q31 22 40 25 T58 25 L58 66 L22 66 Z" fill="rgba(56, 189, 248, 0.2)" />
-              <path d="M22 25 Q31 22 40 25 T58 25" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="3 2" />
-              <line x1="22" y1="57" x2="58" y2="57" stroke="#334155" stroke-width="1.8" />
-              <circle cx="31" cy="31" r="4" fill="#06b6d4" />
-              <circle cx="40" cy="40" r="4.2" fill="#ec4899" />
-              <circle cx="49" cy="49" r="3.8" fill="#eab308" />
-              <rect x="18" y="59" width="44" height="9" rx="3" fill="url(#cd-liq)" stroke="#38bdf8" stroke-width="1.2" />
+              <rect x="8" y="6" width="72" height="76" rx="16" fill="#091326" stroke="url(#cd-ring)" stroke-width="2.2" />
+              <rect x="22" y="13" width="44" height="58" rx="5" fill="#f8f5ec" />
+              <path d="M22 28 Q33 24 44 28 T66 28 L66 71 L22 71 Z" fill="rgba(56, 189, 248, 0.22)" />
+              <path d="M22 28 Q33 24 44 28 T66 28" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="3.5 2" />
+              <line x1="22" y1="61" x2="66" y2="61" stroke="#334155" stroke-width="1.8" />
+              <circle cx="33" cy="34" r="6" fill="none" stroke="#06b6d4" stroke-width="1.1" stroke-dasharray="2 1.5" />
+              <circle cx="33" cy="34" r="3.8" fill="#06b6d4" />
+              <circle cx="44" cy="43" r="6" fill="none" stroke="#ec4899" stroke-width="1.1" stroke-dasharray="2 1.5" />
+              <circle cx="44" cy="43" r="4" fill="#ec4899" />
+              <circle cx="55" cy="52" r="5.8" fill="none" stroke="#eab308" stroke-width="1.1" stroke-dasharray="2 1.5" />
+              <circle cx="55" cy="52" r="3.6" fill="#eab308" />
+              <rect x="18" y="63" width="52" height="10" rx="3.5" fill="url(#cd-liq)" stroke="#38bdf8" stroke-width="1.2" />
             </svg>
           </div>
 
           <h1 class="splash-title">CHROMATO-DASH</h1>
-          <p class="splash-subtitle">The R<sub>f</sub> Escape — One-Thumb Separation Arcade</p>
+          <p class="splash-subtitle">The R<sub>f</sub> Escape · Forensic Separation Arcade</p>
 
           <p class="splash-tagline">
-            Pour the reservoir safely below the 10% pencil line, surf dissolved pigments upward, steer past hazards, and lock every spot onto its calibrated R<sub>f</sub> target.
+            Pour the reservoir safely below the 10% pencil line, surf dissolved pigments upward, dodge hazards, and lock every spot onto its calibrated R<sub>f</sub> target.
           </p>
 
           <div class="formula-box">
             <span class="formula-eq">R<sub>f</sub> = d<sub>spot</sub> / d<sub>solvent</sub></span>
-            <span class="formula-rule">20 Forensic Cases · ±0.03 R<sub>f</sub></span>
+            <span class="formula-rule">20 Cases · ±0.03 R<sub>f</sub></span>
           </div>
 
           <div id="splash-progress" class="splash-progress">0 / 20 Cases Cleared · ★ 0 / 60</div>
@@ -124,12 +144,13 @@
             <button id="btn-splash-play" class="btn-primary btn-hero" type="button">▶ Play Case 01</button>
             <div class="splash-row-2">
               <button id="btn-splash-cases" class="btn-secondary" type="button">📋 Cases (20)</button>
-              <button id="btn-splash-tutorial" class="btn-secondary" type="button">📖 Tutorial</button>
+              <button id="btn-splash-scores" class="btn-accent-amber" type="button">🏆 High Scores</button>
             </div>
             <div class="splash-row-2">
+              <button id="btn-splash-tutorial" class="btn-secondary" type="button">📖 Tutorial</button>
               <button id="btn-splash-settings" class="btn-secondary" type="button">⚙ Settings</button>
-              <a id="btn-splash-arcade" class="btn-danger-link" href="../index.html">◀ Arcade Hub</a>
             </div>
+            <a id="btn-splash-arcade" class="btn-danger-link" href="../index.html">◀ Exit to Arcade Hub</a>
           </div>
         </div>
       </section>
@@ -157,7 +178,11 @@
 
       <!-- Post-Run Chromatogram & Calculation Modal -->
       <section id="summary-modal" class="overlay-screen hidden" aria-label="Case Summary"></section>
+
+      <!-- Global Leaderboard Modal -->
+      <section id="leaderboard-modal" class="overlay-screen hidden" aria-label="Global Leaderboard"></section>
     </div>
-
+
+    <script src="/scoreboard/client.js"></script>
   </body>
 </html>

@@ -80,6 +80,12 @@ export const GAMES = {
     maxScore: () => 50_000_000,
     meta: { molecules: int(0, 100_000), chain: int(1, 99) },
   },
+  // Chromato-Dash (/chromato-dash) — career cumulative score across 20 cases
+  'chromato-dash': {
+    boards: (b) => b === 'main',
+    maxScore: () => 80_000,
+    meta: { cases: int(0, 20), stars: int(0, 60) },
+  },
 };
 
 /** Returns cleaned meta (only whitelisted, valid fields) or null if a supplied field is invalid. */

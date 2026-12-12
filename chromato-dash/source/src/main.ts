@@ -6,10 +6,12 @@ import { PlateRect, PlateRenderer } from './render/PlateRenderer';
 import { SettingsStore } from './settings';
 import { LevelTier } from './types/chromatography';
 import { CaseSummaryModal } from './ui/CaseSummaryModal';
+import { LeaderboardModal } from './ui/LeaderboardModal';
 import { MobileHUD } from './ui/MobileHUD';
 import { SettingsMenu } from './ui/SettingsMenu';
 import { TutorialModal } from './ui/TutorialModal';
 import { UVToggle } from './ui/UVToggle';
+import { GamepadController } from './input/GamepadController';
 
 const PROGRESS_STORAGE_KEY = 'alchemix_chromato_dash_v1';
 
@@ -46,8 +48,10 @@ class ChromatoDashApp {
   private hud: MobileHUD;
   private uvToggle: UVToggle;
   private summaryModal: CaseSummaryModal;
+  private leaderboardModal: LeaderboardModal;
   private settingsMenu: SettingsMenu;
   private tutorialModal: TutorialModal;
+  private gamepad: GamepadController;
   private latestPlateRect: PlateRect;
 
   private activePointerId: number | null = null;
@@ -108,6 +112,38 @@ class ChromatoDashApp {
       },
     );
 
+    this.leaderboardModal = new LeaderboardModal(
+      document.getElementById('leaderboard-modal')!,
+      () => this.getCareerStats(),
+    );
+
+    this.gamepad = new GamepadController({
+      isModalBlocking: () =>
+        !this.splashEl.classList.contains('hidden') ||
+        !this.casesModalEl.classList.contains('hidden') ||
+        this.settingsMenu.isOpen() ||
+        this.leaderboardModal.isOpen() ||
+        !document.getElementById('tutorial-modal')!.classList.contains('hidden') ||
+        !document.getElementById('summary-modal')!.classList.contains('hidden'),
+      onToggleSettings: () => {
+        if (this.leaderboardModal.isOpen()) {
+          this.leaderboardModal.close();
+          return;
+        }
+        const isSplash = !this.splashEl.classList.contains('hidden');
+        if (this.settingsMenu.isOpen()) {
+          this.settingsMenu.close();
+        } else {
+          this.settingsMenu.open(!isSplash);
+        }
+      },
+      onConnectionChange: () => {
+        if (this.settingsMenu.isOpen()) {
+          this.settingsMenu.refreshGamepadStatus();
+        }
+      },
+    });
+
     this.settingsMenu = new SettingsMenu(
       document.getElementById('settings-modal')!,
       this.settings,
@@ -118,6 +154,10 @@ class ChromatoDashApp {
           this.pendingStartAfterTutorial = false;
           this.tutorialModal.open(0);
         },
+        onFullscreenChange: () => {
+          setTimeout(() => this.resizeCanvas(), 80);
+        },
+        getGamepadName: () => this.gamepad.getConnectedName(),
       },
     );
 
@@ -138,6 +178,10 @@ class ChromatoDashApp {
         this.summaryModal.hide();
         this.openCasesModal();
       },
+      onLeaderboard: () => {
+        this.audio.play('click');
+        void this.leaderboardModal.open();
+      },
     });
 
     this.resizeCanvas();
@@ -156,6 +200,25 @@ class ChromatoDashApp {
 
     this.lastFrameTs = performance.now();
     requestAnimationFrame((ts) => this.loop(ts));
+  }
+
+  private getCareerStats(): {
+    careerScore: number;
+    casesCleared: number;
+    totalStars: number;
+  } {
+    const casesCleared = LEVELS.filter(
+      (lvl) => (this.progress.starsByLevel[lvl.id] ?? 0) > 0,
+    ).length;
+    const totalStars = LEVELS.reduce(
+      (acc, lvl) => acc + (this.progress.starsByLevel[lvl.id] ?? 0),
+      0,
+    );
+    const careerScore = LEVELS.reduce(
+      (acc, lvl) => acc + (this.progress.bestScoreByLevel[lvl.id] ?? 0),
+      0,
+    );
+    return { careerScore, casesCleared, totalStars };
   }
 
   private findRecommendedCaseIndex(): number {
@@ -273,6 +336,12 @@ class ChromatoDashApp {
       this.openCasesModal();
     });
 
+    document.getElementById('btn-splash-scores')?.addEventListener('click', () => {
+      this.audio.startBgm();
+      this.audio.play('click');
+      void this.leaderboardModal.open();
+    });
+
     document.getElementById('btn-splash-tutorial')?.addEventListener('click', () => {
       this.audio.startBgm();
       this.audio.play('click');
@@ -376,6 +445,10 @@ class ChromatoDashApp {
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (this.leaderboardModal.isOpen()) {
+          this.leaderboardModal.close();
+          return;
+        }
         const isSplash = !this.splashEl.classList.contains('hidden');
         if (this.settingsMenu.isOpen()) {
           this.settingsMenu.close();
@@ -384,8 +457,10 @@ class ChromatoDashApp {
         }
         return;
       }
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
       if (!this.splashEl.classList.contains('hidden')) return;
       if (!this.casesModalEl.classList.contains('hidden')) return;
+      if (this.leaderboardModal.isOpen()) return;
       if (this.settingsMenu.isOpen()) return;
 
       if (e.code === 'Space' || e.code === 'ArrowUp') {
@@ -529,6 +604,7 @@ class ChromatoDashApp {
     const dt = Math.min(0.05, Math.max(0.001, (ts - this.lastFrameTs) / 1000));
     this.lastFrameTs = ts;
 
+    this.gamepad.poll(this.engine);
     this.engine.update(dt);
     this.latestPlateRect = this.renderer.render(
       this.ctx,
