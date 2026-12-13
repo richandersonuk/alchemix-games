@@ -84,6 +84,11 @@
       background-size: 100% 3px, 6px 100%;
       pointer-events: none;
       opacity: 0.85;
+      /* own compositor layer so it stays pinned during mobile scroll */
+      transform: translateZ(0);
+      will-change: transform;
+      height: 100vh; height: 100lvh;
+      bottom: auto;
     }
 
     body::after {
@@ -95,6 +100,15 @@
       z-index: 101;
       pointer-events: none;
       box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.9);
+      transform: translateZ(0);
+      will-change: transform;
+      height: 100vh; height: 100lvh;
+      bottom: auto;
+    }
+
+    /* Big inset shadows are costly to repaint on touch devices; the radial gradient already gives the vignette */
+    @media (pointer: coarse) {
+      body::after { box-shadow: none; }
     }
 
     /* Discreet hub controls: music mute + fullscreen (top-right, above the CRT overlay) */
@@ -220,6 +234,24 @@
       box-shadow: 0 0 16px var(--neon-cyan), 0 2px 0 #008b94;
       transform: translateY(2px);
     }
+
+    .level-deck { margin-top: -1rem; }
+    .level-deck .coin-btn { font-size: 0.6rem; padding: 0.55rem 0.9rem; }
+    .level-deck .coin-btn.active { background: var(--neon-amber); border-color: var(--neon-amber); box-shadow: 0 0 16px var(--neon-amber), 0 2px 0 #9a6b00; }
+    .level-deck .coin-btn:hover { border-color: var(--neon-amber); box-shadow: 0 0 12px rgba(255, 183, 3, 0.4), 0 4px 0 #0f172a; }
+
+    /* Exam level chips (injected from data-levels) */
+    .level-chips { display: flex; gap: 6px; margin-bottom: 0.7rem; }
+    .level-chip {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.5rem;
+      padding: 4px 7px;
+      border-radius: 3px;
+      letter-spacing: 0.05em;
+      border: 1px solid;
+    }
+    .level-chip.gcse { color: #7dd3fc; border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+    .level-chip.alevel { color: #d8b4fe; border-color: #a855f7; background: rgba(168, 85, 247, 0.14); }
 
     /* Game Selection Grid */
     .cabinet-grid {
@@ -493,10 +525,17 @@
       <button type="button" class="coin-btn" data-filter="tablet-only">🖥️ TABLET / PC ONLY</button>
     </nav>
 
+    <!-- Exam Level Filter Chips -->
+    <nav class="filter-deck level-deck" aria-label="Exam Level Filter">
+      <button type="button" class="coin-btn level-btn active" data-level="all">ALL LEVELS</button>
+      <button type="button" class="coin-btn level-btn" data-level="gcse">GCSE</button>
+      <button type="button" class="coin-btn level-btn" data-level="alevel">A-LEVEL</button>
+    </nav>
+
     <!-- Game List: NEW first, then COMING SOON, then the library, each newest first (re-sorted by the script below) -->
     <main class="cabinet-grid">
       <!-- Stoichio-Strike: Ignition Reactor (/stoichio-strike) -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-added="2026-12-02">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="gcse alevel" data-added="2026-12-02">
         <div class="screen-bezel">
           <img src="/stoichio-strike/cartridge.svg" alt="Stoichio-Strike Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -509,7 +548,7 @@
       </article>
 
       <!-- Lattice Lock: Crystal Defender (/lattice-lock) -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-added="2026-11-20">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="gcse alevel" data-added="2026-11-20">
         <div class="screen-bezel">
           <img src="/lattice-lock/cartridge.svg" alt="Lattice Lock Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -522,7 +561,7 @@
       </article>
 
       <!-- Bondlatro (/bondlatro) -->
-      <article class="arcade-card" data-devices="tablet desktop" data-added="2026-11-25">
+      <article class="arcade-card" data-devices="tablet desktop" data-levels="gcse alevel" data-added="2026-11-25">
         <div class="screen-bezel">
           <img src="/bondlatro/cartridge.svg" alt="Bondlatro Cartridge">
           <span class="badge-corner desktop-only">TABLET / PC</span>
@@ -535,7 +574,7 @@
       </article>
 
       <!-- Precipitation Plumber (/precipitation-plumber) -->
-      <article class="arcade-card" data-devices="tablet desktop" data-added="2026-11-28">
+      <article class="arcade-card" data-devices="tablet desktop" data-levels="gcse alevel" data-added="2026-11-28">
         <div class="screen-bezel">
           <img src="/precipitation-plumber/cartridge.svg" alt="Precipitation Plumber Cartridge">
           <span class="badge-corner desktop-only">TABLET / PC</span>
@@ -548,7 +587,7 @@
       </article>
 
       <!-- Collision Course (/collision-course) -->
-      <article class="arcade-card" data-devices="tablet desktop" data-added="2026-11-28">
+      <article class="arcade-card" data-devices="tablet desktop" data-levels="gcse alevel" data-added="2026-11-28">
         <div class="screen-bezel">
           <img src="/collision-course/cartridge.svg" alt="Collision Course Cartridge">
           <span class="badge-corner desktop-only">TABLET / PC</span>
@@ -562,7 +601,7 @@
 
       <!-- Hess's Loop (/hess-loop) - A-Level energetics vector cycle puzzle.
            To update the build: copy hess-loop/source/dist/* here (vite base './'), keeping cartridge.svg. -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-added="2026-12-04">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="alevel" data-added="2026-12-04">
         <div class="screen-bezel">
           <img src="/hess-loop/cartridge.svg" alt="Hess's Loop Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -579,7 +618,7 @@
            To launch: remove the coming-soon badge (top left),
            swap the <span> below for <a href="/hazmat-hero/" class="arcade-trigger-btn">START THE SHIFT</a>,
            and set data-added to the launch date (that shows the NEW tag for a week). -->
-      <article class="arcade-card" data-devices="tablet desktop" data-added="2026-12-08">
+      <article class="arcade-card" data-devices="tablet desktop" data-levels="gcse alevel" data-added="2026-12-08">
         <div class="screen-bezel">
           <img src="/hazmat-hero/cartridge.svg" alt="HazMat Hero Cartridge">
           <span class="badge-corner coming-soon" style="right:auto;left:8px;">COMING SOON</span>
@@ -598,7 +637,7 @@
            To launch: remove the coming-soon badge (top left),
            swap the <span> below for <a href="/the-siphon-district-hydrology/" class="arcade-trigger-btn">OPEN THE SIPHON</a>,
            and set data-added to the launch date (that shows the NEW tag for a week). -->
-      <article class="arcade-card" data-devices="tablet desktop" data-added="2026-12-07">
+      <article class="arcade-card" data-devices="tablet desktop" data-levels="gcse alevel" data-added="2026-12-07">
         <div class="screen-bezel">
           <img src="/the-siphon-district-hydrology/cartridge.svg" alt="The Siphon: District Hydrology Cartridge">
           <span class="badge-corner coming-soon" style="right:auto;left:8px;">COMING SOON</span>
@@ -612,7 +651,7 @@
       </article>
 
       <!-- Covalent Cascade (/covalent-cascade) - Puyo Polymer covalent bonding arcade. -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-added="2026-12-12">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="gcse alevel" data-added="2026-12-12">
         <div class="screen-bezel">
           <img src="/covalent-cascade/cartridge.svg" alt="Covalent Cascade Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -626,7 +665,7 @@
 
       <!-- Chromato-Dash (/chromato-dash) - KS3 / GCSE / AS chromatography separation arcade.
            To update the build: copy chromato-dash/source/dist/* here (vite base './'), keeping cartridge.svg. -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-added="2026-12-12">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="gcse alevel" data-added="2026-12-12">
         <div class="screen-bezel">
           <img src="/chromato-dash/cartridge.svg" alt="Chromato-Dash Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -640,7 +679,7 @@
 
       <!-- Spectra Sleuth (/spectra-sleuth) - A-Level spectroscopy checkpoint inspection game.
            To update the build: copy spectra-sleuth/dist/* here (vite base './'), keeping cartridge.svg. -->
-      <article class="arcade-card" data-devices="tablet desktop" data-added="2026-12-01">
+      <article class="arcade-card" data-devices="tablet desktop" data-levels="alevel" data-added="2026-12-01">
         <div class="screen-bezel">
           <img src="/spectra-sleuth/cartridge.svg" alt="Spectra Sleuth Cartridge">
           <span class="badge-corner desktop-only">TABLET / PC</span>
@@ -653,7 +692,7 @@
       </article>
 
       <!-- Mechanism Maestro (/mechanism-maestro) -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-added="2026-11-23">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="alevel" data-added="2026-11-23">
         <div class="screen-bezel">
           <img src="/mechanism-maestro/cartridge.svg" alt="Mechanism Maestro Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -666,7 +705,7 @@
       </article>
 
       <!-- Titration Rush (/titration-rush) - keyboard / gamepad only. -->
-      <article class="arcade-card" data-devices="desktop" data-added="2026-12-09">
+      <article class="arcade-card" data-devices="desktop" data-levels="gcse alevel" data-added="2026-12-09">
         <div class="screen-bezel">
           <img src="/titration-rush/cartridge.svg" alt="Titration Rush Cartridge">
           <span class="badge-corner desktop-only">PC / GAMEPAD</span>
@@ -679,7 +718,7 @@
       </article>
 
       <!-- Subatomic Sorter: ShellShock (/subatomic-sorter) -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-added="2026-11-01">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="gcse alevel" data-added="2026-11-01">
         <div class="screen-bezel">
           <img src="/subatomic-sorter/cartridge.svg" alt="Subatomic Sorter Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -692,7 +731,7 @@
       </article>
 
       <!-- Redox Rogue (/redox-rogue) -->
-      <article class="arcade-card" data-devices="tablet desktop" data-added="2026-11-01">
+      <article class="arcade-card" data-devices="tablet desktop" data-levels="alevel" data-added="2026-11-01">
         <div class="screen-bezel">
           <img src="/redox-rogue/cartridge.svg" alt="Redox Rogue Cartridge">
           <span class="badge-corner desktop-only">TABLET / PC</span>
@@ -705,7 +744,7 @@
       </article>
 
       <!-- Qualitative Analysis Detective (QAD) -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-added="2026-11-01">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="gcse alevel" data-added="2026-11-01">
         <div class="screen-bezel">
           <img src="/QAD/cartridge.svg" alt="Qualitative Analysis Detective Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -718,7 +757,7 @@
       </article>
 
       <!-- Orbital Blitz (econfigs) -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-added="2026-11-01">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="alevel" data-added="2026-11-01">
         <div class="screen-bezel">
           <img src="/econfigs/cartridge.svg" alt="Orbital Blitz Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -731,7 +770,7 @@
       </article>
 
       <!-- ChemTycoon -->
-      <article class="arcade-card" data-devices="tablet desktop" data-added="2026-11-01">
+      <article class="arcade-card" data-devices="tablet desktop" data-levels="gcse alevel" data-added="2026-11-01">
         <div class="screen-bezel">
           <img src="/chem-tycoon/cartridge.svg" alt="Chem-Tycoon Cartridge">
           <span class="badge-corner desktop-only">TABLET / PC</span>
@@ -744,7 +783,7 @@
       </article>
 
       <!-- Science Saviour -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-added="2026-11-01">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="gcse alevel" data-added="2026-11-01">
         <div class="screen-bezel">
           <img src="/science-saviour/cartridge.svg" alt="Science Saviour Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -801,9 +840,41 @@
       bezel.appendChild(tag);
     });
 
+    // Exam level chips at the top of each card's text, from data-levels.
+    const LEVEL_LABELS = { gcse: 'GCSE', alevel: 'A-LEVEL' };
+    cards.forEach(card => {
+      const details = card.querySelector('.card-details');
+      const levels = (card.dataset.levels || '').split(/\s+/).filter(l => LEVEL_LABELS[l]);
+      if (!details || !levels.length) return;
+      const row = document.createElement('div');
+      row.className = 'level-chips';
+      levels.forEach(l => {
+        const chip = document.createElement('span');
+        chip.className = 'level-chip ' + l;
+        chip.textContent = LEVEL_LABELS[l];
+        row.appendChild(chip);
+      });
+      details.insertBefore(row, details.querySelector('.game-name'));
+    });
+
+    let deviceFilter = 'all';
+    let levelFilter = 'all';
+    const levelBtns = document.querySelectorAll('.level-btn');
+    levelBtns.forEach(btn => btn.addEventListener('click', () => {
+      levelFilter = btn.dataset.level;
+      levelBtns.forEach(b => b.classList.toggle('active', b === btn));
+      applyFilters();
+    }));
+
     function applyDeviceFilter(filter) {
+      deviceFilter = filter;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const filter = deviceFilter;
       filterBtns.forEach(b => {
-        b.classList.toggle('active', b.dataset.filter === filter);
+        if (!b.classList.contains('level-btn')) b.classList.toggle('active', b.dataset.filter === filter);
       });
 
       cards.forEach(card => {
@@ -814,11 +885,13 @@
         } else if (filter === 'tablet-only') {
           visible = !supported.includes('mobile');
         }
+        if (levelFilter !== 'all' && !(card.dataset.levels || '').split(/\s+/).includes(levelFilter)) visible = false;
         card.classList.toggle('hidden', !visible);
       });
     }
 
     filterBtns.forEach(btn => {
+      if (btn.classList.contains('level-btn')) return;
       btn.addEventListener('click', () => {
         applyDeviceFilter(btn.dataset.filter);
       });
