@@ -107,7 +107,11 @@ window.mmApplyFullscreen = mmApplyFullscreen;
 			if (current > 0 && total > 0) { progress.value = current; progress.max = total; }
 			else { progress.removeAttribute('value'); progress.removeAttribute('max'); }
 		},
-	}).then(function () { overlay.remove(); }, function (err) {
+	}).then(function () {
+		overlay.remove();
+		const hubBtn = document.getElementById('quit-hub-btn');
+		if (hubBtn) { hubBtn.remove(); }
+	}, function (err) {
 		console.error(err);
 		notice.style.display = 'block';
 		notice.textContent = (err instanceof Error) ? err.message : String(err);
