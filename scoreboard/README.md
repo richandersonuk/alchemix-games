@@ -11,6 +11,7 @@ Live API: https://alchemix-games-scores.alchemix-games.workers.dev (Worker `alch
 | Chromato-Dash | main; meta `cases`, `stars` | `/api/games/chromato-dash/scores` |
 | Covalent Cascade | main; meta `molecules`, `chain` | `/api/games/covalent-cascade/scores` |
 | Lattice Lock | main | `/api/scores` (server recomputes the score from the run summary) |
+| Mitosis Mania (Godot) | `ENDLESS`, `CAMPAIGN`; class code = `tag` | `/api/games/mitosis-mania/scores` |
 | Orbital Blitz (`econfigs`) | `BLITZ`, `GAUNTLET`, `DAILY-YYYY-MM-DD`; class code = `tag` | `/api/games/econfigs/scores` |
 | QAD | main | `/api/games/qad/scores` |
 | Science Saviour | main | `/api/games/science-saviour/scores` |

@@ -86,6 +86,18 @@ export const GAMES = {
     maxScore: () => 80_000,
     meta: { cases: int(0, 20), stars: int(0, 60) },
   },
+  // Mitosis Mania: Cell Cycle Dash (/mitosis-mania, Godot)
+  'mitosis-mania': {
+    boards: (b) => b === 'ENDLESS' || b === 'CAMPAIGN' || b === 'main',
+    maxScore: (b) => (b === 'CAMPAIGN' ? 250_000 : 10_000_000),
+    tag: pattern(/^[A-Z0-9]{2,8}$/),
+    meta: {
+      generation: int(1, 999),
+      level: int(1, 5),
+      grade: oneOf('S', 'A', 'B', 'C'),
+      stability: int(0, 100),
+    },
+  },
 };
 
 /** Returns cleaned meta (only whitelisted, valid fields) or null if a supplied field is invalid. */
