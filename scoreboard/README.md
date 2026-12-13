@@ -8,6 +8,7 @@ Live API: https://alchemix-games-scores.alchemix-games.workers.dev (Worker `alch
 | Game | Board(s) | Endpoint |
 |---|---|---|
 | Bondlatro (Godot) | main; meta `ante` 1–99, `mode` `STANDARD`/`CHALLENGE`/`ENDLESS` | `/api/games/bondlatro/scores` |
+| Chromato-Dash | main; meta `cases`, `stars` | `/api/games/chromato-dash/scores` |
 | Covalent Cascade | main; meta `molecules`, `chain` | `/api/games/covalent-cascade/scores` |
 | Lattice Lock | main | `/api/scores` (server recomputes the score from the run summary) |
 | Orbital Blitz (`econfigs`) | `BLITZ`, `GAUNTLET`, `DAILY-YYYY-MM-DD`; class code = `tag` | `/api/games/econfigs/scores` |

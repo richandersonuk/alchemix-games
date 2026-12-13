@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220">
+  <defs>
+    <linearGradient id="hh-shell" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a2e40" />
+      <stop offset="55%" stop-color="#14161f" />
+      <stop offset="100%" stop-color="#0b0c0f" />
+    </linearGradient>
+    <linearGradient id="hh-shell-edge" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffb347" />
+      <stop offset="50%" stop-color="#f26b1d" />
+      <stop offset="100%" stop-color="#a8420f" />
+    </linearGradient>
+    <linearGradient id="hh-label" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1b2d4f" />
+      <stop offset="62%" stop-color="#14161f" />
+      <stop offset="100%" stop-color="#1c1d22" />
+    </linearGradient>
+    <linearGradient id="hh-gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffe08a" />
+      <stop offset="50%" stop-color="#eab308" />
+      <stop offset="100%" stop-color="#a16207" />
+    </linearGradient>
+    <pattern id="hh-hazard" width="12" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="8" fill="#f26b1d" />
+      <rect x="6" width="6" height="8" fill="#0b0c0f" />
+    </pattern>
+  </defs>
+
+  <!-- Outer Drop Shadow -->
+  <rect x="28" y="14" width="164" height="174" rx="10" fill="#020408" opacity="0.82" />
+
+  <!-- Bottom PCB Connector Housing -->
+  <rect x="44" y="176" width="132" height="28" rx="4" fill="#14161f" stroke="#f26b1d" stroke-width="2" />
+  <rect x="50" y="180" width="120" height="22" rx="2" fill="#1c1d22" stroke="#a8420f" stroke-width="1" />
+
+  <!-- Gold Edge Connector Pins -->
+  <g fill="url(#hh-gold)">
+    <rect x="55" y="182" width="6" height="19" rx="1" />
+    <rect x="65" y="182" width="6" height="19" rx="1" />
+    <rect x="75" y="182" width="6" height="19" rx="1" />
+    <rect x="85" y="182" width="6" height="19" rx="1" />
+    <rect x="95" y="182" width="6" height="19" rx="1" />
+    <rect x="105" y="182" width="6" height="19" rx="1" />
+    <rect x="115" y="182" width="6" height="19" rx="1" />
+    <rect x="125" y="182" width="6" height="19" rx="1" />
+    <rect x="135" y="182" width="6" height="19" rx="1" />
+    <rect x="145" y="182" width="6" height="19" rx="1" />
+    <rect x="155" y="182" width="6" height="19" rx="1" />
+    <rect x="163" y="182" width="4" height="19" rx="1" />
+  </g>
+
+  <!-- Main Cartridge Body with Left Notch -->
+  <path d="M 38 14 H 180 A 8 8 0 0 1 188 22 V 174 A 6 6 0 0 1 182 180 H 38 A 6 6 0 0 1 32 174 V 32 L 44 20 V 14 Z"
+        fill="url(#hh-shell)" stroke="url(#hh-shell-edge)" stroke-width="2.5" />
+
+  <!-- Top Grip Spine Ribs -->
+  <rect x="52" y="18" width="124" height="18" rx="3" fill="#0b0c0f" stroke="#a8420f" stroke-width="1" />
+  <g stroke="#f26b1d" stroke-width="1.8" stroke-linecap="round">
+    <line x1="60" y1="22" x2="168" y2="22" />
+    <line x1="60" y1="27" x2="168" y2="27" />
+    <line x1="60" y1="32" x2="168" y2="32" />
+  </g>
+
+  <!-- Side Grip Grooves -->
+  <g fill="#0b0c0f" stroke="#a8420f" stroke-width="0.8">
+    <rect x="33" y="52" width="7" height="5" rx="1" />
+    <rect x="33" y="62" width="7" height="5" rx="1" />
+    <rect x="33" y="72" width="7" height="5" rx="1" />
+    <rect x="33" y="82" width="7" height="5" rx="1" />
+    <rect x="180" y="52" width="7" height="5" rx="1" />
+    <rect x="180" y="62" width="7" height="5" rx="1" />
+    <rect x="180" y="72" width="7" height="5" rx="1" />
+    <rect x="180" y="82" width="7" height="5" rx="1" />
+  </g>
+
+  <!-- Cartridge Label Art Window -->
+  <rect x="46" y="42" width="128" height="128" rx="5" fill="url(#hh-label)" stroke="#f26b1d" stroke-width="1.8" />
+
+  <!-- Top & Bottom Hazard Stripes -->
+  <rect x="48" y="44" width="124" height="6" fill="url(#hh-hazard)" />
+  <rect x="48" y="162" width="124" height="6" fill="url(#hh-hazard)" />
+
+  <!-- Cardigan Bay Moon & Welsh Hills -->
+  <circle cx="154" cy="64" r="6" fill="#eee3c4" />
+  <circle cx="156" cy="63" r="5" fill="#1b2d4f" />
+  <path d="M 48 112 L 74 96 L 98 104 L 128 92 L 154 102 L 172 95 V 126 H 48 Z" fill="#1e3a2b" />
+  <path d="M 48 116 L 82 104 L 116 112 L 146 102 L 172 110 V 126 H 48 Z" fill="#2f5c3a" />
+
+  <!-- Aberystwyth Tarmac Road -->
+  <rect x="48" y="124" width="124" height="20" fill="#1c1d22" />
+  <rect x="48" y="124" width="124" height="2" fill="#5d6270" />
+  <g fill="#eee3c4">
+    <rect x="54" y="133" width="12" height="2" />
+    <rect x="76" y="133" width="12" height="2" />
+    <rect x="98" y="133" width="12" height="2" />
+    <rect x="120" y="133" width="12" height="2" />
+    <rect x="142" y="133" width="12" height="2" />
+  </g>
+
+  <!-- 1994 Ceredigion HazMat Response Van (Pixel Art) -->
+  <!-- Roof beacon + glow -->
+  <rect x="88" y="102" width="8" height="4" fill="#ffe08a" opacity="0.45" />
+  <rect x="90" y="103" width="4" height="3" fill="#ffb347" />
+  <!-- Roof rack -->
+  <rect x="66" y="104" width="22" height="2" fill="#7c818d" />
+  <!-- Van Body -->
+  <path d="M 62 106 H 100 L 108 114 H 116 V 126 H 62 Z" fill="#eee3c4" />
+  <!-- Safety Orange Stripe -->
+  <polygon points="62,118 102,114 116,114 116,119 62,123" fill="#f26b1d" />
+  <!-- Cab Window -->
+  <polygon points="94,108 100,108 106,114 94,114" fill="#ffb347" />
+  <!-- Headlight Beam -->
+  <polygon points="116,118 148,113 148,128 116,122" fill="#ffe08a" opacity="0.28" />
+  <!-- Wheels -->
+  <rect x="68" y="123" width="9" height="7" rx="2" fill="#0b0c0f" />
+  <rect x="70" y="125" width="5" height="3" fill="#7c818d" />
+  <rect x="100" y="123" width="9" height="7" rx="2" fill="#0b0c0f" />
+  <rect x="102" y="125" width="5" height="3" fill="#7c818d" />
+
+  <!-- Leaking Drum & Toxic Lime Glow -->
+  <ellipse cx="152" cy="128" rx="11" ry="3" fill="#b6f22e" opacity="0.55" />
+  <rect x="146" y="112" width="11" height="15" rx="1" fill="#2f5778" stroke="#7c818d" stroke-width="1" />
+  <rect x="148" y="117" width="7" height="5" fill="#ffd800" />
+  <circle cx="151" cy="107" r="2.5" fill="#b6f22e" opacity="0.7" />
+  <circle cx="155" cy="102" r="3" fill="#b6f22e" opacity="0.5" />
+
+  <!-- Title Banner -->
+  <text x="110" y="64" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="14" fill="#f26b1d" letter-spacing="1">HAZMAT HERO</text>
+  <text x="110" y="76" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="7.5" fill="#ffe08a" letter-spacing="0.8">CEREDIGION RESPONSE</text>
+  <text x="110" y="156" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="6.5" fill="#8fc1b5" letter-spacing="0.5">WJEC GCSE 2026  UNIT 2 &amp; 5</text>
+</svg>

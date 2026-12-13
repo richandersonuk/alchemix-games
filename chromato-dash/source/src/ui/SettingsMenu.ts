@@ -4,6 +4,18 @@ import { SettingsStore } from '../settings';
 export interface SettingsMenuCallbacks {
   onQuitToSplash: () => void;
   onOpenTutorial: () => void;
+  onFullscreenChange?: () => void;
+  getGamepadName?: () => string | null;
+}
+
+interface WebkitDocument extends Document {
+  webkitFullscreenElement?: Element | null;
+  webkitFullscreenEnabled?: boolean;
+  webkitExitFullscreen?: () => Promise<void> | void;
+}
+
+interface WebkitElement extends HTMLElement {
+  webkitRequestFullscreen?: () => Promise<void> | void;
 }
 
 export class SettingsMenu {
@@ -15,11 +27,14 @@ export class SettingsMenu {
     private audio: AudioManager,
     private callbacks: SettingsMenuCallbacks,
   ) {
-    document.addEventListener('fullscreenchange', () => {
+    const onFsChange = (): void => {
       if (this.isOpen()) {
         this.refreshFullscreenButton();
       }
-    });
+      this.callbacks.onFullscreenChange?.();
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
 
     this.el.addEventListener('click', (e) => {
       if (e.target === this.el) {
@@ -36,16 +51,30 @@ export class SettingsMenu {
     this.el.classList.add('hidden');
   }
 
+  public refreshGamepadStatus(): void {
+    const el = this.el.querySelector('#pad-status-pill') as HTMLElement | null;
+    if (!el) return;
+    const padName = this.callbacks.getGamepadName?.() ?? null;
+    if (padName) {
+      const shortName = padName.length > 26 ? `${padName.slice(0, 26)}…` : padName;
+      el.className = 'pad-status-pill connected';
+      el.textContent = `🎮 Connected: ${shortName}`;
+    } else {
+      el.className = 'pad-status-pill';
+      el.textContent = 'No controller detected — press any button';
+    }
+  }
+
   public open(showSplashOption = true): void {
     this.showSplashOption = showSplashOption;
     const v = this.settings.values;
-    const canFullscreen = Boolean(document.documentElement.requestFullscreen);
+    const canFullscreen = this.isFullscreenSupported();
 
     this.el.innerHTML = `
       <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-label="Settings Menu">
         <div class="modal-header">
           <div>
-            <div class="modal-kicker">AUDIO &amp; DISPLAY</div>
+            <div class="modal-kicker">AUDIO, DISPLAY &amp; INPUT</div>
             <h2 class="modal-heading">Settings</h2>
           </div>
           <button id="btn-set-close" class="icon-btn" type="button">✕ Close</button>
@@ -55,7 +84,7 @@ export class SettingsMenu {
           <div class="setting-row">
             <div class="setting-info">
               <span class="setting-title">Fullscreen Mode</span>
-              <span class="setting-sub">${canFullscreen ? 'Expand plate to fill screen' : 'Browser restricts fullscreen'}</span>
+              <span id="set-fs-sub" class="setting-sub">${canFullscreen ? 'Expand plate to fill screen' : 'Browser restricts fullscreen'}</span>
             </div>
             <button id="btn-set-fullscreen" class="btn-secondary compact-btn" type="button"></button>
           </div>
@@ -83,6 +112,12 @@ export class SettingsMenu {
             </div>
             <input id="slider-sfx" type="range" min="0" max="100" step="1" value="${Math.round(v.sfxVolume * 100)}" />
           </div>
+
+          <div class="setting-row slider-row">
+            <span class="setting-title">Controller Support</span>
+            <div id="pad-status-pill" class="pad-status-pill">No controller detected — press any button</div>
+            <div class="pad-legend">A/RT: Pour &amp; Surf · Stick/D-Pad: Steer · B/RB: Burst · X/LB: UV/Quick Fill · Y: Solvent · Start: Settings</div>
+          </div>
         </div>
 
         <div class="settings-links">
@@ -103,6 +138,7 @@ export class SettingsMenu {
 
     this.el.classList.remove('hidden');
     this.refreshFullscreenButton();
+    this.refreshGamepadStatus();
 
     const q = <T extends HTMLElement>(sel: string) =>
       this.el.querySelector(sel) as T | null;
@@ -161,24 +197,52 @@ export class SettingsMenu {
     });
   }
 
+  private isFullscreenSupported(): boolean {
+    const doc = document as WebkitDocument;
+    const root = document.documentElement as WebkitElement;
+    return Boolean(
+      doc.fullscreenEnabled ||
+        doc.webkitFullscreenEnabled ||
+        root.requestFullscreen ||
+        root.webkitRequestFullscreen,
+    );
+  }
+
+  private getFullscreenElement(): Element | null {
+    const doc = document as WebkitDocument;
+    return doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+  }
+
   private toggleFullscreen(): void {
-    const root = document.documentElement;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else if (root.requestFullscreen) {
-      root.requestFullscreen().catch(() => {});
+    const doc = document as WebkitDocument;
+    const root = document.documentElement as WebkitElement;
+    try {
+      if (this.getFullscreenElement()) {
+        const res = (doc.exitFullscreen ?? doc.webkitExitFullscreen)?.call(doc);
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      } else {
+        const res = (root.requestFullscreen ?? root.webkitRequestFullscreen)?.call(root);
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    } catch {
+      // ignore unsupported fullscreen invocation
     }
   }
 
   private refreshFullscreenButton(): void {
     const btn = this.el.querySelector('#btn-set-fullscreen') as HTMLButtonElement | null;
+    const sub = this.el.querySelector('#set-fs-sub') as HTMLElement | null;
     if (!btn) return;
-    if (!document.documentElement.requestFullscreen) {
+    if (!this.isFullscreenSupported()) {
       btn.textContent = 'Unavailable';
       btn.disabled = true;
       return;
     }
     btn.disabled = false;
-    btn.textContent = document.fullscreenElement ? 'Exit Fullscreen' : 'Enter Fullscreen';
+    const isFs = Boolean(this.getFullscreenElement());
+    btn.textContent = isFs ? 'Exit Fullscreen' : 'Enter Fullscreen';
+    if (sub) {
+      sub.textContent = isFs ? 'Active (Full Screen)' : 'Expand plate to fill screen';
+    }
   }
 }

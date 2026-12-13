@@ -13,16 +13,16 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     body: 'Before capillary rise begins, pour solvent into the green 4%–9% safe band below the 2B graphite baseline. If the reservoir covers the 10% pencil line, your ink spots dissolve into the beaker and the run fails.',
     tip: 'Pencil graphite is insoluble in water & organic solvents; ink baseline lines would streak.',
     svg: `
-      <svg viewBox="0 0 220 110" class="tut-svg" aria-hidden="true">
-        <rect x="35" y="8" width="150" height="94" rx="8" fill="#0b1529" stroke="#334155" stroke-width="2"/>
-        <rect x="52" y="14" width="116" height="82" rx="4" fill="#f8f5ec"/>
-        <rect x="52" y="74" width="116" height="10" fill="rgba(16,185,129,0.28)"/>
-        <rect x="44" y="78" width="132" height="22" rx="4" fill="rgba(56,189,248,0.38)" stroke="#38bdf8" stroke-width="1.8"/>
-        <line x1="52" y1="68" x2="168" y2="68" stroke="#334155" stroke-width="2"/>
-        <circle cx="88" cy="68" r="5" fill="#facc15"/>
-        <circle cx="132" cy="68" r="5" fill="#ef4444"/>
-        <text x="110" y="61" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">10% PENCIL BASELINE</text>
-        <text x="110" y="93" text-anchor="middle" font-size="8" font-weight="800" fill="#e0f2fe">SAFE RESERVOIR (4%–9%)</text>
+      <svg viewBox="0 0 280 116" class="tut-svg" aria-hidden="true">
+        <rect x="42" y="8" width="196" height="100" rx="10" fill="#091326" stroke="#334155" stroke-width="2"/>
+        <rect x="64" y="14" width="152" height="88" rx="5" fill="#f8f5ec"/>
+        <rect x="64" y="74" width="152" height="10" fill="rgba(16,185,129,0.28)"/>
+        <rect x="54" y="79" width="172" height="23" rx="5" fill="rgba(56,189,248,0.42)" stroke="#38bdf8" stroke-width="1.8"/>
+        <line x1="64" y1="68" x2="216" y2="68" stroke="#334155" stroke-width="2"/>
+        <circle cx="110" cy="68" r="5" fill="#facc15" stroke="#854d0e" stroke-width="1"/>
+        <circle cx="170" cy="68" r="5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+        <text x="140" y="58" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e293b">10% PENCIL BASELINE</text>
+        <text x="140" y="94" text-anchor="middle" font-size="8.5" font-weight="800" fill="#e0f2fe">SAFE RESERVOIR (4%–9%)</text>
       </svg>`,
   },
   {
@@ -31,14 +31,15 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     body: 'Once solvent crosses the baseline, Press & Hold anywhere on the plate to dissolve the active spot into the rising Mobile Phase. Release your thumb to bind it onto the Stationary Phase inside its glowing target gate.',
     tip: 'Spots lock automatically once stationary inside their target Rf zone (±0.03), then the next dye becomes active.',
     svg: `
-      <svg viewBox="0 0 220 110" class="tut-svg" aria-hidden="true">
-        <rect x="45" y="10" width="130" height="90" rx="5" fill="#f1f5f9" stroke="#475569"/>
-        <rect x="45" y="34" width="130" height="14" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-dasharray="3 2"/>
-        <path d="M45 24 Q110 19 175 24" fill="none" stroke="#0284c7" stroke-width="2.5"/>
-        <circle cx="110" cy="41" r="8" fill="#ef4444" stroke="#10b981" stroke-width="2.5"/>
-        <path d="M110 74 L110 53" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
-        <polygon points="110,48 104,57 116,57" fill="#0284c7"/>
-        <text x="148" y="44" font-size="8" font-weight="800" fill="#0f172a">LOCK ✓</text>
+      <svg viewBox="0 0 280 116" class="tut-svg" aria-hidden="true">
+        <rect x="52" y="10" width="176" height="96" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+        <rect x="52" y="34" width="176" height="16" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-dasharray="3 2"/>
+        <path d="M52 24 Q140 18 228 24" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+        <circle cx="132" cy="42" r="8" fill="#ef4444" stroke="#10b981" stroke-width="2.5"/>
+        <path d="M132 79 L132 55" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="132,49 126,58 138,58" fill="#0284c7"/>
+        <rect x="164" y="36" width="52" height="12" rx="4" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="1"/>
+        <text x="190" y="45" text-anchor="middle" font-size="8" font-weight="800" fill="#065f46">LOCK ✓</text>
       </svg>`,
   },
   {
@@ -47,11 +48,11 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     body: 'Watch the left ruler: Rf = distance moved by spot ÷ distance moved by solvent front. A more soluble pigment spends more time in the mobile phase and climbs faster toward Rf = 0.80–0.85.',
     tip: 'Always stop each dye in order (lowest target Rf first) before the rising meniscus escapes past the 90% limit.',
     svg: `
-      <svg viewBox="0 0 220 110" class="tut-svg" aria-hidden="true">
-        <rect x="20" y="10" width="180" height="90" rx="8" fill="#0f172a" stroke="#334155"/>
-        <text x="110" y="42" text-anchor="middle" font-size="16" font-weight="900" fill="#fbbf24">Rf = d(spot) / d(solvent)</text>
-        <text x="110" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#38bdf8">Example: 45 mm / 90 mm = 0.50</text>
-        <text x="110" y="84" text-anchor="middle" font-size="9" font-weight="700" fill="#34d399">Allowed Exam Tolerance: ±0.03 Rf</text>
+      <svg viewBox="0 0 280 116" class="tut-svg" aria-hidden="true">
+        <rect x="14" y="10" width="252" height="96" rx="10" fill="#0b1326" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+        <text x="140" y="43" text-anchor="middle" font-size="14" font-weight="900" font-family="Fira Code, ui-monospace, monospace" fill="#fbbf24">Rf = d(spot) / d(solvent)</text>
+        <text x="140" y="67" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Fira Code, ui-monospace, monospace" fill="#38bdf8">Example: 45 mm / 90 mm = 0.50</text>
+        <text x="140" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#34d399">Allowed Exam Tolerance: ±0.03 Rf</text>
       </svg>`,
   },
   {
@@ -60,13 +61,14 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     body: 'Keep holding while dragging your thumb Left or Right to steer around 2B graphite smudges, pen smears, and dry evaporation pockets. Flick upward (or tap ⚡ BURST) for a capillary speed surge.',
     tip: 'Avoiding smears preserves purity and awards the full 3-star practical rating!',
     svg: `
-      <svg viewBox="0 0 220 110" class="tut-svg" aria-hidden="true">
-        <rect x="45" y="10" width="130" height="90" rx="5" fill="#f8f5ec" stroke="#475569"/>
-        <rect x="65" y="42" width="42" height="16" rx="5" fill="rgba(136,19,55,0.4)" stroke="#be123c"/>
-        <text x="86" y="53" text-anchor="middle" font-size="7" font-weight="800" fill="#0f172a">Smear</text>
-        <path d="M86 84 C115 72, 138 56, 132 26" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-dasharray="4 3"/>
-        <circle cx="132" cy="26" r="7" fill="#8b5cf6" stroke="#0f172a" stroke-width="2"/>
-        <text x="148" y="80" font-size="9" font-weight="800" fill="#0284c7">← Drag →</text>
+      <svg viewBox="0 0 280 116" class="tut-svg" aria-hidden="true">
+        <rect x="52" y="10" width="176" height="96" rx="6" fill="#f8f5ec" stroke="#475569" stroke-width="1.5"/>
+        <rect x="74" y="42" width="54" height="18" rx="6" fill="rgba(136,19,55,0.35)" stroke="#be123c" stroke-width="1.4"/>
+        <text x="101" y="54" text-anchor="middle" font-size="8" font-weight="800" fill="#881337">Smear</text>
+        <path d="M101 88 C138 74, 166 56, 160 28" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-dasharray="4 3"/>
+        <circle cx="160" cy="28" r="7.5" fill="#8b5cf6" stroke="#0f172a" stroke-width="2"/>
+        <rect x="160" y="76" width="56" height="15" rx="4" fill="rgba(2,132,199,0.14)" stroke="#0284c7" stroke-width="1"/>
+        <text x="188" y="87" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0369a1">← Drag →</text>
       </svg>`,
   },
   {
@@ -75,13 +77,13 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     body: 'If a non-polar chlorophyll or organic dye stays stuck in Water (Rf = 0), tap the Mobile Phase button at the bottom to flip to Propanone or Ethanol! For colourless sugars/amino acids, tap UV/NIN or double-tap the plate.',
     tip: 'UV 254nm reveals quenched dark pharmaceutical spots on F254 silica plates.',
     svg: `
-      <svg viewBox="0 0 220 110" class="tut-svg" aria-hidden="true">
-        <rect x="25" y="14" width="80" height="82" rx="8" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.8"/>
-        <text x="65" y="48" text-anchor="middle" font-size="10" font-weight="900" fill="#38bdf8">H₂O → (CH₃)₂CO</text>
-        <text x="65" y="68" text-anchor="middle" font-size="8" font-weight="700" fill="#cbd5e1">Switch Solvent</text>
-        <rect x="115" y="14" width="80" height="82" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
-        <text x="155" y="48" text-anchor="middle" font-size="12" font-weight="900" fill="#6ee7b7">UV 254nm</text>
-        <text x="155" y="68" text-anchor="middle" font-size="8" font-weight="700" fill="#d1fae5">Reveal Colourless</text>
+      <svg viewBox="0 0 280 116" class="tut-svg" aria-hidden="true">
+        <rect x="12" y="14" width="122" height="88" rx="10" fill="#0b1326" stroke="#2dd4bf" stroke-width="1.6"/>
+        <text x="73" y="50" text-anchor="middle" font-size="10.5" font-weight="900" font-family="Fira Code, ui-monospace, monospace" fill="#38bdf8">H₂O → (CH₃)₂CO</text>
+        <text x="73" y="74" text-anchor="middle" font-size="8.5" font-weight="700" fill="#cbd5e1">Switch Solvent</text>
+        <rect x="146" y="14" width="122" height="88" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.6"/>
+        <text x="207" y="50" text-anchor="middle" font-size="12" font-weight="900" font-family="Fira Code, ui-monospace, monospace" fill="#6ee7b7">UV 254nm</text>
+        <text x="207" y="74" text-anchor="middle" font-size="8.5" font-weight="700" fill="#d1fae5">Reveal Colourless</text>
       </svg>`,
   },
 ];

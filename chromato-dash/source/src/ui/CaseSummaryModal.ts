@@ -5,16 +5,19 @@ export class CaseSummaryModal {
   private onRetry: () => void;
   private onNextCase: () => void;
   private onMenu: () => void;
+  private onLeaderboard: () => void;
 
   constructor(callbacks: {
     onRetry: () => void;
     onNextCase: () => void;
     onMenu: () => void;
+    onLeaderboard: () => void;
   }) {
     this.modalEl = document.getElementById('summary-modal')!;
     this.onRetry = callbacks.onRetry;
     this.onNextCase = callbacks.onNextCase;
     this.onMenu = callbacks.onMenu;
+    this.onLeaderboard = callbacks.onLeaderboard;
   }
 
   public show(summary: CaseRunSummary, hasNextCase: boolean): void {
@@ -92,10 +95,11 @@ export class CaseSummaryModal {
 
         <div class="summary-actions">
           <button id="btn-summary-menu" class="btn-secondary" type="button">Cases</button>
+          <button id="btn-summary-board" class="btn-accent-amber" type="button">🏆 Board</button>
           <button id="btn-summary-retry" class="btn-secondary" type="button">Retry</button>
           ${
             hasNextCase
-              ? '<button id="btn-summary-next" class="btn-primary" type="button">Next Case ▶</button>'
+              ? '<button id="btn-summary-next" class="btn-primary" type="button">Next ▶</button>'
               : ''
           }
         </div>
@@ -107,6 +111,9 @@ export class CaseSummaryModal {
     document
       .getElementById('btn-summary-menu')
       ?.addEventListener('click', () => this.onMenu());
+    document
+      .getElementById('btn-summary-board')
+      ?.addEventListener('click', () => this.onLeaderboard());
     document
       .getElementById('btn-summary-retry')
       ?.addEventListener('click', () => this.onRetry());
