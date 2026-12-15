@@ -18,12 +18,14 @@
 		#status { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px;
 			background: radial-gradient(circle at 50% 42%, #111c33, #030712 72%); z-index: 20; }
 		#status h1 { margin: 0; font-size: clamp(26px, 5vw, 52px); letter-spacing: 0.08em; color: #38f3ff; text-shadow: 0 0 18px rgba(56, 243, 255, 0.45); }
-		#status p { margin: 0; opacity: 0.8; color: #fde68a; }
-		#status-progress { width: min(360px, 70vw); height: 10px; accent-color: #38f3ff; }
+		#status p { margin: 0; opacity: 0.85; color: #fde68a; text-align: center; }
+		#status-sub { max-width: min(440px, 86vw); font-size: clamp(12px, 3vw, 15px); color: #94d2e6; opacity: 0.9; line-height: 1.4; }
+		#status-phase { font-family: monospace; font-size: clamp(12px, 3.2vw, 14px); color: #38f3ff; letter-spacing: 0.03em; }
+		#status-progress { width: min(360px, 74vw); height: 12px; accent-color: #38f3ff; border-radius: 6px; }
 		#status-notice { display: none; max-width: 640px; padding: 14px 18px; border-radius: 10px; background: #3a1f28; border: 1px solid #ff6b6b; white-space: pre-line; }
-		#quit-hub-btn { position: fixed; bottom: 10px; left: 10px; z-index: 999; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+		#quit-hub-btn { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
 			background: rgba(13, 17, 28, 0.86); border: 1.5px solid #38f3ff; border-radius: 8px; color: #cffafe; font-family: monospace; font-weight: 800;
-			font-size: 11px; letter-spacing: 0.4px; text-decoration: none; opacity: 0.75; transition: opacity 0.18s, border-color 0.18s; }
+			font-size: 12px; letter-spacing: 0.4px; text-decoration: none; opacity: 0.78; transition: opacity 0.18s, border-color 0.18s; }
 		#quit-hub-btn:hover { opacity: 1; border-color: #ff3b5c; color: #fff; }
 	</style>
 	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -31,20 +33,22 @@
 
 </head>
 <body>
-	<a id="quit-hub-btn" href="../" title="Quit to Alchemix Arcade Hub" onclick="if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}">&#9664; HUB</a>
 	<canvas id="canvas" oncontextmenu="return false;">Your browser does not support the canvas tag.</canvas>
 	<div id="status">
 		<h1>BOND NINJA</h1>
 		<p>Sharpening the Enthalpy Blade&hellip;</p>
-		<progress id="status-progress"></progress>
+		<progress id="status-progress" value="2" max="100"></progress>
+		<p id="status-phase">Downloading 3D Engine &amp; Audio&hellip; 0%</p>
+		<p id="status-sub">First load downloads the 3D engine &amp; compiles shaders &mdash; please wait a few seconds.</p>
 		<div id="status-notice"></div>
+		<a id="quit-hub-btn" href="../" title="Return to Alchemix Arcade Hub" onclick="if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}">&#9664; Return to Arcade Hub</a>
 	</div>
 
 	<!-- Alchemix Arcade shared global scoreboard client -->
-	<script src="/scoreboard/client.js?v=9"></script>
-	<script src="index.js?v=9"></script>
+	<script src="/scoreboard/client.js?v=10"></script>
+	<script src="index.js?v=10"></script>
 	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":6218868,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6224068,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 (function () {
 	const origFetch = window.fetch.bind(window);
 	const pageQuery = window.location.search ? window.location.search.slice(1) : '';
@@ -107,6 +111,7 @@ window.bnApplyFullscreen = bnApplyFullscreen;
 (function () {
 	const overlay = document.getElementById('status');
 	const progress = document.getElementById('status-progress');
+	const phaseEl = document.getElementById('status-phase');
 	const notice = document.getElementById('status-notice');
 	const missing = Engine.getMissingFeatures({ threads: false });
 	if (missing.length !== 0) {
@@ -115,16 +120,49 @@ window.bnApplyFullscreen = bnApplyFullscreen;
 		notice.textContent = 'This browser is missing features Bond Ninja needs:\n' + missing.join('\n');
 		return;
 	}
+	let compileTimer = null;
+	let progressVal = 2;
+	progress.max = 100;
+	progress.value = 2;
+
+	function startCompileCrawl() {
+		if (compileTimer !== null) { return; }
+		if (phaseEl) { phaseEl.textContent = 'Compiling WebAssembly & 3D Shaders — almost ready, please wait…'; }
+		compileTimer = window.setInterval(function () {
+			progressVal += (96 - progressVal) * 0.12;
+			progress.value = Math.min(96, progressVal);
+		}, 180);
+	}
+
 	engine.startGame({
 		onProgress: function (current, total) {
-			if (current > 0 && total > 0) { progress.value = current; progress.max = total; }
-			else { progress.removeAttribute('value'); progress.removeAttribute('max'); }
+			if (compileTimer !== null) { return; }
+			const expected = (total && total > 0) ? total : 38230000;
+			const frac = Math.min(1, current / expected);
+			const pct = Math.max(2, Math.round(frac * 78));
+			progressVal = pct;
+			progress.max = 100;
+			progress.value = pct;
+			if (phaseEl) {
+				phaseEl.textContent = 'Downloading 3D Engine & Suno Audio… ' + Math.round(frac * 100) + '%';
+			}
+			if (frac >= 0.99) {
+				startCompileCrawl();
+			}
 		},
 	}).then(function () {
+		if (compileTimer !== null) {
+			window.clearInterval(compileTimer);
+			compileTimer = null;
+		}
+		progress.value = 100;
+		if (phaseEl) { phaseEl.textContent = 'Opening Cyber-Dojo…'; }
 		overlay.remove();
-		const hubBtn = document.getElementById('quit-hub-btn');
-		if (hubBtn) { hubBtn.remove(); }
 	}, function (err) {
+		if (compileTimer !== null) {
+			window.clearInterval(compileTimer);
+			compileTimer = null;
+		}
 		console.error(err);
 		notice.style.display = 'block';
 		notice.textContent = (err instanceof Error) ? err.message : String(err);
