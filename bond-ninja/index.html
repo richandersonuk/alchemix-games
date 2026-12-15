@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+	<!--
+		Bond Ninja: Enthalpy Blade - custom Godot 4 web shell for the Alchemix Arcade Hub.
+		Export with Thread Support OFF (single-threaded WASM) so it runs on GitHub Pages
+		(games.alchemix.uk/bond-ninja/) without COOP/COEP headers.
+	-->
+	<title>Bond Ninja: Enthalpy Blade</title>
+	<style>
+		html, body, #canvas { margin: 0; padding: 0; border: 0; }
+		body { color: #eef6f5; background: radial-gradient(circle at 50% 42%, #111c33, #030712 72%); overflow: hidden; touch-action: none;
+			font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+		#canvas { display: block; width: 100%; height: 100%; }
+		#canvas:focus { outline: none; }
+		#status { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px;
+			background: radial-gradient(circle at 50% 42%, #111c33, #030712 72%); z-index: 20; }
+		#status h1 { margin: 0; font-size: clamp(26px, 5vw, 52px); letter-spacing: 0.08em; color: #38f3ff; text-shadow: 0 0 18px rgba(56, 243, 255, 0.45); }
+		#status p { margin: 0; opacity: 0.8; color: #fde68a; }
+		#status-progress { width: min(360px, 70vw); height: 10px; accent-color: #38f3ff; }
+		#status-notice { display: none; max-width: 640px; padding: 14px 18px; border-radius: 10px; background: #3a1f28; border: 1px solid #ff6b6b; white-space: pre-line; }
+		#quit-hub-btn { position: fixed; bottom: 10px; left: 10px; z-index: 999; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+			background: rgba(13, 17, 28, 0.86); border: 1.5px solid #38f3ff; border-radius: 8px; color: #cffafe; font-family: monospace; font-weight: 800;
+			font-size: 11px; letter-spacing: 0.4px; text-decoration: none; opacity: 0.75; transition: opacity 0.18s, border-color 0.18s; }
+		#quit-hub-btn:hover { opacity: 1; border-color: #ff3b5c; color: #fff; }
+	</style>
+	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+	<a id="quit-hub-btn" href="../" title="Quit to Alchemix Arcade Hub" onclick="if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}">&#9664; HUB</a>
+	<canvas id="canvas" oncontextmenu="return false;">Your browser does not support the canvas tag.</canvas>
+	<div id="status">
+		<h1>BOND NINJA</h1>
+		<p>Sharpening the Enthalpy Blade&hellip;</p>
+		<progress id="status-progress"></progress>
+		<div id="status-notice"></div>
+	</div>
+
+	<!-- Alchemix Arcade shared global scoreboard client -->
+	<script src="/scoreboard/client.js?v=9"></script>
+	<script src="index.js?v=9"></script>
+	<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":6218868,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+(function () {
+	const origFetch = window.fetch.bind(window);
+	const pageQuery = window.location.search ? window.location.search.slice(1) : '';
+	window.fetch = function (input, init) {
+		if (typeof input === 'string' && /\.(pck|wasm)$/i.test(input)) {
+			const sz = (GODOT_CONFIG && GODOT_CONFIG.fileSizes && GODOT_CONFIG.fileSizes[input]) || '';
+			const bust = [sz ? ('sz=' + sz) : '', pageQuery].filter(Boolean).join('&');
+			const url = bust ? (input + (input.indexOf('?') === -1 ? '?' : '&') + bust) : input;
+			return origFetch(url, Object.assign({ cache: 'no-cache' }, init || {}));
+		}
+		return origFetch(input, init);
+	};
+}());
+const engine = new Engine(GODOT_CONFIG);
+
+// Return to the arcade hub (called from Godot via JavaScriptBridge)
+window.exitToArcadeHub = function () {
+	if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); }
+	try {
+		if (window.parent && window.parent !== window) {
+			window.parent.postMessage({ type: 'ARCADE_QUIT', game: 'bond-ninja' }, '*');
+		}
+	} catch (e) { /* ignore */ }
+	window.location.href = '../';
+};
+
+// Fullscreen bridge: browsers only allow fullscreen during a user gesture, but Godot
+// handles input a frame later. Godot sets bnFullscreen.want and the next input event applies it.
+window.bnFullscreen = { want: null, busy: false };
+function bnApplyFullscreen() {
+	const fs = window.bnFullscreen;
+	if (fs.want === null || fs.busy) { return; }
+	const want = fs.want;
+	const canvas = document.getElementById('canvas');
+	const current = document.fullscreenElement || document.webkitFullscreenElement;
+	if (want === !!current) { fs.want = null; return; }
+	let p = null;
+	try {
+		if (want) {
+			const req = canvas.requestFullscreen || canvas.webkitRequestFullscreen;
+			p = req ? req.call(canvas, { navigationUI: 'hide' }) : null;
+		} else {
+			const exit = document.exitFullscreen || document.webkitExitFullscreen;
+			p = exit ? exit.call(document) : null;
+		}
+	} catch (e) { return; }
+	if (p && p.then) {
+		fs.busy = true;
+		p.then(function () { fs.busy = false; if (fs.want === want) { fs.want = null; } },
+			function () { fs.busy = false; });
+	} else {
+		fs.want = null;
+	}
+}
+window.bnApplyFullscreen = bnApplyFullscreen;
+['keydown', 'keyup', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchend', 'click'].forEach(function (t) {
+	window.addEventListener(t, bnApplyFullscreen, true);
+});
+
+(function () {
+	const overlay = document.getElementById('status');
+	const progress = document.getElementById('status-progress');
+	const notice = document.getElementById('status-notice');
+	const missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length !== 0) {
+		notice.style.display = 'block';
+		progress.style.display = 'none';
+		notice.textContent = 'This browser is missing features Bond Ninja needs:\n' + missing.join('\n');
+		return;
+	}
+	engine.startGame({
+		onProgress: function (current, total) {
+			if (current > 0 && total > 0) { progress.value = current; progress.max = total; }
+			else { progress.removeAttribute('value'); progress.removeAttribute('max'); }
+		},
+	}).then(function () {
+		overlay.remove();
+		const hubBtn = document.getElementById('quit-hub-btn');
+		if (hubBtn) { hubBtn.remove(); }
+	}, function (err) {
+		console.error(err);
+		notice.style.display = 'block';
+		notice.textContent = (err instanceof Error) ? err.message : String(err);
+	});
+}());
+	</script>
+</body>
+</html>
+

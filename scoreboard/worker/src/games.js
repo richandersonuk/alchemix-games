@@ -98,6 +98,18 @@ export const GAMES = {
       stability: int(0, 100),
     },
   },
+  // Bond Ninja: Enthalpy Blade (/bond-ninja, Godot) — total bond enthalpy cleaved in kJ/mol
+  'bond-ninja': {
+    boards: (b) => b === 'ARCADE' || b === 'BLITZ' || b === 'SELECTIVE' || b === 'main',
+    maxScore: (b) => (b === 'BLITZ' ? 500_000 : b === 'SELECTIVE' ? 250_000 : 5_000_000),
+    tag: pattern(/^[A-Z0-9]{2,8}$/),
+    meta: {
+      bonds: int(0, 50_000),
+      max_bond: int(0, 1200),
+      combo: int(0, 999),
+      grade: oneOf('S', 'A', 'B', 'C'),
+    },
+  },
 };
 
 /** Returns cleaned meta (only whitelisted, valid fields) or null if a supplied field is invalid. */
