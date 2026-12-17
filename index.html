@@ -250,6 +250,7 @@
       letter-spacing: 0.05em;
       border: 1px solid;
     }
+    .level-chip.ks3 { color: #86efac; border-color: #22c55e; background: rgba(34, 197, 94, 0.12); }
     .level-chip.gcse { color: #7dd3fc; border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
     .level-chip.alevel { color: #d8b4fe; border-color: #a855f7; background: rgba(168, 85, 247, 0.14); }
 
@@ -528,6 +529,7 @@
     <!-- Exam Level Filter Chips -->
     <nav class="filter-deck level-deck" aria-label="Exam Level Filter">
       <button type="button" class="coin-btn level-btn active" data-level="all">ALL LEVELS</button>
+      <button type="button" class="coin-btn level-btn" data-level="ks3">KS3</button>
       <button type="button" class="coin-btn level-btn" data-level="gcse">GCSE</button>
       <button type="button" class="coin-btn level-btn" data-level="alevel">A-LEVEL</button>
     </nav>
@@ -535,7 +537,7 @@
     <!-- Game List: NEW first, then COMING SOON, then the library, each newest first (re-sorted by the script below) -->
     <main class="cabinet-grid">
       <!-- Bond Ninja: Enthalpy Blade (/bond-ninja) -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="gcse alevel" data-added="2026-12-15">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="ks3 gcse alevel" data-added="2026-12-15">
         <div class="screen-bezel">
           <img src="/bond-ninja/cartridge.svg" alt="Bond Ninja Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -691,7 +693,7 @@
 
       <!-- Chromato-Dash (/chromato-dash) - KS3 / GCSE / AS chromatography separation arcade.
            To update the build: copy chromato-dash/source/dist/* here (vite base './'), keeping cartridge.svg. -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="gcse alevel" data-added="2026-12-12">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="ks3 gcse alevel" data-added="2026-12-12">
         <div class="screen-bezel">
           <img src="/chromato-dash/cartridge.svg" alt="Chromato-Dash Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -796,7 +798,7 @@
       </article>
 
       <!-- ChemTycoon -->
-      <article class="arcade-card" data-devices="tablet desktop" data-levels="gcse alevel" data-added="2026-11-01">
+      <article class="arcade-card" data-devices="tablet desktop" data-levels="ks3 gcse alevel" data-added="2026-11-01">
         <div class="screen-bezel">
           <img src="/chem-tycoon/cartridge.svg" alt="Chem-Tycoon Cartridge">
           <span class="badge-corner desktop-only">TABLET / PC</span>
@@ -809,7 +811,7 @@
       </article>
 
       <!-- Science Saviour -->
-      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="gcse alevel" data-added="2026-11-01">
+      <article class="arcade-card" data-devices="mobile tablet desktop" data-levels="ks3 gcse alevel" data-added="2026-11-01">
         <div class="screen-bezel">
           <img src="/science-saviour/cartridge.svg" alt="Science Saviour Cartridge">
           <span class="badge-corner all-devices">PHONE / PC</span>
@@ -867,7 +869,7 @@
     });
 
     // Exam level chips at the top of each card's text, from data-levels.
-    const LEVEL_LABELS = { gcse: 'GCSE', alevel: 'A-LEVEL' };
+    const LEVEL_LABELS = { ks3: 'KS3', gcse: 'GCSE', alevel: 'A-LEVEL' };
     cards.forEach(card => {
       const details = card.querySelector('.card-details');
       const levels = (card.dataset.levels || '').split(/\s+/).filter(l => LEVEL_LABELS[l]);
